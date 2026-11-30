@@ -35,8 +35,8 @@ export function HeroSearch() {
   }
 
   return (
-    <form onSubmit={handleSearch} className="mt-7 w-full max-w-xl">
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-2 shadow-xl shadow-slate-200/60">
+    <form onSubmit={handleSearch} className="mt-8 w-full max-w-xl">
+      <div className="rounded-[1.35rem] border border-slate-200/70 bg-white p-2.5 shadow-[0_18px_50px_rgba(11,42,74,0.12)]">
         <div className="relative">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
@@ -44,17 +44,17 @@ export function HeroSearch() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search tradesmen (plumber, electrician…)"
-            className="h-12 w-full rounded-xl bg-slate-50 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/30"
+            className="h-12 w-full rounded-xl bg-slate-50 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/25"
           />
         </div>
 
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
           <div className="relative">
             <Wrench className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-orange-500" />
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="h-11 w-full appearance-none rounded-xl border border-slate-100 bg-slate-50 pl-9 pr-8 text-sm font-medium text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="h-12 w-full appearance-none rounded-xl border border-slate-100 bg-slate-50 pl-9 pr-8 text-sm font-medium text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
             >
               <option value="">All trades</option>
               {TRADES.map((t) => (
@@ -72,24 +72,21 @@ export function HeroSearch() {
               type="text"
               value={postcode}
               onChange={(e) => setPostcode(e.target.value.toUpperCase())}
-              placeholder="Postcode (e.g. SW1A 1AA)"
+              placeholder="Postcode"
               autoComplete="postal-code"
-              className="h-11 w-full rounded-xl border border-slate-100 bg-slate-50 pl-9 pr-3 text-sm font-medium uppercase text-slate-700 placeholder:normal-case placeholder:text-slate-400 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="h-12 w-full rounded-xl border border-slate-100 bg-slate-50 pl-9 pr-3 text-sm font-medium uppercase text-slate-700 placeholder:normal-case placeholder:text-slate-400 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
             />
           </div>
-        </div>
 
-        <button
-          type="submit"
-          className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 text-sm font-bold text-white shadow-sm transition-colors hover:bg-orange-600"
-        >
-          <Search className="h-4 w-4" />
-          Search traders
-        </button>
+          <button
+            type="submit"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-orange-600"
+          >
+            <Search className="h-4 w-4" />
+            Search
+          </button>
+        </div>
       </div>
-      <p className="mt-2.5 text-xs text-slate-400">
-        Filter by trade &amp; UK postcode · Message after login
-      </p>
     </form>
   );
 }

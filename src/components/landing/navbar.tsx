@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu, X, UserRound, ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { cn } from "@/lib/utils";
 
@@ -14,8 +14,9 @@ const NAV = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Find a Trader" },
   { href: "/customer/register", label: "Post a Job" },
-  { href: "/#how-it-works", label: "How It Works" },
+  { href: "/services", label: "Services" },
   { href: "/#about", label: "About Us" },
+  { href: "/#how-it-works", label: "Help" },
 ];
 
 export function Navbar({ isLoggedIn }: NavbarProps) {
@@ -28,16 +29,16 @@ export function Navbar({ isLoggedIn }: NavbarProps) {
           <BrandLogo size="xl" priority />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-1 xl:flex">
           {NAV.map((link, i) => (
             <Link
-              key={link.href}
+              key={`${link.href}-${link.label}`}
               href={link.href}
               className={cn(
-                "relative px-3 py-2 text-sm font-semibold transition-colors",
+                "relative rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",
                 i === 0
-                  ? "text-[#0B2A4A] after:absolute after:bottom-0 after:left-3 after:right-3 after:h-0.5 after:rounded-full after:bg-orange-500"
-                  : "text-slate-600 hover:text-[#0B2A4A]"
+                  ? "bg-[#E8F1FB] text-[#0B2A4A] after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-0.5 after:rounded-full after:bg-orange-500"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-[#0B2A4A]"
               )}
             >
               {link.label}
@@ -49,23 +50,26 @@ export function Navbar({ isLoggedIn }: NavbarProps) {
           {isLoggedIn ? (
             <Link
               href="/dashboard"
-              className="rounded-full bg-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-orange-600"
+              className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-orange-600"
             >
               Dashboard
+              <ArrowRight className="h-4 w-4" />
             </Link>
           ) : (
             <>
               <Link
                 href="/login"
-                className="px-3 py-2 text-sm font-semibold text-[#0B2A4A] transition-colors hover:text-orange-600"
+                className="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-[#0B2A4A] transition-colors hover:text-orange-600"
               >
-                Log In
+                <UserRound className="h-4 w-4" />
+                Sign In
               </Link>
               <Link
                 href="/customer/register"
-                className="rounded-full bg-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-orange-600"
+                className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-orange-600"
               >
-                Sign Up
+                Join Free
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </>
           )}
@@ -74,7 +78,7 @@ export function Navbar({ isLoggedIn }: NavbarProps) {
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+          className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 xl:hidden"
           aria-label="Toggle menu"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -82,11 +86,11 @@ export function Navbar({ isLoggedIn }: NavbarProps) {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-100 bg-white px-4 py-4 lg:hidden">
+        <div className="border-t border-slate-100 bg-white px-4 py-4 xl:hidden">
           <div className="flex flex-col gap-1">
             {NAV.map((link) => (
               <Link
-                key={link.href}
+                key={`${link.href}-${link.label}-m`}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
@@ -106,13 +110,13 @@ export function Navbar({ isLoggedIn }: NavbarProps) {
             ) : (
               <>
                 <Link href="/login" className="py-2 text-center text-sm font-semibold text-[#0B2A4A]">
-                  Log In
+                  Sign In
                 </Link>
                 <Link
                   href="/customer/register"
                   className="rounded-full bg-orange-500 py-2.5 text-center text-sm font-bold text-white"
                 >
-                  Sign Up
+                  Join Free
                 </Link>
               </>
             )}
