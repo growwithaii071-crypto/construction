@@ -22,6 +22,10 @@ import { Navbar } from "@/components/landing/navbar";
 import { HeroSearch } from "@/components/landing/hero-search";
 import { PopularTradesSlider } from "@/components/landing/popular-trades-slider";
 import { BrandLogo } from "@/components/brand-logo";
+import {
+  formatStatCount,
+  getPublicMarketingStats,
+} from "@/lib/public-stats";
 
 const HERO_SIDE_PILLS = [
   { icon: Users, label: "Compare Quotes" },
@@ -47,6 +51,15 @@ const STEPS = [
 export default async function LandingPage() {
   const session = await auth();
   const isLoggedIn = !!session?.user;
+  const stats = await getPublicMarketingStats();
+  const ctaLine =
+    stats.customers > 0 && stats.contractors > 0
+      ? `Join ${formatStatCount(stats.customers)} homeowners and ${formatStatCount(stats.contractors)} tradespeople on HomeCreww.`
+      : stats.contractors > 0
+        ? `${formatStatCount(stats.contractors)} tradespeople are already on HomeCreww — hire or join them.`
+        : stats.customers > 0
+          ? `${formatStatCount(stats.customers)} homeowners use HomeCreww to find trusted trades.`
+          : "Join HomeCreww to hire trusted UK tradespeople — or grow your trade business.";
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
@@ -296,8 +309,8 @@ export default async function LandingPage() {
             <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-orange-400 sm:flex">
               <Users className="h-5 w-5" />
             </div>
-            <p className="text-base font-semibold text-white sm:text-lg">
-              Join thousands of happy customers and skilled tradespeople.
+            <p className="text-base font-semibold text-white sm:text-lg" data-testid="landing-cta-proof">
+              {ctaLine}
             </p>
           </div>
           <Link
