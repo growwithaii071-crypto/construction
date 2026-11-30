@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Sign In — HomeCreww",
-  description: "Sign in as Admin, Client, or Contractor",
+  description:
+    "Sign in with email and password. Clients open Customer Dashboard; contractors open Contractor Dashboard.",
 };
 
 export default function LoginPage() {
