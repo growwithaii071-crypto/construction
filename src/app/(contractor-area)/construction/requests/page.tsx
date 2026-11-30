@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import Link from "next/link";
 import { updateRequestStatusAction } from "@/actions/services/update-request";
+import { AcceptRequestForm } from "@/components/contractor/accept-request-form";
 import { ClipboardList, CheckCircle2, XCircle, PlayCircle, MessageCircle } from "lucide-react";
 import { ServiceRequestStatus } from "@/generated/prisma";
 import { cn } from "@/lib/utils";
@@ -101,31 +102,10 @@ export default async function ContractorRequestsPage() {
                 <div className="flex sm:flex-col gap-2 shrink-0">
                   {req.status === "PENDING" && (
                     <>
-                      <form
-                        action={updateRequestStatusAction.bind(
-                          null,
-                          req.id,
-                          ServiceRequestStatus.ACCEPTED
-                        )}
-                        className="space-y-2"
-                      >
-                        <input
-                          name="agreedAmount"
-                          type="number"
-                          min={1}
-                          step="0.01"
-                          defaultValue={req.budget ?? ""}
-                          placeholder="Agreed £"
-                          className="h-9 w-full rounded-lg border border-slate-200 px-2 text-xs"
-                          required
-                        />
-                        <button
-                          type="submit"
-                          className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-500 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-600"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" /> Accept
-                        </button>
-                      </form>
+                      <AcceptRequestForm
+                        requestId={req.id}
+                        defaultAmount={req.budget}
+                      />
                       <form
                         action={updateRequestStatusAction.bind(
                           null,

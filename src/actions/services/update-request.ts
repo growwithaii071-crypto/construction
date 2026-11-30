@@ -42,6 +42,19 @@ const STATUS_COPY: Partial<
   },
 };
 
+const ALLOWED_TRANSITIONS: Partial<
+  Record<ServiceRequestStatus, ServiceRequestStatus[]>
+> = {
+  [ServiceRequestStatus.ACCEPTED]: [ServiceRequestStatus.PENDING],
+  [ServiceRequestStatus.REJECTED]: [ServiceRequestStatus.PENDING],
+  [ServiceRequestStatus.IN_PROGRESS]: [ServiceRequestStatus.ACCEPTED],
+  [ServiceRequestStatus.COMPLETED]: [ServiceRequestStatus.IN_PROGRESS],
+};
+
+function notificationEventKey(requestId: string, status: ServiceRequestStatus) {
+  return `service_request:${requestId}:${status}`;
+}
+
 export async function updateRequestStatusAction(
   requestId: string,
   status: ServiceRequestStatus,
@@ -70,6 +83,20 @@ export async function updateRequestStatusAction(
 
   if (!existing) {
     throw new Error("Request not found or not authorized.");
+  }
+
+  // Idempotent re-entry: already in target status → no second alert (TC-033 / NOT-001)
+  if (existing.status === status) {
+    revalidatePath("/construction/requests");
+    revalidatePath("/customer/requests");
+    return;
+  }
+
+  const allowedFrom = ALLOWED_TRANSITIONS[status];
+  if (allowedFrom && !allowedFrom.includes(existing.status)) {
+    throw new Error(
+      `Cannot move request from ${existing.status} to ${status}.`
+    );
   }
 
   let dealJobId: string | null = existing.marketplaceJobId;
@@ -120,6 +147,8 @@ export async function updateRequestStatusAction(
     data: { status },
   });
 
+  const eventKey = notificationEventKey(requestId, status);
+
   const templateKey = STATUS_TEMPLATE[status];
   if (templateKey) {
     void sendTemplateEmail(templateKey, existing.client.email, {
@@ -155,6 +184,7 @@ export async function updateRequestStatusAction(
       message: `${existing.service.contractor.name} ${copy.message} “${existing.service.title}”.${extra}`,
       type: copy.type,
       link,
+      eventKey,
     });
 
     void notifyAdmins({
@@ -162,6 +192,7 @@ export async function updateRequestStatusAction(
       message: `${existing.service.contractor.name} → ${existing.client.name}: “${existing.service.title}” is now ${status}.`,
       type: "INFO",
       link: "/projects",
+      eventKey: `admin:${eventKey}`,
     });
   }
 

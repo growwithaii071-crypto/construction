@@ -9,22 +9,40 @@ type CreateNotificationInput = {
   message: string;
   type?: NotificationType;
   link?: string;
+  /**
+   * Logical event id (NOT-001 / TC-033). When set, a second create with the same
+   * userId+eventKey is skipped so one acceptance does not spam identical cards.
+   * Omit for intentional reminders or one-off messages.
+   */
+  eventKey?: string;
 };
 
-/** Create a single in-app notification (fire-and-forget safe). */
+/** Create a single in-app notification (fire-and-forget safe). Dedupes by eventKey when provided. */
 export async function createNotification(input: CreateNotificationInput) {
   try {
-    await prisma.notification.create({
+    if (input.eventKey) {
+      const existing = await prisma.notification.findFirst({
+        where: { userId: input.userId, eventKey: input.eventKey },
+        select: { id: true },
+      });
+      if (existing) return { created: false as const, id: existing.id };
+    }
+
+    const row = await prisma.notification.create({
       data: {
         userId: input.userId,
         title: input.title,
         message: input.message,
         type: input.type ?? "INFO",
         link: input.link,
+        eventKey: input.eventKey ?? null,
       },
+      select: { id: true },
     });
+    return { created: true as const, id: row.id };
   } catch (err) {
     console.error("[NOTIFICATION]", err);
+    return { created: false as const, id: null };
   }
 }
 
@@ -54,4 +72,32 @@ export async function notifyAdmins(payload: Omit<CreateNotificationInput, "userI
   } catch (err) {
     console.error("[NOTIFY_ADMINS]", err);
   }
+}
+
+/**
+ * Collapse identical logical alerts for display (legacy rows without eventKey).
+ * Keeps the newest card per eventKey, or per title+link when eventKey is missing.
+ */
+export function collapseDuplicateNotifications<
+  T extends {
+    id: string;
+    title: string;
+    link: string | null;
+    eventKey?: string | null;
+    createdAt: Date | string;
+    isRead: boolean;
+  },
+>(items: T[]): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const item of items) {
+    const key =
+      item.eventKey && item.eventKey.length > 0
+        ? `ek:${item.eventKey}`
+        : `tl:${item.title}::${item.link ?? ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
 }

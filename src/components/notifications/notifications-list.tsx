@@ -18,6 +18,7 @@ type Notif = {
   type: string;
   isRead: boolean;
   link: string | null;
+  eventKey?: string | null;
   createdAt: Date | string;
 };
 
