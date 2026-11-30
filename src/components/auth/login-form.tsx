@@ -36,12 +36,16 @@ export function LoginForm() {
   const idle = searchParams.get("idle");
 
   const [showPassword, setShowPassword] = useState(false);
+  const signedOut = searchParams.get("signedOut");
   const [error, setError] = useState<string | null>(
-    urlError === "SessionExpired"
-      ? "Your session has expired. Please log in again."
+    urlError === "SessionExpired" || urlError === "SessionRequired"
+      ? "Please sign in to continue. Your previous session has ended."
       : idle === "1"
         ? "You were signed out after 15 minutes of inactivity."
         : null
+  );
+  const [infoNote] = useState<string | null>(
+    signedOut === "1" ? "You have been signed out successfully." : null
   );
   const [redirectNote, setRedirectNote] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -66,7 +70,7 @@ export function LoginForm() {
       });
 
       if (result?.error) {
-        setError("Invalid email or password.");
+        setError("Invalid email or password. Check your details and try again.");
         return;
       }
 
@@ -112,6 +116,17 @@ export function LoginForm() {
           </li>
         </ul>
       </div>
+
+      {infoNote && (
+        <div
+          role="status"
+          data-testid="login-signed-out"
+          className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+          <span>{infoNote}</span>
+        </div>
+      )}
 
       {error && (
         <div

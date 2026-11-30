@@ -34,7 +34,8 @@ export async function requireAuth(allowedRoles?: UserRole | UserRole[]) {
   const session = await auth();
 
   if (!session?.user) {
-    redirect("/login");
+    // Clear session required — login page shows a clear message (TC-005)
+    redirect("/login?error=SessionRequired");
   }
 
   if (allowedRoles) {

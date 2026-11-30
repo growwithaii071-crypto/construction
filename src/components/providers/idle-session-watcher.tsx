@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { hardSignOut } from "@/lib/client-sign-out";
 
 /** Auto sign-out after this many ms with no user activity. */
 export const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
@@ -34,23 +35,8 @@ function touchActivity() {
   }
 }
 
-function clearActivity() {
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    /* ignore */
-  }
-}
-
 async function forceLogout() {
-  clearActivity();
-  try {
-    await signOut({ redirect: false });
-  } catch (err) {
-    console.error("[IDLE_LOGOUT]", err);
-  }
-  // Hard navigate so middleware cannot keep a stale client shell
-  window.location.replace("/login?idle=1");
+  await hardSignOut("idle");
 }
 
 /**

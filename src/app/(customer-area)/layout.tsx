@@ -1,13 +1,14 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { getRoleHome } from "@/lib/role-home";
 import { CustomerSidebar } from "@/components/customer/customer-sidebar";
 import { CustomerTopbar } from "@/components/customer/customer-topbar";
 
 export default async function CustomerAreaLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
 
-  if (!session?.user) redirect("/login");
-  if (session.user.role !== "CLIENT") redirect("/dashboard");
+  if (!session?.user) redirect("/login?error=SessionRequired");
+  if (session.user.role !== "CLIENT") redirect(getRoleHome(session.user.role));
 
   const user = { name: session.user.name, email: session.user.email };
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { signOut } from "next-auth/react";
+import { hardSignOut } from "@/lib/client-sign-out";
 import { useTransition } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import {
@@ -97,7 +97,7 @@ export function ContractorSidebar({ user, onClose }: ContractorSidebarProps) {
 
   function handleSignOut() {
     startSignOut(async () => {
-      await signOut({ callbackUrl: "/login" });
+      await hardSignOut("signedOut");
     });
   }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Menu, ChevronDown, User, Settings, LogOut } from "lucide-react";
@@ -21,6 +21,7 @@ import { Sidebar } from "./sidebar";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { NotificationBell } from "@/components/notifications/notification-bell";
+import { hardSignOut } from "@/lib/client-sign-out";
 
 const ROLE_BADGE_COLORS: Record<string, string> = {
   SUPER_ADMIN: "bg-red-100 text-red-700",
@@ -70,7 +71,7 @@ export function Header() {
 
   function handleSignOut() {
     startSignOut(async () => {
-      await signOut({ callbackUrl: "/login" });
+      await hardSignOut("signedOut");
     });
   }
 

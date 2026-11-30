@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { signOut } from "next-auth/react";
+import { hardSignOut } from "@/lib/client-sign-out";
 import { LogOut, User, ChevronDown, Bell, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 
@@ -21,7 +21,7 @@ export function CustomerHeader({ user }: CustomerHeaderProps) {
 
   function handleSignOut() {
     startSignOut(async () => {
-      await signOut({ callbackUrl: "/login" });
+      await hardSignOut("signedOut");
     });
   }
 

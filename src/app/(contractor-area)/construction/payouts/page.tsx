@@ -16,8 +16,24 @@ export default async function ContractorPayoutsPage({
   await requireAuth([UserRole.CONTRACTOR]);
   const params = await searchParams;
 
-  // Returning from Stripe — sync latest account status
-  const status = await getConnectStatusAction();
+  // Returning from Stripe — sync latest account status (never crash the page)
+  let status;
+  try {
+    status = await getConnectStatusAction();
+  } catch (err) {
+    console.error("[PAYOUTS_PAGE]", err);
+    status = {
+      configured: false,
+      accountId: null,
+      onboardingDone: false,
+      payoutsEnabled: false,
+      detailsSubmitted: false,
+      chargesEnabled: false,
+      feeMethodSaved: false,
+      verified: false,
+      requirementsDue: [] as string[],
+    };
+  }
   const publishableKey = getStripePublishableKey();
 
   return (

@@ -1,13 +1,14 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { getRoleHome } from "@/lib/role-home";
 import { ContractorSidebar } from "@/components/contractor/contractor-sidebar";
 import { ContractorTopbar } from "@/components/contractor/contractor-topbar";
 
 export default async function ContractorAreaLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
 
-  if (!session?.user) redirect("/login");
-  if (session.user.role !== "CONTRACTOR") redirect("/dashboard");
+  if (!session?.user) redirect("/login?error=SessionRequired");
+  if (session.user.role !== "CONTRACTOR") redirect(getRoleHome(session.user.role));
 
   const user = { name: session.user.name, email: session.user.email };
 
