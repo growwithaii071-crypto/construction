@@ -67,7 +67,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </div>
 
           <p className="text-xs text-white/40">
-            © {new Date().getFullYear()} HomeCreww · For customers &amp; contractors
+            © {new Date().getFullYear()} HomeCreww · Trusted by customers & contractors
           </p>
         </div>
       </aside>
