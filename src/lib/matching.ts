@@ -115,8 +115,14 @@ export async function findMatchingTraders(opts: {
 
   ranked.sort((a, b) => b.score - a.score);
 
-  const verified = ranked.filter((r) => r.verified);
-  const pool = verified.length >= opts.limit ? verified : ranked;
+  // Prefer category-aligned traders (TC-007/008 matching prerequisites)
+  const categoryAligned = ranked.filter((r) => r.categoryMatch);
+  const base = categoryAligned.length > 0 ? categoryAligned : ranked;
+
+  const verified = base.filter((r) => r.verified);
+  const unverified = base.filter((r) => !r.verified);
+  // Fill with verified first, then unverified backfill so invites still go out in test/low-supply markets
+  const pool = [...verified, ...unverified];
   return pool.slice(0, opts.limit);
 }
 

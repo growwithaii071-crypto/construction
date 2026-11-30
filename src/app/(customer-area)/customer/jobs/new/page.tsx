@@ -24,7 +24,9 @@ export default async function NewCustomerJobPage() {
         </Link>
         <h1 className="mt-2 text-2xl font-bold text-slate-900">Post a job</h1>
         <p className="mt-1 text-sm text-slate-500">
-          We’ll automatically invite up to 3 matched traders. No charge until you accept a quote.
+          Job starts as <span className="font-semibold text-slate-700">OPEN</span>. We invite up to 3
+          matched traders with active services in your trade + UK postcode. No charge until you
+          accept a quote and pay.
         </p>
       </div>
 

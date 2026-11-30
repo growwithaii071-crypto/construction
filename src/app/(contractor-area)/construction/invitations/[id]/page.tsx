@@ -114,7 +114,7 @@ export default async function InvitationDetailPage({
             </p>
             <p className="mt-1 text-emerald-800/80">
               Status: {existingQuote.status.replaceAll("_", " ")} · valid until{" "}
-              {existingQuote.validUntil.toLocaleDateString("en-IN")}
+              {existingQuote.validUntil.toLocaleDateString("en-GB")}
             </p>
           </div>
         ) : (

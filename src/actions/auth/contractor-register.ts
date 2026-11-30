@@ -86,6 +86,8 @@ export async function contractorRegisterAction(formData: unknown) {
         role: UserRole.CONTRACTOR,
         isActive: true,
         emailVerified: new Date(),
+        // Starter credits so a new contractor can submit quotes (TC-008)
+        quoteCredits: 3,
         // store extra info in avatar field temporarily as JSON string
         avatar: JSON.stringify({ companyName, specialization, licenseNumber }),
       },

@@ -18,6 +18,7 @@ import {
   ReportProblemForm,
 } from "@/components/marketplace/dispute-forms";
 import { getPricingConfig, buildPricePreview } from "@/lib/pricing";
+import { calcCommission } from "@/lib/trader-billing";
 import { processAutoConfirms } from "@/lib/marketplace-payouts";
 import type { Metadata } from "next";
 
@@ -214,6 +215,8 @@ export default async function CustomerJobDetailPage({
             job.category,
             job.jobSize
           )}
+          platformCommission={calcCommission(acceptQuote.amount, config)}
+          commissionRate={config.commissionRate ?? 0.08}
           expired={acceptQuote.validUntil < new Date()}
         />
       )}
@@ -232,12 +235,21 @@ export default async function CustomerJobDetailPage({
             <Users className="mx-auto mb-2 h-8 w-8 text-slate-300" />
             <p className="font-semibold text-slate-800">No invitations yet</p>
             <p className="mt-1 text-sm text-slate-500">
-              No matched traders yet for <span className="font-medium">{job.category}</span>.
-              Verified traders in this category get invited automatically.
+              Matching needs contractors with an <span className="font-medium">active service</span>{" "}
+              in <span className="font-medium">{job.category}</span>
+              {job.location ? (
+                <>
+                  {" "}
+                  near postcode <span className="font-medium">{job.location}</span>
+                </>
+              ) : null}
+              .
             </p>
-            <p className="mt-1 text-xs text-slate-400">
-              No invitations yet — verified traders in this category will be invited when available.
-            </p>
+            <ul className="mx-auto mt-3 max-w-sm list-disc space-y-1 pl-5 text-left text-xs text-slate-500">
+              <li>Contractor has published an active service in this trade</li>
+              <li>Verified Stripe Connect traders are preferred</li>
+              <li>Up to 3 live invitations; expired ones are refilled automatically</li>
+            </ul>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <Link
                 href="/customer/jobs/new"
@@ -266,7 +278,7 @@ export default async function CustomerJobDetailPage({
                   </p>
                   <p className="text-xs text-slate-400">
                     Rank #{inv.rank} · expires{" "}
-                    {inv.expiresAt.toLocaleString("en-IN", {
+                    {inv.expiresAt.toLocaleString("en-GB", {
                       day: "numeric",
                       month: "short",
                       hour: "2-digit",
@@ -311,7 +323,7 @@ export default async function CustomerJobDetailPage({
                     ) : null}
                     <p className="text-[11px] text-slate-400">
                       Valid until{" "}
-                      {q.validUntil.toLocaleDateString("en-IN", {
+                      {q.validUntil.toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "short",
                         year: "numeric",

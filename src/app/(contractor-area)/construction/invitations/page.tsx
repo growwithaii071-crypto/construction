@@ -64,7 +64,8 @@ export default async function ContractorInvitationsPage() {
         <FlowBadge flow="marketplace" className="mb-2" />
         <h1 className="text-2xl font-bold text-slate-900">Job invitations</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Matched jobs awaiting your quote. Free to quote — success fee only if accepted.
+          Matched jobs awaiting your quote. New accounts get 3 starter credits; platform commission
+          only if the customer accepts.
         </p>
       </div>
 
@@ -73,10 +74,9 @@ export default async function ContractorInvitationsPage() {
           <Inbox className="mx-auto mb-3 h-10 w-10 text-orange-300" />
           <p className="font-bold text-[#0B2A4A]">No invitations yet</p>
           <p className="mx-auto mt-2 max-w-sm text-sm text-slate-600">
-            Get matched faster: verify payouts, then add an active service in the right category.
-          </p>
-          <p className="mt-1 text-xs text-slate-400">
-            No invitations yet — verify your account and add service categories.
+            Matching needs an <span className="font-medium">active service</span> in the job’s
+            category, preferably with Stripe Connect verified. New traders start with 3 quote
+            credits.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link
@@ -139,7 +139,7 @@ export default async function ContractorInvitationsPage() {
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         Expires{" "}
-                        {inv.expiresAt.toLocaleString("en-IN", {
+                        {inv.expiresAt.toLocaleString("en-GB", {
                           day: "numeric",
                           month: "short",
                           hour: "2-digit",

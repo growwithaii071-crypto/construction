@@ -12,12 +12,17 @@ import { z } from "zod";
 import { inviteTradersToJob, maintainLiveInvitations } from "@/lib/matching";
 import { createNotification } from "@/lib/notifications";
 import { getPricingConfig, resolveJobSize } from "@/lib/pricing";
+import { isValidUkPostcode, normalizeUkPostcode } from "@/lib/uk-postcode";
 
 const CreateJobSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters").max(120),
   description: z.string().min(20, "Please describe the job in more detail").max(4000),
   category: z.string().min(2, "Category is required").max(80),
-  location: z.string().max(120).optional(),
+  location: z
+    .string()
+    .min(1, "UK postcode is required")
+    .refine(isValidUkPostcode, "Enter a valid UK postcode (e.g. SW1A 1AA)")
+    .transform(normalizeUkPostcode),
   budgetMin: z.coerce.number().min(0).optional().nullable(),
   budgetMax: z.coerce.number().min(0).optional().nullable(),
   photos: z.array(z.string().min(1)).max(8).optional(),
@@ -35,7 +40,7 @@ export async function createJobAction(formData: FormData) {
     title: formData.get("title"),
     description: formData.get("description"),
     category: formData.get("category"),
-    location: formData.get("location") || undefined,
+    location: formData.get("location") || "",
     budgetMin: formData.get("budgetMin") || null,
     budgetMax: formData.get("budgetMax") || null,
     photos: photosRaw.length ? photosRaw : undefined,
@@ -63,7 +68,7 @@ export async function createJobAction(formData: FormData) {
         title: data.title,
         description: data.description,
         category: data.category,
-        location: data.location || null,
+        location: data.location,
         budgetMin: data.budgetMin ?? null,
         budgetMax: data.budgetMax ?? null,
         jobSize,

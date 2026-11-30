@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { JobPhotoUploader } from "@/components/marketplace/job-photo-uploader";
 import { FlowBadge } from "@/components/marketplace/flow-badge";
+import { isValidUkPostcode } from "@/lib/uk-postcode";
 import { cn } from "@/lib/utils";
 
 export function PostJobForm({ categories }: { categories: string[] }) {
@@ -16,37 +17,71 @@ export function PostJobForm({ categories }: { categories: string[] }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [createdJobId, setCreatedJobId] = useState<string | null>(null);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+    setCreatedJobId(null);
     const fd = new FormData(e.currentTarget);
+    const postcode = String(fd.get("location") || "").trim();
+    if (!postcode) {
+      setError("UK postcode is required for matching local traders.");
+      return;
+    }
+    if (!isValidUkPostcode(postcode)) {
+      setError("Enter a valid UK postcode (e.g. SW1A 1AA).");
+      return;
+    }
+    fd.set("location", postcode.toUpperCase());
     startTransition(async () => {
       const res = await createJobAction(fd);
       if (!res.success) {
         setError(res.message);
         return;
       }
-      setSuccess(res.message);
+      setCreatedJobId(res.jobId);
+      setSuccess(
+        `${res.message} Job ID: ${res.jobId}${
+          res.invited === 0
+            ? " — Matching needs active contractor services in this category."
+            : ""
+        }`
+      );
       router.push(`/customer/jobs/${res.jobId}`);
       router.refresh();
     });
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form onSubmit={onSubmit} className="space-y-5" data-testid="post-job-form">
       <FlowBadge flow="marketplace" />
       {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div
+          role="alert"
+          data-testid="post-job-error"
+          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           {error}
         </div>
       )}
       {success && (
-        <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div
+          role="status"
+          data-testid="post-job-success"
+          className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+        >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-          {success}
+          <div>
+            <p>{success}</p>
+            {createdJobId && (
+              <p className="mt-1 font-mono text-xs" data-testid="post-job-id">
+                {createdJobId}
+              </p>
+            )}
+          </div>
         </div>
       )}
 
@@ -84,12 +119,16 @@ export function PostJobForm({ categories }: { categories: string[] }) {
           </select>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="location">Postcode</Label>
+          <Label htmlFor="location">
+            Postcode <span className="text-red-500">*</span>
+          </Label>
           <Input
             id="location"
             name="location"
+            required
             placeholder="e.g. SW1A 1AA"
             autoComplete="postal-code"
+            data-testid="post-job-postcode"
             className="h-11 rounded-xl uppercase"
             disabled={pending}
           />
