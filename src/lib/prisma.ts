@@ -29,18 +29,20 @@ function getPrismaClient() {
   }
 
   const client = createPrismaClient();
-  if (process.env.NODE_ENV !== "production") {
-    globalForPrisma.prisma = client;
-  }
+  // Cache on globalThis in ALL environments — critical on Vercel serverless
+  // so warm instances reuse the Mongo connection instead of reconnecting every request.
+  globalForPrisma.prisma = client;
   return client;
 }
 
-/** Always resolve through a fresh/current client (avoids stale HMR singleton). */
+/** Always resolve through a current client (avoids stale HMR singleton in dev). */
 export const prisma = new Proxy({} as PrismaClient, {
   get(_target, prop, _receiver) {
     const client = getPrismaClient();
     const value = (client as unknown as Record<string | symbol, unknown>)[prop];
-    return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(client) : value;
+    return typeof value === "function"
+      ? (value as (...args: unknown[]) => unknown).bind(client)
+      : value;
   },
 });
 

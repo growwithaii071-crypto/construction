@@ -18,12 +18,33 @@ import {
   Phone,
   Mail,
 } from "lucide-react";
+import { unstable_cache } from "next/cache";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { Navbar } from "@/components/landing/navbar";
 import { HeroSearch } from "@/components/landing/hero-search";
 import { PopularTradesSlider } from "@/components/landing/popular-trades-slider";
 import { BrandLogo } from "@/components/brand-logo";
+
+const getLandingStats = unstable_cache(
+  async () => {
+    const [reviewAgg, jobsDone] = await Promise.all([
+      prisma.jobReview.aggregate({ _avg: { rating: true }, _count: true }),
+      prisma.marketplaceJob.count({
+        where: { status: { in: ["COMPLETED", "PAID_OUT", "RESOLVED"] } },
+      }),
+    ]);
+    return {
+      avgRating:
+        reviewAgg._count > 0 && reviewAgg._avg.rating != null
+          ? reviewAgg._avg.rating.toFixed(1)
+          : null,
+      jobsDone,
+    };
+  },
+  ["landing-stats"],
+  { revalidate: 120 }
+);
 
 const HERO_FEATURES = [
   { icon: BadgeCheck, label: "Verified Tradespeople" },
@@ -43,19 +64,10 @@ export default async function LandingPage() {
   const session = await auth();
   const isLoggedIn = !!session?.user;
 
-  const [reviewAgg, jobsDone] = await Promise.all([
-    prisma.jobReview.aggregate({ _avg: { rating: true }, _count: true }),
-    prisma.marketplaceJob.count({
-      where: { status: { in: ["COMPLETED", "PAID_OUT", "RESOLVED"] } },
-    }),
-  ]);
-  const avgRating =
-    reviewAgg._count > 0 && reviewAgg._avg.rating != null
-      ? reviewAgg._avg.rating.toFixed(1)
-      : null;
+  const { avgRating, jobsDone } = await getLandingStats();
   const jobsLabel =
     jobsDone > 0
-      ? `${jobsDone.toLocaleString("en-IN")}+ jobs done`
+      ? `${jobsDone.toLocaleString("en-GB")}+ jobs done`
       : "Jobs starting daily";
 
   return (
