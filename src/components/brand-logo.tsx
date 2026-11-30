@@ -14,10 +14,10 @@ type BrandLogoProps = {
 };
 
 const SIZE = {
-  sm: { height: 36, width: 120 },
-  md: { height: 44, width: 148 },
-  lg: { height: 52, width: 176 },
-  xl: { height: 64, width: 220 },
+  sm: { height: 40, width: 140 },
+  md: { height: 52, width: 180 },
+  lg: { height: 64, width: 220 },
+  xl: { height: 80, width: 280 },
 } as const;
 
 /** HomeCreww wordmark — constrained box so the JPG never blows layout. */

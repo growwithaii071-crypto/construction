@@ -386,7 +386,7 @@ export function ServicesClient({
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white shadow-sm">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
           <Link href="/" className="hidden shrink-0 items-center sm:flex">
-            <BrandLogo size="md" caption="Find · Hire · Get It Done" />
+            <BrandLogo size="xl" caption="Find · Hire · Get It Done" />
           </Link>
 
           <form onSubmit={applyFilters} className="flex min-w-0 flex-1 items-center gap-2">
