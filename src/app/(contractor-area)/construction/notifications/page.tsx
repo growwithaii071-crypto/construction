@@ -2,6 +2,7 @@ import { requireAuth } from "@/lib/auth-utils";
 import { UserRole } from "@/generated/prisma";
 import prisma from "@/lib/prisma";
 import { NotificationsList } from "@/components/notifications/notifications-list";
+import { collapseDuplicateNotifications } from "@/lib/notifications";
 import { Bell } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -10,11 +11,12 @@ export const metadata: Metadata = { title: "Notifications" };
 export default async function ContractorNotificationsPage() {
   const session = await requireAuth([UserRole.CONTRACTOR]);
 
-  const items = await prisma.notification.findMany({
+  const raw = await prisma.notification.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },
     take: 100,
   });
+  const items = collapseDuplicateNotifications(raw);
 
   const unread = items.filter((n) => !n.isRead).length;
 
