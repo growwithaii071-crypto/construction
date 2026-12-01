@@ -119,16 +119,6 @@ export function LoginForm() {
           Use your email and password. You will be taken to your role dashboard
           automatically.
         </p>
-        <ul className="mt-3 space-y-1 text-xs text-slate-500">
-          <li>
-            <span className="font-semibold text-[#0B2A4A]">Client</span> → Customer
-            Dashboard (`/customer/dashboard`)
-          </li>
-          <li>
-            <span className="font-semibold text-[#0B2A4A]">Contractor</span> →
-            Contractor Dashboard (`/construction/dashboard`)
-          </li>
-        </ul>
       </div>
 
       {infoNote && (
