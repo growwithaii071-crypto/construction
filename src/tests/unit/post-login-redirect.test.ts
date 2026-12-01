@@ -15,12 +15,14 @@ describe("resolvePostLoginRedirect", () => {
       "/customer/requests"
     );
     expect(resolvePostLoginRedirect("CLIENT", "/services")).toBe("/services");
+    expect(resolvePostLoginRedirect("CLIENT", "/trades")).toBe("/trades");
   });
 
   it("honors safe CONTRACTOR callbacks", () => {
     expect(resolvePostLoginRedirect("CONTRACTOR", "/construction/requests")).toBe(
       "/construction/requests"
     );
+    expect(resolvePostLoginRedirect("CONTRACTOR", "/trades")).toBe("/trades");
   });
 
   it("blocks cross-role callbacks", () => {

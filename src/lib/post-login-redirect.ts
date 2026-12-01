@@ -25,6 +25,8 @@ export function resolvePostLoginRedirect(
     if (
       callbackUrl === "/services" ||
       callbackUrl.startsWith("/services?") ||
+      callbackUrl === "/trades" ||
+      callbackUrl.startsWith("/trades?") ||
       callbackUrl.startsWith("/customer/")
     ) {
       return callbackUrl;
@@ -33,7 +35,11 @@ export function resolvePostLoginRedirect(
   }
 
   if (role === "CONTRACTOR") {
-    if (callbackUrl.startsWith("/construction/")) {
+    if (
+      callbackUrl.startsWith("/construction/") ||
+      callbackUrl === "/trades" ||
+      callbackUrl.startsWith("/trades?")
+    ) {
       return callbackUrl;
     }
     return home;
