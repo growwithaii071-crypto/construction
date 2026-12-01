@@ -71,40 +71,42 @@ export default async function LandingPage() {
       <Navbar isLoggedIn={isLoggedIn} />
       {!isLoggedIn && <RoleChooserModal />}
 
-      {/* ── Hero — bright white + UK tradesperson (original layout) ── */}
-      <section className="relative bg-white lg:flex lg:min-h-[calc(100vh-88px)] lg:flex-col">
-        {/* White hero plane — photo stays here only, not over the blue strip */}
-        <div className="relative flex-1 overflow-hidden">
-          {/* Full-bleed photo to the true right edge (no white gap) */}
-          <div className="pointer-events-none absolute inset-y-0 left-[42%] right-0 hidden lg:block">
-            <Image
-              src="/images/hero-tradie-bright.jpg"
-              alt="British HomeCreww tradesperson ready for your project"
-              fill
-              priority
-              className="object-cover object-[68%_18%] brightness-[1.06] contrast-[1.04] saturate-[1.05]"
-              sizes="58vw"
-            />
-            {/* Soft white wash only at the seam — keep the man & sky bright */}
-            <div className="absolute inset-y-0 left-0 w-[36%] bg-linear-to-r from-white via-white/75 to-transparent" />
+      {/* ── Hero — full-bleed right photo + navy strip in first viewport ── */}
+      <section className="relative bg-white lg:flex lg:h-[calc(100dvh-88px)] lg:flex-col lg:overflow-hidden">
+        {/* White hero — true 50/50 split so photo has zero right gap */}
+        <div className="relative min-h-0 flex-1">
+          {/* Desktop background split: left white, right photo edge-to-edge */}
+          <div className="pointer-events-none absolute inset-0 hidden lg:grid lg:grid-cols-2">
+            <div className="bg-white" />
+            <div className="relative h-full w-full overflow-hidden">
+              <Image
+                src="/images/hero-tradie-bright.jpg"
+                alt="British HomeCreww tradesperson ready for your project"
+                fill
+                priority
+                className="object-cover object-[center_15%] brightness-[1.06] contrast-[1.04] saturate-[1.05]"
+                sizes="50vw"
+              />
+              <div className="absolute inset-y-0 left-0 w-28 bg-linear-to-r from-white via-white/70 to-transparent" />
+            </div>
           </div>
 
-          <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pt-12 lg:flex lg:h-full lg:items-center lg:px-8 lg:pb-14 lg:pt-12">
-            <div className="grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-8">
+          <div className="relative mx-auto flex h-full max-w-7xl items-center px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-8">
+            <div className="grid w-full items-center gap-8 lg:grid-cols-2 lg:gap-8">
               <div className="relative z-10 max-w-xl">
-                <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B2A4A] sm:text-5xl lg:text-[3.35rem]">
+                <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B2A4A] sm:text-5xl lg:text-[3.2rem]">
                   Find the right tradesperson for your{" "}
                   <span className="text-orange-500">next project.</span>
                 </h1>
 
-                <p className="mt-5 max-w-lg text-base leading-relaxed text-[#0B2A4A]/75 sm:text-lg">
+                <p className="mt-4 max-w-lg text-base leading-relaxed text-[#0B2A4A]/75 sm:text-lg">
                   Get multiple quotes, compare reviews and hire trusted professionals — all in one
                   place.
                 </p>
 
                 <HeroSearch />
 
-                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3">
+                <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3">
                   {HERO_TRUST.map((item) => {
                     const Icon = item.icon;
                     return (
@@ -123,8 +125,8 @@ export default async function LandingPage() {
               </div>
 
               {/* Desktop: floating feature cards over the bright photo */}
-              <div className="relative hidden min-h-[380px] lg:block xl:min-h-[440px]">
-                <div className="absolute inset-y-6 right-0 z-20 flex flex-col justify-center gap-3 xl:right-0">
+              <div className="relative hidden h-[min(420px,100%)] lg:block">
+                <div className="absolute inset-y-0 right-0 z-20 flex flex-col justify-center gap-3">
                   {HERO_SIDE_PILLS.map((item) => {
                     const Icon = item.icon;
                     return (
@@ -177,7 +179,7 @@ export default async function LandingPage() {
           </div>
         </div>
 
-        {/* Dark info strip — full width, fully visible under the white hero */}
+        {/* Dark info strip — always fully visible at bottom of first viewport */}
         <div className="relative z-10 w-full shrink-0 bg-[#0B2A4A]">
           <a
             href="#popular-trades"
@@ -187,7 +189,7 @@ export default async function LandingPage() {
             <ArrowDown className="h-5 w-5" />
           </a>
 
-          <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-7 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-8">
+          <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8 lg:py-7">
             <div className="grid flex-1 gap-5 sm:grid-cols-3">
               {[
                 {
