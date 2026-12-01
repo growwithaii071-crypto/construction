@@ -396,55 +396,11 @@ export function ServicesClient({
     <div className="flex min-h-screen flex-col bg-[#f4f6f8]">
       <Navbar isLoggedIn={isLoggedIn} />
 
-      {/* Search strip under site header */}
-      <div className="sticky top-[88px] z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-        <form
-          onSubmit={applyFilters}
-          className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-6 lg:px-8"
-        >
-          <div className="relative min-w-0 flex-1">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search for tradesmen (e.g. plumber, electrician, painter…)"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-            />
-          </div>
-          <div className="relative hidden w-48 shrink-0 md:block">
-            <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-orange-600" />
-            <input
-              type="text"
-              value={locationInput}
-              onChange={(e) => setLocationInput(e.target.value.toUpperCase())}
-              placeholder="Postcode"
-              autoComplete="postal-code"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm font-medium uppercase text-slate-700 placeholder:normal-case focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-            />
-          </div>
-          <button
-            type="submit"
-            className="hidden h-11 shrink-0 items-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-600 sm:inline-flex"
-          >
-            <Search className="h-4 w-4" />
-            Search
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileFilters(true)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 lg:hidden"
-            aria-label="Filters"
-          >
-            <SlidersHorizontal className="h-4 w-4" />
-          </button>
-        </form>
-      </div>
-
       <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[280px_1fr] lg:px-8 lg:py-5">
-        {/* Sidebar filters — own scroller while sticky */}
-        <aside className="hidden self-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-[160px] lg:flex lg:max-h-[calc(100svh-176px)] lg:flex-col">
+        {/* Sidebar — single search + filters */}
+        <aside className="hidden self-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-[104px] lg:flex lg:max-h-[calc(100svh-120px)] lg:flex-col">
           <div className="shrink-0 border-b border-slate-100 px-5 py-4">
-            <h2 className="text-base font-bold text-slate-900">Filters</h2>
+            <h2 className="text-base font-bold text-slate-900">Search &amp; filters</h2>
           </div>
           <div className="services-filter-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
             {FilterPanel}
@@ -453,52 +409,28 @@ export function ServicesClient({
 
         {/* Results */}
         <main className="services-results-scroll min-w-0 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <FlowBadge flow="chat" />
-            <p className="text-xs text-slate-500">
-              Request &amp; message traders here · For escrow quotes &amp; Stripe pay use{" "}
-              <Link
-                href="/customer/jobs/new"
-                className="font-semibold text-orange-600 hover:text-orange-700"
-              >
-                Post a marketplace job
-              </Link>
-            </p>
-          </div>
-
-          {/* Search above Found / Sort */}
-          <form
-            onSubmit={applyFilters}
-            className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:p-3.5"
-          >
-            <div className="relative min-w-0 flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search tradesmen (plumber, electrician…)"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-              />
-            </div>
-            <div className="relative w-full shrink-0 sm:w-44">
-              <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-orange-600" />
-              <input
-                type="text"
-                value={locationInput}
-                onChange={(e) => setLocationInput(e.target.value.toUpperCase())}
-                placeholder="Postcode"
-                autoComplete="postal-code"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm font-medium uppercase text-slate-700 placeholder:normal-case focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-              />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <FlowBadge flow="chat" />
+              <p className="text-xs text-slate-500">
+                Request &amp; message traders here · For escrow quotes &amp; Stripe pay use{" "}
+                <Link
+                  href="/customer/jobs/new"
+                  className="font-semibold text-orange-600 hover:text-orange-700"
+                >
+                  Post a marketplace job
+                </Link>
+              </p>
             </div>
             <button
-              type="submit"
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-600"
+              type="button"
+              onClick={() => setMobileFilters(true)}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 lg:hidden"
             >
-              <Search className="h-4 w-4" />
-              Search
+              <SlidersHorizontal className="h-4 w-4" />
+              Search &amp; filters
             </button>
-          </form>
+          </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-slate-600">
