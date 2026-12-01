@@ -1,10 +1,39 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import {
+  Building2,
+  Boxes,
+  Home,
+  Bath,
+  Droplets,
+  Bolt,
+  Hammer,
+  Paintbrush,
+  Snowflake,
+  Leaf,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+
+const ICON_MAP: Record<string, LucideIcon> = {
+  building: Building2,
+  brickwork: Boxes,
+  roofing: Home,
+  kitchens: Bath,
+  plumbing: Droplets,
+  electrical: Bolt,
+  carpentry: Hammer,
+  decorating: Paintbrush,
+  insulation: Snowflake,
+  garden: Leaf,
+  design: Wrench,
+};
 
 type Category = {
   id: string;
   label: string;
+  icon: string;
 };
 
 type Props = {
@@ -66,15 +95,21 @@ export function TradesCategoryNav({ categories }: Props) {
         onTouchEnd={resume}
         className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 [-ms-overflow-style:none] [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden"
       >
-        {loop.map((cat, i) => (
-          <a
-            key={`${cat.id}-${i}`}
-            href={`#${cat.id}`}
-            className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-[#0B2A4A] transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
-          >
-            {cat.label}
-          </a>
-        ))}
+        {loop.map((cat, i) => {
+          const Icon = ICON_MAP[cat.icon] ?? Wrench;
+          return (
+            <a
+              key={`${cat.id}-${i}`}
+              href={`#${cat.id}`}
+              className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 py-1.5 pl-2 pr-3.5 text-xs font-bold text-[#0B2A4A] transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
+            >
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0B2A4A] text-orange-400 transition group-hover:bg-orange-500 group-hover:text-white">
+                <Icon className="h-3.5 w-3.5" strokeWidth={2.25} />
+              </span>
+              {cat.label}
+            </a>
+          );
+        })}
       </div>
     </nav>
   );

@@ -102,10 +102,14 @@ export default async function ServicesCatalogPage() {
 
         {/* Jump nav — auto-scrolls horizontally; pause on hover/touch */}
         <TradesCategoryNav
-          categories={TRADE_GROUPS.map((group) => ({
-            id: slugify(group.main),
-            label: group.main.split(" & ")[0].split(",")[0],
-          }))}
+          categories={TRADE_GROUPS.map((group) => {
+            const label = group.main.split(" & ")[0].split(",")[0];
+            return {
+              id: slugify(group.main),
+              label,
+              icon: label.toLowerCase(),
+            };
+          })}
         />
 
         {/* Catalog */}
