@@ -696,7 +696,9 @@ export function ServicesClient({
                         onMouseEnter={() => setActiveSuggest(idx)}
                         className={cn(
                           "flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm",
-                          idx === activeSuggest ? "bg-[#f7f7a8] text-slate-900" : "text-slate-800 hover:bg-slate-50"
+                          idx === activeSuggest
+                            ? "bg-slate-100 text-slate-900"
+                            : "text-slate-800 hover:bg-slate-50"
                         )}
                       >
                         <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -720,10 +722,10 @@ export function ServicesClient({
           </div>
           <button
             type="submit"
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-r-md bg-orange-400 px-4 text-sm font-bold text-[#0B2A4A] transition hover:bg-orange-500 sm:px-5"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-r-md bg-orange-500 px-4 text-sm font-bold text-white transition hover:bg-orange-600 sm:px-5"
           >
-            <Search className="h-5 w-5" />
-            <span className="hidden sm:inline">Search</span>
+            <Search className="h-5 w-5 text-white" />
+            <span className="hidden sm:inline text-white">Search</span>
           </button>
           <button
             type="button"
