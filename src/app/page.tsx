@@ -72,110 +72,113 @@ export default async function LandingPage() {
       {!isLoggedIn && <RoleChooserModal />}
 
       {/* ── Hero — bright white + UK tradesperson (original layout) ── */}
-      <section className="relative overflow-hidden bg-white">
-        {/* Full-bleed bright photo on the right */}
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[54%] lg:block">
-          <Image
-            src="/images/hero-tradie-bright.jpg"
-            alt="British HomeCreww tradesperson ready for your project"
-            fill
-            priority
-            className="object-cover object-[center_18%] brightness-[1.06] contrast-[1.04] saturate-[1.05]"
-            sizes="54vw"
-          />
-          {/* Soft white wash only at the seam — keep the man & sky bright */}
-          <div className="absolute inset-0 w-[38%] bg-linear-to-r from-white via-white/75 to-transparent" />
-        </div>
+      <section className="relative bg-white lg:flex lg:min-h-[calc(100vh-88px)] lg:flex-col">
+        {/* White hero plane — photo stays here only, not over the blue strip */}
+        <div className="relative flex-1 overflow-hidden">
+          {/* Full-bleed photo to the true right edge (no white gap) */}
+          <div className="pointer-events-none absolute inset-y-0 left-[42%] right-0 hidden lg:block">
+            <Image
+              src="/images/hero-tradie-bright.jpg"
+              alt="British HomeCreww tradesperson ready for your project"
+              fill
+              priority
+              className="object-cover object-[68%_18%] brightness-[1.06] contrast-[1.04] saturate-[1.05]"
+              sizes="58vw"
+            />
+            {/* Soft white wash only at the seam — keep the man & sky bright */}
+            <div className="absolute inset-y-0 left-0 w-[36%] bg-linear-to-r from-white via-white/75 to-transparent" />
+          </div>
 
-        <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pt-12 lg:px-8 lg:pb-16 lg:pt-14">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-8">
-            <div className="relative z-10 max-w-xl">
-              <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B2A4A] sm:text-5xl lg:text-[3.35rem]">
-                Find the right tradesperson for your{" "}
-                <span className="text-orange-500">next project.</span>
-              </h1>
+          <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pt-12 lg:flex lg:h-full lg:items-center lg:px-8 lg:pb-14 lg:pt-12">
+            <div className="grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-8">
+              <div className="relative z-10 max-w-xl">
+                <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B2A4A] sm:text-5xl lg:text-[3.35rem]">
+                  Find the right tradesperson for your{" "}
+                  <span className="text-orange-500">next project.</span>
+                </h1>
 
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-[#0B2A4A]/75 sm:text-lg">
-                Get multiple quotes, compare reviews and hire trusted professionals — all in one
-                place.
-              </p>
+                <p className="mt-5 max-w-lg text-base leading-relaxed text-[#0B2A4A]/75 sm:text-lg">
+                  Get multiple quotes, compare reviews and hire trusted professionals — all in one
+                  place.
+                </p>
 
-              <HeroSearch />
+                <HeroSearch />
 
-              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3">
-                {HERO_TRUST.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <span
-                      key={item.label}
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B2A4A]"
-                    >
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F7FB] text-orange-500 shadow-sm ring-1 ring-slate-100">
-                        <Icon className="h-4 w-4" strokeWidth={2.25} />
-                      </span>
-                      {item.label}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Desktop: floating feature cards over the bright photo */}
-            <div className="relative hidden min-h-[420px] lg:block xl:min-h-[480px]">
-              <div className="absolute inset-y-6 right-0 z-20 flex flex-col justify-center gap-3 xl:right-1">
-                {HERO_SIDE_PILLS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.label}
-                      className="flex items-center gap-3 rounded-2xl border border-white bg-white py-3.5 pr-5 pl-3 shadow-[0_14px_34px_rgba(11,42,74,0.16)]"
-                    >
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
-                        <Icon className="h-5 w-5" strokeWidth={2.25} />
-                      </span>
-                      <span className="whitespace-nowrap text-sm font-bold tracking-tight text-[#0B2A4A]">
+                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3">
+                  {HERO_TRUST.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <span
+                        key={item.label}
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B2A4A]"
+                      >
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F7FB] text-orange-500 shadow-sm ring-1 ring-slate-100">
+                          <Icon className="h-4 w-4" strokeWidth={2.25} />
+                        </span>
                         {item.label}
                       </span>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
 
-            {/* Mobile / tablet portrait */}
-            <div className="relative mx-auto w-full max-w-md lg:hidden">
-              <div className="relative aspect-4/5 overflow-hidden rounded-[2rem] bg-slate-100 shadow-2xl shadow-slate-300/40">
-                <Image
-                  src="/images/hero-tradie-bright.jpg"
-                  alt="British HomeCreww tradesperson ready for your project"
-                  fill
-                  priority
-                  className="object-cover object-center brightness-[1.06] contrast-[1.04] saturate-[1.05]"
-                  sizes="100vw"
-                />
+              {/* Desktop: floating feature cards over the bright photo */}
+              <div className="relative hidden min-h-[380px] lg:block xl:min-h-[440px]">
+                <div className="absolute inset-y-6 right-0 z-20 flex flex-col justify-center gap-3 xl:right-0">
+                  {HERO_SIDE_PILLS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={item.label}
+                        className="flex items-center gap-3 rounded-2xl border border-white bg-white py-3.5 pr-5 pl-3 shadow-[0_14px_34px_rgba(11,42,74,0.16)]"
+                      >
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
+                          <Icon className="h-5 w-5" strokeWidth={2.25} />
+                        </span>
+                        <span className="whitespace-nowrap text-sm font-bold tracking-tight text-[#0B2A4A]">
+                          {item.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-2">
-                {HERO_SIDE_PILLS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.label}
-                      className="flex items-center gap-2 rounded-xl border border-slate-100 bg-white px-3 py-2.5 shadow-sm"
-                    >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-500">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <span className="text-xs font-bold text-[#0B2A4A]">{item.label}</span>
-                    </div>
-                  );
-                })}
+
+              {/* Mobile / tablet portrait */}
+              <div className="relative mx-auto w-full max-w-md lg:hidden">
+                <div className="relative aspect-4/5 overflow-hidden rounded-[2rem] bg-slate-100 shadow-2xl shadow-slate-300/40">
+                  <Image
+                    src="/images/hero-tradie-bright.jpg"
+                    alt="British HomeCreww tradesperson ready for your project"
+                    fill
+                    priority
+                    className="object-cover object-center brightness-[1.06] contrast-[1.04] saturate-[1.05]"
+                    sizes="100vw"
+                  />
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {HERO_SIDE_PILLS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={item.label}
+                        className="flex items-center gap-2 rounded-xl border border-slate-100 bg-white px-3 py-2.5 shadow-sm"
+                      >
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-500">
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className="text-xs font-bold text-[#0B2A4A]">{item.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Dark info strip under hero */}
-        <div className="relative bg-[#0B2A4A]">
+        {/* Dark info strip — full width, fully visible under the white hero */}
+        <div className="relative z-10 w-full shrink-0 bg-[#0B2A4A]">
           <a
             href="#popular-trades"
             className="absolute left-1/2 top-0 z-10 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0B2A4A] shadow-lg transition hover:bg-orange-50"
