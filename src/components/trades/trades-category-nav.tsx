@@ -101,10 +101,10 @@ export function TradesCategoryNav({ categories }: Props) {
             <a
               key={`${cat.id}-${i}`}
               href={`#${cat.id}`}
-              className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 py-1.5 pl-2 pr-3.5 text-xs font-bold text-[#0B2A4A] transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
+              className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-1.5 pr-4 text-sm font-bold text-[#0B2A4A] shadow-sm transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
             >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0B2A4A] text-orange-400 transition group-hover:bg-orange-500 group-hover:text-white">
-                <Icon className="h-3.5 w-3.5" strokeWidth={2.25} />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-500 text-white shadow-sm shadow-orange-500/25 transition group-hover:bg-[#0B2A4A] group-hover:shadow-none">
+                <Icon className="h-4 w-4" strokeWidth={2.5} aria-hidden />
               </span>
               {cat.label}
             </a>
