@@ -37,11 +37,28 @@ const HERO_TRUST = [
   { icon: Zap, label: "Quick & Easy" },
 ];
 
-const STEPS = [
-  { n: 1, title: "Post or Search", desc: "Describe your job or browse traders", icon: FileText, color: "bg-[#0B2A4A]" },
-  { n: 2, title: "Get Quotes", desc: "Chat and compare offers", icon: MessageSquare, color: "bg-orange-500" },
-  { n: 3, title: "Choose & Hire", desc: "Pick the right pro", icon: CalendarCheck, color: "bg-[#0B2A4A]" },
-  { n: 4, title: "Get It Done", desc: "Track work to completion", icon: Shield, color: "bg-orange-500" },
+const HIRE_STEPS = [
+  {
+    n: 1,
+    title: "Post your job for free",
+    desc: "Tell us what you need — it’s free and takes a few minutes.",
+    icon: FileText,
+    color: "bg-[#0B2A4A]",
+  },
+  {
+    n: 2,
+    title: "Tradespeople respond",
+    desc: "Matched local pros reply with quotes and availability.",
+    icon: MessageSquare,
+    color: "bg-orange-500",
+  },
+  {
+    n: 3,
+    title: "Review profiles and choose",
+    desc: "Compare reviews, profiles and offers — then hire with confidence.",
+    icon: CalendarCheck,
+    color: "bg-[#0B2A4A]",
+  },
 ];
 
 export default async function LandingPage() {
@@ -219,72 +236,95 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* ── Why Choose + How It Works ── */}
-      <section id="how-it-works" className="bg-white px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-7xl overflow-hidden rounded-3xl border border-slate-100 shadow-xl lg:grid-cols-2">
-          {/* Why Choose */}
-          <div id="about" className="relative min-h-[320px] bg-[#0B2A4A] p-8 text-white sm:p-10 lg:min-h-[420px]">
-            <div className="absolute inset-0">
-              <Image
-                src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=80"
-                alt="Happy customer using HomeCreww"
-                fill
-                className="object-cover opacity-35"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-[#0B2A4A] via-[#0B2A4A]/85 to-[#0B2A4A]/55" />
-            </div>
-            <div className="relative flex h-full max-w-md flex-col justify-end">
-              <p className="text-sm font-semibold text-orange-400">Why Choose HomeCreww?</p>
-              <h2 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">
-                Simple. Safe.{" "}
-                <span className="text-orange-400">Stress-Free.</span>
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-white/75 sm:text-base">
-                Transparent pricing, verified professionals, and secure messaging — so you can hire with confidence and get the job done right.
-              </p>
-            </div>
+      {/* ── How HomeCreww works ── */}
+      <section id="how-it-works" className="bg-[#F7FAFC] px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-widest text-orange-500">
+              How HomeCreww works
+            </p>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0B2A4A] sm:text-4xl">
+              How to hire the right tradesperson
+            </h2>
+            <p className="mt-3 text-sm text-slate-500 sm:text-base">
+              Three simple steps from posting your job to choosing the right pro.
+            </p>
           </div>
 
-          {/* How It Works */}
-          <div className="bg-white p-8 sm:p-10">
-            <h2 className="text-2xl font-extrabold text-[#0B2A4A] sm:text-3xl">How It Works</h2>
-            <p className="mt-2 text-sm text-slate-500">Four simple steps from search to done.</p>
-
-            <div className="mt-8 grid grid-cols-2 gap-6 sm:gap-8">
-              {STEPS.map((step, i) => {
-                const Icon = step.icon;
-                return (
-                  <div key={step.title} className="relative">
-                    {i < STEPS.length - 1 && i % 2 === 0 && (
-                      <div className="absolute left-[calc(100%+0.25rem)] top-5 hidden h-px w-6 border-t border-dashed border-slate-200 sm:block" />
-                    )}
-                    <div className="flex flex-col items-start gap-3">
-                      <div className="relative">
-                        <div className={`flex h-12 w-12 items-center justify-center rounded-full ${step.color} text-white shadow-md`}>
-                          <Icon className="h-5 w-5" />
-                        </div>
-                        <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#0B2A4A] text-[10px] font-bold text-white">
-                          {step.n}
-                        </span>
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-bold text-[#0B2A4A]">{step.title}</h3>
-                        <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{step.desc}</p>
-                      </div>
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {HIRE_STEPS.map((step, i) => {
+              const Icon = step.icon;
+              return (
+                <div
+                  key={step.title}
+                  className="relative rounded-3xl border border-slate-100 bg-white p-7 shadow-sm"
+                >
+                  {i < HIRE_STEPS.length - 1 && (
+                    <div
+                      className="absolute right-0 top-14 hidden h-px w-6 translate-x-full border-t border-dashed border-slate-200 md:block"
+                      aria-hidden
+                    />
+                  )}
+                  <div className="relative inline-flex">
+                    <div
+                      className={`flex h-14 w-14 items-center justify-center rounded-2xl ${step.color} text-white shadow-md`}
+                    >
+                      <Icon className="h-6 w-6" />
                     </div>
+                    <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-orange-500 text-xs font-extrabold text-white shadow">
+                      {step.n}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+                  <p className="mt-5 text-xs font-bold uppercase tracking-wide text-orange-500">
+                    Step {step.n}
+                  </p>
+                  <h3 className="mt-1 text-lg font-extrabold text-[#0B2A4A]">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-500">{step.desc}</p>
+                </div>
+              );
+            })}
+          </div>
 
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/customer/register"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-orange-500 px-7 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition-colors hover:bg-orange-600"
+            >
+              Post your job for free
+              <ArrowRight className="h-4 w-4" />
+            </Link>
             <Link
               href="/services"
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#0B2A4A] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#163A5F]"
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-slate-200 bg-white px-6 text-sm font-bold text-[#0B2A4A] transition-colors hover:border-orange-200 hover:bg-orange-50"
             >
-              Find a trader
-              <ArrowRight className="h-3.5 w-3.5" />
+              Browse tradespeople
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Why Choose ── */}
+      <section id="about" className="bg-white px-4 pb-16 pt-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#0B2A4A] px-8 py-12 text-white sm:px-12 sm:py-14">
+          <div className="absolute inset-0">
+            <Image
+              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1400&q=80"
+              alt="Happy customer using HomeCreww"
+              fill
+              className="object-cover opacity-30"
+              sizes="100vw"
+            />
+            <div className="absolute inset-0 bg-linear-to-r from-[#0B2A4A] via-[#0B2A4A]/90 to-[#0B2A4A]/55" />
+          </div>
+          <div className="relative max-w-xl">
+            <p className="text-sm font-semibold text-orange-400">Why choose HomeCreww?</p>
+            <h2 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">
+              Simple. Safe. <span className="text-orange-400">Stress-free.</span>
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-white/75 sm:text-base">
+              Transparent pricing, verified professionals, and secure messaging — so you can hire
+              with confidence and get the job done right.
+            </p>
           </div>
         </div>
       </section>
