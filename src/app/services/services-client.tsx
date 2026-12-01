@@ -217,6 +217,20 @@ export function ServicesClient({
     <div className="space-y-5">
       <div>
         <label className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+          <Search className="h-3.5 w-3.5 text-orange-600" />
+          Search
+        </label>
+        <input
+          type="text"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          placeholder="plumber, electrician…"
+          className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+        />
+      </div>
+
+      <div>
+        <label className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
           <MapPin className="h-3.5 w-3.5 text-orange-600" />
           Postcode
         </label>
@@ -451,6 +465,41 @@ export function ServicesClient({
               </Link>
             </p>
           </div>
+
+          {/* Search above Found / Sort */}
+          <form
+            onSubmit={applyFilters}
+            className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:p-3.5"
+          >
+            <div className="relative min-w-0 flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search tradesmen (plumber, electrician…)"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              />
+            </div>
+            <div className="relative w-full shrink-0 sm:w-44">
+              <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-orange-600" />
+              <input
+                type="text"
+                value={locationInput}
+                onChange={(e) => setLocationInput(e.target.value.toUpperCase())}
+                placeholder="Postcode"
+                autoComplete="postal-code"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm font-medium uppercase text-slate-700 placeholder:normal-case focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              />
+            </div>
+            <button
+              type="submit"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-600"
+            >
+              <Search className="h-4 w-4" />
+              Search
+            </button>
+          </form>
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-slate-600">
               Found{" "}
