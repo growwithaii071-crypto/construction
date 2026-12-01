@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -14,6 +15,8 @@ import {
   Snowflake,
   Leaf,
   Wrench,
+  Shield,
+  Star,
   type LucideIcon,
 } from "lucide-react";
 import { auth } from "@/auth";
@@ -59,43 +62,69 @@ export default async function ServicesCatalogPage() {
       <Navbar isLoggedIn={isLoggedIn} />
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden bg-[#0B2A4A]">
-          <div
-            className="pointer-events-none absolute inset-0 opacity-40"
-            style={{
-              backgroundImage:
-                "radial-gradient(ellipse 80% 60% at 80% 20%, rgba(249,115,22,0.35), transparent 55%), radial-gradient(ellipse 50% 40% at 10% 80%, rgba(56,189,248,0.18), transparent 50%)",
-            }}
+        {/* Hero — full-bleed photo with brand-forward copy */}
+        <section className="relative isolate min-h-[420px] overflow-hidden bg-[#071A30] sm:min-h-[480px]">
+          <Image
+            src="/images/hero-tradie-bright.jpg"
+            alt="HomeCreww tradesperson on a UK site"
+            fill
+            priority
+            quality={90}
+            className="object-cover object-[72%_18%] scale-105"
+            sizes="100vw"
           />
-          <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-400">
-              Services · {TRADE_GROUPS.length} categories · {totalServices}+ trades
-            </p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
-              Every trade.
-              <span className="block text-orange-400">One HomeCreww.</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
-              Browse UK services by category, then compare local traders, reviews and quotes — free
-              to start.
-            </p>
+          <div className="absolute inset-0 bg-linear-to-r from-[#071A30] via-[#071A30]/88 to-[#071A30]/25" />
+          <div className="absolute inset-0 bg-linear-to-t from-[#071A30]/80 via-transparent to-[#071A30]/35" />
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/services"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-orange-500 px-6 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-600"
-              >
-                <Search className="h-4 w-4" />
-                Find a trader
-              </Link>
-              <Link
-                href={`/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`}
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/10"
-              >
-                Post a job free
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+          <div className="relative mx-auto flex min-h-[420px] max-w-7xl flex-col justify-end px-4 pb-12 pt-20 sm:min-h-[480px] sm:px-6 sm:pb-14 sm:pt-24 lg:px-8 lg:pb-16">
+            <div className="max-w-2xl">
+              <p className="text-[0.7rem] font-bold uppercase tracking-[0.22em] text-orange-400">
+                HomeCreww Services
+              </p>
+              <h1 className="mt-4 text-4xl font-extrabold leading-[1.02] tracking-tight text-white sm:text-5xl lg:text-[3.6rem]">
+                Every trade.
+                <span className="mt-1 block text-orange-400">One HomeCreww.</span>
+              </h1>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-white/78 sm:text-lg">
+                Browse UK services by category, then compare local traders, reviews and quotes —
+                free to start.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/services"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-orange-500 px-6 text-sm font-bold text-white shadow-lg shadow-orange-500/30 transition hover:bg-orange-600"
+                >
+                  <Search className="h-4 w-4" />
+                  Find a trader
+                </Link>
+                <Link
+                  href={`/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`}
+                  className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 text-sm font-bold text-white backdrop-blur-sm transition hover:border-orange-300/50 hover:bg-white/15"
+                >
+                  Post a job free
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/15 pt-6 text-sm text-white/85">
+              <span className="inline-flex items-center gap-2 font-semibold">
+                <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
+                {TRADE_GROUPS.length} categories
+              </span>
+              <span className="inline-flex items-center gap-2 font-semibold">
+                <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
+                {totalServices}+ trades
+              </span>
+              <span className="inline-flex items-center gap-2 font-semibold">
+                <Shield className="h-3.5 w-3.5 text-orange-400" />
+                Verified UK pros
+              </span>
+              <span className="inline-flex items-center gap-2 font-semibold">
+                <Star className="h-3.5 w-3.5 text-orange-400" />
+                Real reviews
+              </span>
             </div>
           </div>
         </section>
