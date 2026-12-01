@@ -19,6 +19,7 @@ import {
 import { auth } from "@/auth";
 import { Navbar } from "@/components/landing/navbar";
 import { SiteFooter } from "@/components/landing/site-footer";
+import { TradesCategoryNav } from "@/components/trades/trades-category-nav";
 import { TRADE_GROUPS } from "@/lib/trades";
 
 export const metadata: Metadata = {
@@ -99,23 +100,13 @@ export default async function ServicesCatalogPage() {
           </div>
         </section>
 
-        {/* Jump nav */}
-        <nav
-          aria-label="Trade categories"
-          className="sticky top-[88px] z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-md"
-        >
-          <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 [-ms-overflow-style:none] [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden">
-            {TRADE_GROUPS.map((group) => (
-              <a
-                key={group.main}
-                href={`#${slugify(group.main)}`}
-                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-[#0B2A4A] transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
-              >
-                {group.main.split(" & ")[0].split(",")[0]}
-              </a>
-            ))}
-          </div>
-        </nav>
+        {/* Jump nav — auto-scrolls horizontally; pause on hover/touch */}
+        <TradesCategoryNav
+          categories={TRADE_GROUPS.map((group) => ({
+            id: slugify(group.main),
+            label: group.main.split(" & ")[0].split(",")[0],
+          }))}
+        />
 
         {/* Catalog */}
         <section className="relative bg-[#F7FAFC]">
