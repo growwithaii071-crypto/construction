@@ -3,7 +3,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { BadgeCheck, Star, Shield, Zap } from "lucide-react";
 import { auth } from "@/auth";
-import { BrandLogo } from "@/components/brand-logo";
 import { Navbar } from "@/components/landing/navbar";
 import { SiteFooter } from "@/components/landing/site-footer";
 
@@ -41,10 +40,6 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <div className="absolute inset-0 bg-linear-to-t from-[#071A30] via-[#0B2A4A]/85 to-[#0B2A4A]/60" />
 
           <div className="relative z-10 flex h-full flex-col px-10 py-10 xl:px-14">
-            <Link href="/" className="inline-flex items-center rounded-xl bg-white px-3 py-2.5 shadow-lg">
-              <BrandLogo size="xl" priority />
-            </Link>
-
             <div className="my-auto max-w-md py-12">
               <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-orange-400">
                 Welcome back
@@ -85,10 +80,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="relative flex flex-col bg-[#F3F6FA]">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,#fdba7425_0%,transparent_45%),radial-gradient(ellipse_at_bottom_left,#93c5fd30_0%,transparent_50%)]" />
 
-          <header className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-8">
-            <Link href="/" className="flex items-center lg:invisible">
-              <BrandLogo size="xl" priority />
-            </Link>
+          <header className="relative z-10 flex items-center justify-end px-5 py-5 sm:px-8">
             <Link
               href="/"
               className="text-sm font-semibold text-slate-500 transition-colors hover:text-[#0B2A4A]"
