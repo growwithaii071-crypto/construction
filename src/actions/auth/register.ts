@@ -4,7 +4,8 @@ import { hash } from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { RegisterSchema } from "@/schemas/auth";
 import { UserRole } from "@/generated/prisma";
-import { sendWelcomeEmail } from "@/lib/email";
+import { sendVerificationEmail } from "@/lib/email";
+import { generateEmailVerificationToken } from "@/lib/tokens";
 import { notifyAdmins } from "@/lib/notifications";
 import {
   checkRateLimit,
@@ -56,22 +57,27 @@ export async function registerAction(formData: unknown): Promise<ActionResult> {
         postcode,
         role: UserRole.CLIENT,
         isActive: true,
-        emailVerified: new Date(),
+        // Must verify via email link before login
+        emailVerified: null,
       },
     });
 
-    void sendWelcomeEmail(name, email).catch(() => {});
+    const verificationToken = await generateEmailVerificationToken(email);
+    await sendVerificationEmail(email, verificationToken.token).catch((err) => {
+      console.error("[REGISTER_ACTION] verify email send failed", err);
+    });
 
     void notifyAdmins({
       title: "New client registered",
-      message: `${name} (${email}) joined as a client.`,
+      message: `${name} (${email}) joined as a client (pending email verification).`,
       type: "SUCCESS",
       link: "/clients",
     });
 
     return {
       success: true,
-      message: "Account created successfully! You can now sign in.",
+      message:
+        "Account created! Check your email for a verification link before signing in.",
       data: { email },
     };
   } catch (error) {

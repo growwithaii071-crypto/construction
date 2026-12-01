@@ -1,8 +1,10 @@
 "use server";
 
+import { compare } from "bcryptjs";
 import { signIn } from "@/auth";
 import { LoginSchema } from "@/schemas/auth";
 import { AuthError } from "next-auth";
+import prisma from "@/lib/prisma";
 import {
   checkRateLimit,
   getClientIp,
@@ -14,6 +16,8 @@ interface ActionResult {
   success: boolean;
   message: string;
   redirectTo?: string;
+  code?: "EMAIL_NOT_VERIFIED";
+  data?: { email: string };
 }
 
 export async function loginAction(formData: unknown, callbackUrl?: string): Promise<ActionResult> {
@@ -47,6 +51,20 @@ export async function loginAction(formData: unknown, callbackUrl?: string): Prom
   }
 
   try {
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (user?.password && user.isActive && !user.emailVerified) {
+      const match = await compare(password, user.password);
+      if (match) {
+        return {
+          success: false,
+          code: "EMAIL_NOT_VERIFIED",
+          message:
+            "Please verify your email before signing in. Check your inbox for the link, or resend it.",
+          data: { email },
+        };
+      }
+    }
+
     await signIn("credentials", {
       email,
       password,

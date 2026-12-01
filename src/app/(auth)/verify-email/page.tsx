@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Verify Email — Construction Co.",
+  title: "Verify Email — HomeCreww",
 };
 
 interface Props {
@@ -24,9 +24,18 @@ async function VerifyEmailContent({ token, email }: { token?: string; email?: st
         <div>
           <h2 className="text-xl font-bold text-gray-900">Check your email</h2>
           <p className="mt-2 text-sm text-gray-500">
-            We&apos;ve sent a verification link to your email address.
+            We&apos;ve sent a verification link
+            {email ? (
+              <>
+                {" "}
+                to <span className="font-semibold text-gray-700">{email}</span>
+              </>
+            ) : (
+              " to your email address"
+            )}
+            .
             <br />
-            Click the link to verify your account.
+            Click the link to activate your account, then sign in.
           </p>
         </div>
         {email && (

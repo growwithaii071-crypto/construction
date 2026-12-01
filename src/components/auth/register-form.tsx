@@ -55,8 +55,13 @@ export function RegisterForm() {
     startTransition(async () => {
       const result = await registerAction(data);
       if (result.success) {
+        const email = result.data?.email ?? data.email;
         setSuccess(result.message);
-        setTimeout(() => router.push("/login"), 3000);
+        setTimeout(
+          () =>
+            router.push(`/verify-email?email=${encodeURIComponent(email)}`),
+          1500
+        );
       } else {
         setError(result.message);
       }

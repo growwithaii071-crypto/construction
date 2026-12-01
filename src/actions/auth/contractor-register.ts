@@ -4,7 +4,8 @@ import { hash } from "bcryptjs";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { UserRole } from "@/generated/prisma";
-import { sendWelcomeEmail } from "@/lib/email";
+import { sendVerificationEmail } from "@/lib/email";
+import { generateEmailVerificationToken } from "@/lib/tokens";
 import { notifyAdmins } from "@/lib/notifications";
 import {
   checkRateLimit,
@@ -85,7 +86,8 @@ export async function contractorRegisterAction(formData: unknown) {
         postcode,
         role: UserRole.CONTRACTOR,
         isActive: true,
-        emailVerified: new Date(),
+        // Must verify via email link before login
+        emailVerified: null,
         // Starter credits so a new contractor can submit quotes (TC-008)
         quoteCredits: 3,
         // store extra info in avatar field temporarily as JSON string
@@ -93,18 +95,23 @@ export async function contractorRegisterAction(formData: unknown) {
       },
     });
 
-    void sendWelcomeEmail(displayName, email).catch(() => {});
+    const verificationToken = await generateEmailVerificationToken(email);
+    await sendVerificationEmail(email, verificationToken.token).catch((err) => {
+      console.error("[CONTRACTOR_REGISTER] verify email send failed", err);
+    });
 
     void notifyAdmins({
       title: "New contractor registered",
-      message: `${displayName} (${email}) joined as a contractor.`,
+      message: `${displayName} (${email}) joined as a contractor (pending email verification).`,
       type: "SUCCESS",
       link: "/contractors",
     });
 
     return {
       success: true,
-      message: "Company registered! You can now sign in.",
+      message:
+        "Company registered! Check your email for a verification link before signing in.",
+      data: { email },
     };
   } catch (error) {
     console.error("[CONTRACTOR_REGISTER]", error);

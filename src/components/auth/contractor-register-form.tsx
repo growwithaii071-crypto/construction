@@ -127,8 +127,15 @@ export function ContractorRegisterForm() {
     startTransition(async () => {
       const result = await contractorRegisterAction(data);
       if (result.success) {
-        setSuccess("Company registered! Redirecting to sign in…");
-        setTimeout(() => router.push("/login"), 2500);
+        const email = result.data?.email ?? data.email;
+        setSuccess(
+          "Company registered! Check your email to verify, then sign in."
+        );
+        setTimeout(
+          () =>
+            router.push(`/verify-email?email=${encodeURIComponent(email)}`),
+          1500
+        );
       } else {
         setError(result.message);
       }

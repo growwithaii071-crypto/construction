@@ -6,19 +6,20 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2, AlertCircle, LogIn, Mail, Lock, CheckCircle2 } from "lucide-react";
-import { signIn, getSession } from "next-auth/react";
+import { getSession } from "next-auth/react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LoginSchema, type LoginInput } from "@/schemas/auth";
+import { loginAction } from "@/actions/auth/login";
 import {
   resolvePostLoginRedirect,
   rolePortalLabel,
 } from "@/lib/post-login-redirect";
 import { cn } from "@/lib/utils";
 
-/** NextAuth session can lag briefly after signIn({ redirect: false }). */
+/** NextAuth session can lag briefly after server signIn. */
 async function waitForSessionRole(maxAttempts = 10) {
   for (let i = 0; i < maxAttempts; i++) {
     const session = await getSession();
@@ -48,6 +49,7 @@ export function LoginForm() {
     signedOut === "1" ? "You have been signed out successfully." : null
   );
   const [redirectNote, setRedirectNote] = useState<string | null>(null);
+  const [verifyEmail, setVerifyEmail] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -61,16 +63,23 @@ export function LoginForm() {
 
   function onSubmit(data: LoginInput) {
     setError(null);
+    setVerifyEmail(null);
     setRedirectNote(null);
     startTransition(async () => {
-      const result = await signIn("credentials", {
-        email: data.email.trim(),
-        password: data.password,
-        redirect: false,
-      });
+      const result = await loginAction(
+        {
+          email: data.email.trim(),
+          password: data.password,
+          rememberMe: data.rememberMe,
+        },
+        callbackUrl ?? undefined
+      );
 
-      if (result?.error) {
-        setError("Invalid email or password. Check your details and try again.");
+      if (!result.success) {
+        setError(result.message);
+        if (result.code === "EMAIL_NOT_VERIFIED" && result.data?.email) {
+          setVerifyEmail(result.data.email);
+        }
         return;
       }
 
@@ -132,10 +141,21 @@ export function LoginForm() {
         <div
           role="alert"
           data-testid="login-error"
-          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="flex flex-col gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+          <div className="flex items-start gap-3">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+          {verifyEmail && (
+            <Link
+              href={`/verify-email?email=${encodeURIComponent(verifyEmail)}`}
+              className="ml-7 font-semibold text-orange-700 underline hover:text-orange-800"
+              data-testid="login-verify-email-link"
+            >
+              Open email verification / resend link →
+            </Link>
+          )}
         </div>
       )}
 

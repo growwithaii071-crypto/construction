@@ -7,8 +7,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2, AlertCircle, ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
-import { signIn, getSession } from "next-auth/react";
+import { getSession } from "next-auth/react";
 import { LoginSchema, type LoginInput } from "@/schemas/auth";
+import { loginAction } from "@/actions/auth/login";
 import { resolvePostLoginRedirect } from "@/lib/post-login-redirect";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +32,7 @@ export function CustomerLoginForm() {
   const [error, setError] = useState<string | null>(
     urlError === "SessionExpired" ? "Your session expired. Please sign in again." : null
   );
+  const [verifyEmail, setVerifyEmail] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -44,14 +46,17 @@ export function CustomerLoginForm() {
 
   function onSubmit(data: LoginInput) {
     setError(null);
+    setVerifyEmail(null);
     startTransition(async () => {
-      const result = await signIn("credentials", {
-        email: data.email.trim(),
-        password: data.password,
-        redirect: false,
-      });
-      if (result?.error) {
-        setError("Invalid email or password. Please try again.");
+      const result = await loginAction(
+        { email: data.email.trim(), password: data.password },
+        callbackUrl
+      );
+      if (!result.success) {
+        setError(result.message);
+        if (result.code === "EMAIL_NOT_VERIFIED" && result.data?.email) {
+          setVerifyEmail(result.data.email);
+        }
         return;
       }
 
@@ -82,10 +87,20 @@ export function CustomerLoginForm() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="flex flex-col gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+          <div className="flex items-start gap-3">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+          {verifyEmail && (
+            <Link
+              href={`/verify-email?email=${encodeURIComponent(verifyEmail)}`}
+              className="ml-7 font-semibold text-orange-700 underline"
+            >
+              Open email verification / resend link →
+            </Link>
+          )}
         </div>
       )}
 

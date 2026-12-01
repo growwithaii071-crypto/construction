@@ -25,7 +25,8 @@ export async function verifyEmailAction(token: string): Promise<ActionResult> {
       await deleteEmailVerificationToken(token);
       return {
         success: false,
-        message: "This verification link has expired. Please register again.",
+        message:
+          "This verification link has expired. Use Resend on the verify page, or register again.",
       };
     }
 

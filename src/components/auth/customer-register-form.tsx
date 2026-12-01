@@ -69,8 +69,15 @@ export function CustomerRegisterForm() {
     startTransition(async () => {
       const result = await registerAction(data);
       if (result.success) {
-        setSuccess("Account created! Redirecting to sign in…");
-        setTimeout(() => router.push(loginHref), 2500);
+        const email = result.data?.email ?? data.email;
+        setSuccess("Account created! Check your email to verify, then sign in.");
+        setTimeout(
+          () =>
+            router.push(
+              `/verify-email?email=${encodeURIComponent(email)}`
+            ),
+          1500
+        );
       } else {
         setError(result.message);
       }

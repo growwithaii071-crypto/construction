@@ -62,6 +62,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const passwordMatch = await compare(password, user.password);
           if (!passwordMatch) return null;
 
+          // Customer & contractor must verify email after register
+          if (!user.emailVerified) return null;
+
           return {
             id: user.id,
             name: user.name,
