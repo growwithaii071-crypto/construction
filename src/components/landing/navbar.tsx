@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X, UserRound, ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { cn } from "@/lib/utils";
@@ -14,13 +15,20 @@ const NAV = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Find a Trader" },
   { href: "/customer/register", label: "Post a Job" },
-  { href: "/services", label: "Services" },
+  { href: "/trades", label: "Services" },
   { href: "/#about", label: "About Us" },
   { href: "/#how-it-works", label: "Help" },
 ];
 
+function isActivePath(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  if (href.startsWith("/#")) return false;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function Navbar({ isLoggedIn }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname() || "/";
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/95 backdrop-blur-md">
@@ -30,20 +38,23 @@ export function Navbar({ isLoggedIn }: NavbarProps) {
         </Link>
 
         <nav className="hidden items-center gap-1 xl:flex">
-          {NAV.map((link, i) => (
-            <Link
-              key={`${link.href}-${link.label}`}
-              href={link.href}
-              className={cn(
-                "relative rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",
-                i === 0
-                  ? "bg-[#E8F1FB] text-[#0B2A4A] after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-0.5 after:rounded-full after:bg-orange-500"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-[#0B2A4A]"
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {NAV.map((link) => {
+            const active = isActivePath(pathname, link.href);
+            return (
+              <Link
+                key={`${link.href}-${link.label}`}
+                href={link.href}
+                className={cn(
+                  "relative rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",
+                  active
+                    ? "bg-[#E8F1FB] text-[#0B2A4A] after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-0.5 after:rounded-full after:bg-orange-500"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-[#0B2A4A]"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="hidden items-center gap-3 sm:flex">

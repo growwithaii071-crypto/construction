@@ -40,7 +40,7 @@ export function SiteFooter() {
             <ul className="space-y-3">
               {[
                 { label: "Find Traders", href: "/services" },
-                { label: "Browse Services", href: "/services" },
+                { label: "Browse Services", href: "/trades" },
                 { label: "Sign In", href: "/login" },
                 { label: "Create Account", href: "/customer/register" },
               ].map((l) => (
