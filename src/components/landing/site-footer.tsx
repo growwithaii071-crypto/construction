@@ -1,22 +1,131 @@
 import Link from "next/link";
-import { Mail, Phone, MapPin } from "lucide-react";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  ArrowRight,
+  Shield,
+  Star,
+  BadgeCheck,
+  Clock3,
+} from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+
+const CUSTOMER_LINKS = [
+  { label: "Find a Trader", href: "/services" },
+  { label: "Browse Services", href: "/trades" },
+  {
+    label: "Post a Job",
+    href: `/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`,
+  },
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "Create Account", href: "/customer/register" },
+];
+
+const CONTRACTOR_LINKS = [
+  { label: "Find Work", href: "/construction/register" },
+  { label: "Register Company", href: "/construction/register" },
+  { label: "Contractor Sign In", href: "/login" },
+];
+
+const COMPANY_LINKS = [
+  { label: "About Us", href: "/#about" },
+  { label: "Contact", href: "#contact" },
+  { label: "Help", href: "/#how-it-works" },
+  { label: "Home", href: "/" },
+];
+
+const POPULAR_TRADES = [
+  "Plumbing",
+  "Electrical",
+  "Roofing",
+  "Painting",
+  "Carpentry",
+  "Kitchens",
+];
+
+const TRUST = [
+  { icon: Shield, label: "Verified pros" },
+  { icon: Star, label: "Real reviews" },
+  { icon: BadgeCheck, label: "Secure messaging" },
+  { icon: Clock3, label: "Quick quotes" },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="bg-[#071A30] px-4 pb-8 pt-14 text-white sm:px-6" id="contact">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <footer id="contact" className="relative overflow-hidden bg-[#071A30] text-white">
+      {/* Atmosphere */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        aria-hidden
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse 70% 50% at 0% 0%, rgba(249,115,22,0.16), transparent 55%), radial-gradient(ellipse 55% 45% at 100% 100%, rgba(56,189,248,0.1), transparent 50%)",
+        }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.035]"
+        aria-hidden
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.9) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.9) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+        }}
+      />
+
+      {/* Top CTA band */}
+      <div className="relative border-b border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:py-12">
+          <div className="max-w-xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-400">
+              Ready when you are
+            </p>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Find the right trader.
+              <span className="block text-orange-400">Get the job done.</span>
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-white/70">
+              Post once, compare local quotes, and hire with confidence across the UK.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href={`/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`}
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-orange-500 px-6 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600"
+            >
+              Post a job
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/services"
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 text-sm font-bold text-white backdrop-blur-sm transition hover:border-orange-300/40 hover:bg-white/10"
+            >
+              Find a trader
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Main columns */}
+      <div className="relative mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
+          {/* Brand */}
           <div>
-            <div className="mb-4 inline-flex rounded-lg bg-white px-2 py-1.5">
+            <div className="inline-flex rounded-xl bg-white px-2.5 py-2 shadow-sm">
               <BrandLogo size="md" />
             </div>
-            <p className="mb-5 text-sm leading-relaxed text-white/85">
-              The UK platform connecting customers with trusted construction professionals.
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/75">
+              The UK platform connecting customers with trusted construction professionals —
+              from plumbing and electrical to kitchens, roofing and more.
             </p>
-            <div className="space-y-2 text-sm text-white/90">
+
+            <div className="mt-6 space-y-3">
               {[
-                { icon: Mail, text: "support@homecreww.com", href: "mailto:support@homecreww.com" },
+                {
+                  icon: Mail,
+                  text: "support@homecreww.com",
+                  href: "mailto:support@homecreww.com",
+                },
                 { icon: Phone, text: "+44 20 7946 0958", href: "tel:+442079460958" },
                 { icon: MapPin, text: "United Kingdom", href: "#" },
               ].map((item) => {
@@ -25,9 +134,11 @@ export function SiteFooter() {
                   <a
                     key={item.text}
                     href={item.href}
-                    className="flex items-center gap-2 transition-colors hover:text-orange-400"
+                    className="group flex items-center gap-3 text-sm text-white/85 transition-colors hover:text-orange-400"
                   >
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-orange-400" />
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-orange-400 transition group-hover:border-orange-400/30 group-hover:bg-orange-500/10">
+                      <Icon className="h-4 w-4" />
+                    </span>
                     {item.text}
                   </a>
                 );
@@ -35,19 +146,17 @@ export function SiteFooter() {
             </div>
           </div>
 
+          {/* Customers */}
           <div>
-            <h4 className="mb-5 text-sm font-bold text-white">Customers</h4>
-            <ul className="space-y-3">
-              {[
-                { label: "Find Traders", href: "/services" },
-                { label: "Browse Services", href: "/trades" },
-                { label: "Sign In", href: "/login" },
-                { label: "Create Account", href: "/customer/register" },
-              ].map((l) => (
+            <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
+              Customers
+            </h4>
+            <ul className="mt-5 space-y-3">
+              {CUSTOMER_LINKS.map((l) => (
                 <li key={l.label}>
                   <Link
                     href={l.href}
-                    className="text-sm font-medium text-white/85 transition-colors hover:text-orange-400"
+                    className="text-sm font-medium text-white/80 transition-colors hover:text-white"
                   >
                     {l.label}
                   </Link>
@@ -56,18 +165,17 @@ export function SiteFooter() {
             </ul>
           </div>
 
+          {/* Contractors */}
           <div>
-            <h4 className="mb-5 text-sm font-bold text-white">Contractors</h4>
-            <ul className="space-y-3">
-              {[
-                { label: "Find Work", href: "/construction/register" },
-                { label: "Sign In", href: "/login" },
-                { label: "Register Company", href: "/construction/register" },
-              ].map((l) => (
+            <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
+              Contractors
+            </h4>
+            <ul className="mt-5 space-y-3">
+              {CONTRACTOR_LINKS.map((l) => (
                 <li key={l.label}>
                   <Link
                     href={l.href}
-                    className="text-sm font-medium text-white/85 transition-colors hover:text-orange-400"
+                    className="text-sm font-medium text-white/80 transition-colors hover:text-white"
                   >
                     {l.label}
                   </Link>
@@ -76,36 +184,71 @@ export function SiteFooter() {
             </ul>
           </div>
 
+          {/* Company + popular */}
           <div>
-            <h4 className="mb-5 text-sm font-bold text-white">Company</h4>
-            <ul className="space-y-3">
-              {[
-                { label: "About Us", href: "/#about" },
-                { label: "Contact", href: "#contact" },
-                { label: "Home", href: "/" },
-              ].map((l) => (
+            <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
+              Company
+            </h4>
+            <ul className="mt-5 space-y-3">
+              {COMPANY_LINKS.map((l) => (
                 <li key={l.label}>
                   <Link
                     href={l.href}
-                    className="text-sm font-medium text-white/85 transition-colors hover:text-orange-400"
+                    className="text-sm font-medium text-white/80 transition-colors hover:text-white"
                   >
                     {l.label}
                   </Link>
                 </li>
               ))}
             </ul>
+
+            <h4 className="mt-8 text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
+              Popular trades
+            </h4>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {POPULAR_TRADES.map((trade) => (
+                <Link
+                  key={trade}
+                  href={`/services?search=${encodeURIComponent(trade)}`}
+                  className="rounded-full border border-white/12 bg-white/5 px-3 py-1 text-xs font-semibold text-white/80 transition hover:border-orange-400/40 hover:bg-orange-500/10 hover:text-orange-300"
+                >
+                  {trade}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-8 text-xs text-white/70 sm:flex-row">
+        {/* Trust strip */}
+        <div className="mt-14 grid gap-3 border-t border-white/10 py-8 sm:grid-cols-2 lg:grid-cols-4">
+          {TRUST.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.label}
+                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
+                  <Icon className="h-4 w-4" strokeWidth={2.25} />
+                </span>
+                <span className="text-sm font-semibold text-white/90">{item.label}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Bottom bar */}
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-8 text-xs text-white/60 sm:flex-row">
           <p>© {new Date().getFullYear()} HomeCreww. All rights reserved.</p>
-          <div className="flex gap-4">
-            <Link href="#" className="hover:text-white">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link href="#" className="transition hover:text-white">
               Privacy Policy
             </Link>
-            <Link href="#" className="hover:text-white">
+            <Link href="#" className="transition hover:text-white">
               Terms of Service
             </Link>
+            <span className="hidden text-white/30 sm:inline">·</span>
+            <span className="text-white/55">Built for UK homes &amp; sites</span>
           </div>
         </div>
       </div>

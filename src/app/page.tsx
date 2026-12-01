@@ -14,15 +14,13 @@ import {
   Drill,
   Handshake,
   BadgePoundSterling,
-  Phone,
-  Mail,
 } from "lucide-react";
 import { auth } from "@/auth";
 import { Navbar } from "@/components/landing/navbar";
 import { HeroSearch } from "@/components/landing/hero-search";
 import { PopularTradesSlider } from "@/components/landing/popular-trades-slider";
 import { RoleChooserModal } from "@/components/landing/role-chooser-modal";
-import { BrandLogo } from "@/components/brand-logo";
+import { SiteFooter } from "@/components/landing/site-footer";
 
 const HERO_SIDE_PILLS = [
   { icon: Users, label: "Compare Quotes" },
@@ -392,93 +390,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* ── Footer ── */}
-      <footer id="contact" className="bg-[#071A30] px-4 pb-8 pt-14 text-white sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <div className="mb-4 inline-flex rounded-lg bg-white px-2 py-1.5">
-                <BrandLogo size="md" />
-              </div>
-              <p className="mb-5 text-sm leading-relaxed text-white/85">
-                Find, hire and manage trusted tradespeople for every home and construction job.
-              </p>
-              <div className="space-y-2 text-sm text-white/90">
-                <a
-                  href="mailto:support@homecreww.com"
-                  className="flex items-center gap-2 transition-colors hover:text-orange-400"
-                >
-                  <Mail className="h-3.5 w-3.5 text-orange-400" /> support@homecreww.com
-                </a>
-                <a
-                  href="tel:+442079460958"
-                  className="flex items-center gap-2 transition-colors hover:text-orange-400"
-                >
-                  <Phone className="h-3.5 w-3.5 text-orange-400" /> +44 20 7946 0958
-                </a>
-              </div>
-            </div>
-
-            {[
-              {
-                title: "Customers",
-                links: [
-                  { label: "Find a Trader", href: "/services" },
-                  {
-                    label: "Post a Job",
-                    href: `/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`,
-                  },
-                  { label: "How It Works", href: "/#how-it-works" },
-                  { label: "Sign In", href: "/login" },
-                ],
-              },
-              {
-                title: "Tradespeople",
-                links: [
-                  { label: "Find Work", href: "/construction/register" },
-                  { label: "Register", href: "/construction/register" },
-                  { label: "Sign In", href: "/login" },
-                ],
-              },
-              {
-                title: "Company",
-                links: [
-                  { label: "About Us", href: "/#about" },
-                  { label: "Contact", href: "/#contact" },
-                  { label: "Admin", href: "/login" },
-                ],
-              },
-            ].map((col) => (
-              <div key={col.title}>
-                <h4 className="mb-4 text-sm font-bold text-white">{col.title}</h4>
-                <ul className="space-y-3">
-                  {col.links.map((l) => (
-                    <li key={l.label}>
-                      <Link
-                        href={l.href}
-                        className="text-sm font-medium text-white/85 transition-colors hover:text-orange-400"
-                      >
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-8 text-xs text-white/70 sm:flex-row">
-            <p>© {new Date().getFullYear()} HomeCreww. All rights reserved.</p>
-            <div className="flex gap-5">
-              {["Privacy Policy", "Terms of Service"].map((l) => (
-                <span key={l} className="cursor-pointer hover:text-white">
-                  {l}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
