@@ -21,6 +21,7 @@ import { auth } from "@/auth";
 import { Navbar } from "@/components/landing/navbar";
 import { HeroSearch } from "@/components/landing/hero-search";
 import { PopularTradesSlider } from "@/components/landing/popular-trades-slider";
+import { RoleChooserModal } from "@/components/landing/role-chooser-modal";
 import { BrandLogo } from "@/components/brand-logo";
 
 const HERO_SIDE_PILLS = [
@@ -68,17 +69,18 @@ export default async function LandingPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
       <Navbar isLoggedIn={isLoggedIn} />
+      {!isLoggedIn && <RoleChooserModal />}
 
-      {/* ── Hero — bright white + sunny tradesperson (screenshot match) ── */}
+      {/* ── Hero — bright white + UK tradesperson ── */}
       <section className="relative overflow-hidden bg-white">
         {/* Full-bleed bright photo on the right */}
         <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[54%] lg:block">
           <Image
             src="/images/hero-tradie-bright.jpg"
-            alt="Verified HomeCreww tradesperson ready for your project"
+            alt="British HomeCreww tradesperson ready for your project"
             fill
             priority
-            className="object-cover object-[center_18%] brightness-[1.06] contrast-[1.04] saturate-[1.05]"
+            className="object-cover object-[center_22%] brightness-[1.08] contrast-[1.05] saturate-[1.06]"
             sizes="54vw"
           />
           {/* Soft white wash only at the seam — keep the man & sky bright */}
@@ -145,7 +147,7 @@ export default async function LandingPage() {
               <div className="relative aspect-4/5 overflow-hidden rounded-[2rem] bg-slate-100 shadow-2xl shadow-slate-300/40">
                 <Image
                   src="/images/hero-tradie-bright.jpg"
-                  alt="Verified HomeCreww tradesperson ready for your project"
+                  alt="British HomeCreww tradesperson ready for your project"
                   fill
                   priority
                   className="object-cover object-center brightness-[1.06] contrast-[1.04] saturate-[1.05]"
