@@ -23,12 +23,14 @@ export default async function PublicServicesPage({
     verified?: string;
     availability?: string;
     experience?: string;
+    page?: string;
   }>;
 }) {
   const params = await searchParams;
   const session = await auth();
   const isLoggedIn = !!session?.user;
 
+  const PAGE_SIZE = 10;
   const searchQuery = params.search?.trim() ?? "";
   const categoryFilter = params.category?.trim() ?? "";
   const locationFilter = params.location?.trim() ?? "";
@@ -40,6 +42,7 @@ export default async function PublicServicesPage({
   const verifiedOnly = params.verified === "1" || params.verified === "true";
   const availabilityFilter = params.availability?.trim() ?? "any";
   const experienceFilter = params.experience?.trim() ?? "any";
+  const requestedPage = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
 
   const allServices = await prisma.service
     .findMany({
@@ -227,10 +230,15 @@ export default async function PublicServicesPage({
       )
     : serialized;
 
+  const filteredCount = locationMatched.length;
+  const totalPages = Math.max(1, Math.ceil(filteredCount / PAGE_SIZE));
+  const page = Math.min(requestedPage, totalPages);
+  const pageServices = locationMatched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
   return (
     <Suspense>
       <ServicesClient
-        services={locationMatched}
+        services={pageServices}
         categories={categories}
         searchQuery={searchQuery}
         categoryFilter={categoryFilter}
@@ -245,6 +253,10 @@ export default async function PublicServicesPage({
         experienceFilter={experienceFilter}
         isLoggedIn={isLoggedIn}
         totalCount={allServices.length}
+        filteredCount={filteredCount}
+        page={page}
+        pageSize={PAGE_SIZE}
+        totalPages={totalPages}
       />
     </Suspense>
   );

@@ -15,6 +15,8 @@ import {
   SlidersHorizontal,
   Wrench,
   UserRound,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Navbar } from "@/components/landing/navbar";
@@ -60,6 +62,10 @@ type Props = {
   experienceFilter: string;
   isLoggedIn: boolean;
   totalCount: number;
+  filteredCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 };
 
 function DummyTraderIcon() {
@@ -128,6 +134,10 @@ export function ServicesClient({
   experienceFilter,
   isLoggedIn,
   totalCount,
+  filteredCount,
+  page,
+  pageSize,
+  totalPages,
 }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -174,10 +184,13 @@ export function ServicesClient({
       verified: sideVerified ? "1" : "",
       availability: sideAvailability,
       experience: sideExperience,
+      page: page > 1 ? String(page) : "",
       ...overrides,
     };
     Object.entries(next).forEach(([k, v]) => {
-      if (v && v !== "all" && v !== "any") params.set(k, v);
+      if (!v || v === "all" || v === "any") return;
+      if (k === "page" && v === "1") return;
+      params.set(k, v);
     });
     const qs = params.toString();
     return `/services${qs ? `?${qs}` : ""}`;
@@ -185,7 +198,7 @@ export function ServicesClient({
 
   function applyFilters(e?: React.FormEvent) {
     e?.preventDefault();
-    router.push(buildUrl());
+    router.push(buildUrl({ page: "1" }));
     setMobileFilters(false);
   }
 
@@ -434,22 +447,35 @@ export function ServicesClient({
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-slate-600">
-              Found{" "}
-              <span className="font-bold text-slate-900">{services.length}</span>{" "}
-              tradesmen{locationFilter ? ` near ${locationLabel}` : ""}
-              {searchQuery ? (
+              {filteredCount === 0 ? (
+                <>No tradesmen found</>
+              ) : (
                 <>
-                  {" "}
-                  for <span className="font-semibold text-orange-600">&ldquo;{searchQuery}&rdquo;</span>
+                  Showing{" "}
+                  <span className="font-bold text-slate-900">
+                    {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, filteredCount)}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-bold text-slate-900">{filteredCount}</span>{" "}
+                  tradesmen{locationFilter ? ` near ${locationLabel}` : ""}
+                  {searchQuery ? (
+                    <>
+                      {" "}
+                      for{" "}
+                      <span className="font-semibold text-orange-600">
+                        &ldquo;{searchQuery}&rdquo;
+                      </span>
+                    </>
+                  ) : null}
                 </>
-              ) : null}
+              )}
               <span className="text-slate-400"> · {totalCount} listed</span>
             </p>
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <span>Sort by:</span>
               <select
                 value={sortBy}
-                onChange={(e) => router.push(buildUrl({ sort: e.target.value }))}
+                onChange={(e) => router.push(buildUrl({ sort: e.target.value, page: "1" }))}
                 className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
               >
                 <option value="best">Best Match</option>
@@ -612,6 +638,84 @@ export function ServicesClient({
                 );
               })}
             </div>
+          )}
+
+          {totalPages > 1 && (
+            <nav
+              aria-label="Results pages"
+              className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:flex-row sm:px-5"
+            >
+              <p className="text-xs text-slate-500">
+                Page <span className="font-semibold text-slate-800">{page}</span> of{" "}
+                <span className="font-semibold text-slate-800">{totalPages}</span>
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-1">
+                {page > 1 ? (
+                  <Link
+                    href={buildUrl({ page: String(page - 1) })}
+                    className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    Prev
+                  </Link>
+                ) : (
+                  <span className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-100 px-3 text-xs font-semibold text-slate-300">
+                    <ChevronLeft className="h-4 w-4" />
+                    Prev
+                  </span>
+                )}
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter((p) => {
+                    if (totalPages <= 7) return true;
+                    if (p === 1 || p === totalPages) return true;
+                    return Math.abs(p - page) <= 1;
+                  })
+                  .reduce<(number | "…")[]>((acc, p, idx, arr) => {
+                    if (idx > 0 && p - (arr[idx - 1] as number) > 1) acc.push("…");
+                    acc.push(p);
+                    return acc;
+                  }, [])
+                  .map((item, idx) =>
+                    item === "…" ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="inline-flex h-9 min-w-9 items-center justify-center text-xs text-slate-400"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <Link
+                        key={item}
+                        href={buildUrl({ page: String(item) })}
+                        className={cn(
+                          "inline-flex h-9 min-w-9 items-center justify-center rounded-xl text-xs font-semibold",
+                          item === page
+                            ? "bg-orange-500 text-white"
+                            : "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                        )}
+                      >
+                        {item}
+                      </Link>
+                    )
+                  )}
+
+                {page < totalPages ? (
+                  <Link
+                    href={buildUrl({ page: String(page + 1) })}
+                    className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Next
+                    <ChevronRight className="h-4 w-4" />
+                  </Link>
+                ) : (
+                  <span className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-100 px-3 text-xs font-semibold text-slate-300">
+                    Next
+                    <ChevronRight className="h-4 w-4" />
+                  </span>
+                )}
+              </div>
+            </nav>
           )}
         </main>
       </div>
