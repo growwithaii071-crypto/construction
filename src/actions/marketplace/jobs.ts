@@ -13,7 +13,7 @@ import { inviteTradersToJob, maintainLiveInvitations } from "@/lib/matching";
 import { createNotification } from "@/lib/notifications";
 import { getPricingConfig, resolveJobSize } from "@/lib/pricing";
 import { isValidUkPostcode, normalizeUkPostcode } from "@/lib/uk-postcode";
-import { TRADE_NAMES } from "@/lib/trades";
+import { defaultTradeCategories, TRADE_NAMES } from "@/lib/trades";
 
 const CreateJobSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters").max(120),
@@ -220,16 +220,23 @@ export async function cancelJobAction(jobId: string) {
   return { success: true as const, message: "Job cancelled." };
 }
 
-/** Public categories for forms — canonical trades + any live service categories. */
+/** Public categories for forms — canonical trades (Other last) + any live extras. */
 export async function getJobCategories(): Promise<string[]> {
-  const defaults = TRADE_NAMES;
+  const defaults = defaultTradeCategories();
   try {
     const fromDb = await prisma.service.findMany({
       where: { isActive: true },
       select: { category: true },
     });
-    return [...new Set([...defaults, ...fromDb.map((s) => s.category)])].sort();
+    const known = new Set(TRADE_NAMES.map((t) => t.toLowerCase()));
+    const extras = fromDb
+      .map((s) => s.category)
+      .filter((c) => c && !known.has(c.toLowerCase()));
+    // Keep canonical order; append unknown DB categories before Other
+    const other = defaults[defaults.length - 1]!;
+    const core = defaults.slice(0, -1);
+    return [...core, ...new Set(extras), other];
   } catch {
-    return [...defaults];
+    return defaults;
   }
 }

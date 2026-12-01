@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, MapPin, Wrench, ChevronDown } from "lucide-react";
-import { TRADE_NAMES } from "@/lib/trades";
+import { TradeCategorySelect } from "@/components/trades/trade-category-select";
 
 export function HeroSearch() {
   const router = useRouter();
@@ -26,9 +26,9 @@ export function HeroSearch() {
     <form onSubmit={handleSearch} className="mt-8 w-full max-w-xl">
       <div className="rounded-[1.35rem] border border-slate-200/70 bg-white p-2.5 shadow-[0_18px_50px_rgba(11,42,74,0.12)]">
         <div className="relative">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
-            type="text"
+            type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search tradesmen (plumber, electrician…)"
@@ -36,45 +36,44 @@ export function HeroSearch() {
           />
         </div>
 
-        <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div className="relative">
-            <Wrench className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-orange-500" />
-            <select
+            <Wrench className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <TradeCategorySelect
+              id="hero-trade"
+              name="hero-trade"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="h-12 w-full appearance-none rounded-xl border border-slate-100 bg-slate-50 pl-9 pr-8 text-sm font-medium text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-            >
-              <option value="">All trades</option>
-              {TRADE_NAMES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              onChange={setCategory}
+              required={false}
+              placeholder="All trades"
+              className="h-11 appearance-none border-0 bg-slate-50 pl-10 pr-9 focus:bg-white focus:ring-2 focus:ring-orange-500/25"
+            />
           </div>
-
           <div className="relative">
-            <MapPin className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-orange-500" />
+            <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={postcode}
-              onChange={(e) => setPostcode(e.target.value.toUpperCase())}
+              onChange={(e) => setPostcode(e.target.value)}
               placeholder="Postcode"
               autoComplete="postal-code"
-              className="h-12 w-full rounded-xl border border-slate-100 bg-slate-50 pl-9 pr-3 text-sm font-medium uppercase text-slate-700 placeholder:normal-case placeholder:text-slate-400 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="h-11 w-full rounded-xl bg-slate-50 pl-10 pr-4 text-sm uppercase text-slate-800 placeholder:normal-case placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/25"
             />
           </div>
-
-          <button
-            type="submit"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-orange-600"
-          >
-            <Search className="h-4 w-4" />
-            Search
-          </button>
         </div>
+
+        <button
+          type="submit"
+          className="mt-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 text-sm font-bold text-white transition-colors hover:bg-orange-600"
+        >
+          Get quotes
+          <Search className="h-4 w-4" />
+        </button>
       </div>
+      <p className="mt-2.5 text-center text-xs font-medium text-[#0B2A4A]/55">
+        Free to post · No obligation
+      </p>
     </form>
   );
 }

@@ -11,8 +11,13 @@ import { JobPhotoUploader } from "@/components/marketplace/job-photo-uploader";
 import { FlowBadge } from "@/components/marketplace/flow-badge";
 import { isValidUkPostcode } from "@/lib/uk-postcode";
 import { cn } from "@/lib/utils";
+import { TradeCategorySelect } from "@/components/trades/trade-category-select";
+import { TRADE_NAMES } from "@/lib/trades";
 
 export function PostJobForm({ categories }: { categories: string[] }) {
+  const extra = categories.filter(
+    (c) => !TRADE_NAMES.some((t) => t.toLowerCase() === c.toLowerCase())
+  );
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -100,23 +105,14 @@ export function PostJobForm({ categories }: { categories: string[] }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="category">Trade / category</Label>
-          <select
+          <TradeCategorySelect
             id="category"
             name="category"
             required
             disabled={pending}
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-            defaultValue=""
-          >
-            <option value="" disabled>
-              Select a trade
-            </option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+            extra={extra}
+            placeholder="Select a trade"
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="location">

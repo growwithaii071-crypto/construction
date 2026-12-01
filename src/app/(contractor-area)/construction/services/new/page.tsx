@@ -6,9 +6,7 @@ import { createServiceAction } from "@/actions/services/create-service";
 import { ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 
-import { TRADE_NAMES } from "@/lib/trades";
-
-const CATEGORIES = TRADE_NAMES;
+import { TradeCategorySelect } from "@/components/trades/trade-category-select";
 
 const PRICE_UNITS = [
   "Fixed Price",
@@ -84,15 +82,16 @@ export default function AddServicePage() {
 
         {/* Category */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-gray-700">Category *</label>
-          <select
+          <label htmlFor="category" className="text-sm font-medium text-gray-700">
+            Category *
+          </label>
+          <TradeCategorySelect
+            id="category"
             name="category"
             required
-            className="w-full h-10 px-3 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          >
-            <option value="">Select category</option>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+            className="h-10 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            placeholder="Select category"
+          />
         </div>
 
         {/* Description */}

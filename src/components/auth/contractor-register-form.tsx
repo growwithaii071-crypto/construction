@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { contractorRegisterAction } from "@/actions/auth/contractor-register";
 import { cn } from "@/lib/utils";
 import { ukPostcodeSchema } from "@/lib/uk-postcode";
-import { tradeSpecializations } from "@/lib/trades";
+import { TRADE_GROUPS, OTHER_TRADE, tradeSpecializations } from "@/lib/trades";
 
 const passwordSchema = z
   .string()
@@ -271,30 +271,72 @@ export function ContractorRegisterForm() {
           {/* Dropdown list */}
           {dropdownOpen && (
             <div className="absolute z-50 top-full left-0 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden">
-              <div className="max-h-56 overflow-y-auto">
-                {SPECIALIZATIONS.map((spec) => {
-                  const selected = selectedSpecs.includes(spec.label);
+              <div className="max-h-72 overflow-y-auto">
+                {TRADE_GROUPS.map((group) => (
+                  <div key={group.main}>
+                    <p className="sticky top-0 z-10 bg-slate-50 px-4 py-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                      {group.main}
+                    </p>
+                    {group.subs.map((label) => {
+                      const spec = SPECIALIZATIONS.find((sp) => sp.label === label)!;
+                      const selected = selectedSpecs.includes(label);
+                      return (
+                        <button
+                          key={label}
+                          type="button"
+                          onClick={() => toggleSpec(label)}
+                          className={cn(
+                            "w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left transition-colors",
+                            selected
+                              ? "bg-orange-50 text-orange-700"
+                              : "text-gray-700 hover:bg-gray-50"
+                          )}
+                        >
+                          <div
+                            className={cn(
+                              "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
+                              selected
+                                ? "bg-orange-500 border-orange-500"
+                                : "border-gray-300"
+                            )}
+                          >
+                            {selected && <Check className="w-3 h-3 text-white" />}
+                          </div>
+                          <span>{spec.emoji}</span>
+                          <span className="flex-1">{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+                {(() => {
+                  const selected = selectedSpecs.includes(OTHER_TRADE);
                   return (
                     <button
-                      key={spec.label}
                       type="button"
-                      onClick={() => toggleSpec(spec.label)}
+                      onClick={() => toggleSpec(OTHER_TRADE)}
                       className={cn(
-                        "w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left transition-colors",
-                        selected ? "bg-orange-50 text-orange-700" : "text-gray-700 hover:bg-gray-50"
+                        "w-full flex items-center gap-3 border-t border-gray-100 px-4 py-2.5 text-sm text-left transition-colors",
+                        selected
+                          ? "bg-orange-50 text-orange-700"
+                          : "text-gray-700 hover:bg-gray-50"
                       )}
                     >
-                      <div className={cn(
-                        "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
-                        selected ? "bg-orange-500 border-orange-500" : "border-gray-300"
-                      )}>
+                      <div
+                        className={cn(
+                          "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
+                          selected
+                            ? "bg-orange-500 border-orange-500"
+                            : "border-gray-300"
+                        )}
+                      >
                         {selected && <Check className="w-3 h-3 text-white" />}
                       </div>
-                      <span>{spec.emoji}</span>
-                      <span className="flex-1">{spec.label}</span>
+                      <span>➕</span>
+                      <span className="flex-1">{OTHER_TRADE}</span>
                     </button>
                   );
-                })}
+                })()}
               </div>
               <div className="border-t border-gray-100 px-4 py-2.5 flex items-center justify-between bg-gray-50/50">
                 <span className="text-xs text-gray-400">{selectedSpecs.length} selected</span>

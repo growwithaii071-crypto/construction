@@ -5,44 +5,45 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  Building2,
+  Boxes,
+  Home,
+  Bath,
   Droplets,
   Bolt,
-  Paintbrush,
   Hammer,
-  Home,
+  Paintbrush,
+  Snowflake,
   Leaf,
-  Flame,
   Wrench,
-  Layers,
-  SquareStack,
-  Building2,
-  ArrowUpFromLine,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { TRADE_NAMES } from "@/lib/trades";
+import { MAIN_CATEGORIES, TRADE_GROUPS } from "@/lib/trades";
 
-const TRADE_ICONS: Record<string, LucideIcon> = {
-  Handyman: Wrench,
-  Electrical: Bolt,
-  Plumbing: Droplets,
-  "Carpentry and joinery": Hammer,
-  "Painting and decorating": Paintbrush,
-  "Gas works": Flame,
-  "Carpets, lino and flooring": Layers,
-  "Plastering and rendering": SquareStack,
-  Roofing: Home,
-  "Gardening & landscaping": Leaf,
-  "Central heating": Flame,
-  Conversions: Building2,
-  "Loft conversion": ArrowUpFromLine,
+const MAIN_ICONS: Record<string, LucideIcon> = {
+  "Building & Extensions": Building2,
+  "Brickwork, Stone & Groundwork": Boxes,
+  "Roofing & Chimneys": Home,
+  "Kitchens & Bathrooms": Bath,
+  "Plumbing, Heating & Cooling": Droplets,
+  "Electrical & Security": Bolt,
+  "Carpentry, Windows & Doors": Hammer,
+  "Decorating & Flooring": Paintbrush,
+  "Insulation & Damp": Snowflake,
+  "Garden & Outdoor": Leaf,
+  "Design, Restoration & Handyman": Wrench,
 };
 
-const TRADES = TRADE_NAMES.map((label) => ({
-  label,
-  icon: TRADE_ICONS[label] ?? Wrench,
-  href: `/services?category=${encodeURIComponent(label)}`,
-}));
+const TRADES = MAIN_CATEGORIES.map((label) => {
+  const group = TRADE_GROUPS.find((g) => g.main === label)!;
+  return {
+    label,
+    icon: MAIN_ICONS[label] ?? Wrench,
+    href: `/services?search=${encodeURIComponent(group.subs[0] ?? label)}`,
+    hint: `${group.subs.length} trades`,
+  };
+});
 
 export function PopularTradesSlider() {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -132,7 +133,7 @@ export function PopularTradesSlider() {
               href={trade.href}
               data-trade-card
               className={cn(
-                "group flex w-[148px] shrink-0 flex-col items-center gap-3 rounded-2xl border border-slate-100 bg-[#F7FAFC] px-4 py-5 text-center shadow-sm transition hover:border-orange-200 hover:bg-white hover:shadow-md"
+                "group flex w-[168px] shrink-0 flex-col items-center gap-3 rounded-2xl border border-slate-100 bg-[#F7FAFC] px-4 py-5 text-center shadow-sm transition hover:border-orange-200 hover:bg-white hover:shadow-md"
               )}
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-orange-500 shadow-sm ring-1 ring-slate-100 transition group-hover:bg-orange-50">
@@ -141,6 +142,7 @@ export function PopularTradesSlider() {
               <span className="text-xs font-bold leading-snug text-[#0B2A4A]">
                 {trade.label}
               </span>
+              <span className="text-[10px] font-medium text-slate-400">{trade.hint}</span>
             </Link>
           );
         })}
