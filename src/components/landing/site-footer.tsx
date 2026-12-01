@@ -10,6 +10,7 @@ import {
   Clock3,
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { ScrollToTop } from "@/components/landing/scroll-to-top";
 
 const CUSTOMER_LINKS = [
   { label: "Find a Trader", href: "/services" },
@@ -252,6 +253,8 @@ export function SiteFooter() {
           </div>
         </div>
       </div>
+
+      <ScrollToTop />
     </footer>
   );
 }
