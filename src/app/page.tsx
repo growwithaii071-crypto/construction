@@ -67,34 +67,33 @@ export default async function LandingPage() {
   const isLoggedIn = !!session?.user;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
+    <div className="min-h-screen bg-white text-slate-900">
       <Navbar isLoggedIn={isLoggedIn} />
       {!isLoggedIn && <RoleChooserModal />}
 
-      {/* ── Hero — full-bleed right photo + navy strip in first viewport ── */}
-      <section className="relative bg-white lg:flex lg:h-[calc(100dvh-88px)] lg:flex-col lg:overflow-hidden">
-        {/* White hero — true 50/50 split so photo has zero right gap */}
+      {/* ── Hero: left copy + right full-bleed photo, navy strip locked in first screen ── */}
+      <section className="relative flex flex-col overflow-x-hidden bg-white lg:h-[calc(100svh-88px)]">
         <div className="relative min-h-0 flex-1">
-          {/* Desktop background split: left white, right photo edge-to-edge */}
-          <div className="pointer-events-none absolute inset-0 hidden lg:grid lg:grid-cols-2">
-            <div className="bg-white" />
-            <div className="relative h-full w-full overflow-hidden">
-              <Image
-                src="/images/hero-tradie-bright.jpg"
-                alt="British HomeCreww tradesperson ready for your project"
-                fill
-                priority
-                className="object-cover object-[center_15%] brightness-[1.06] contrast-[1.04] saturate-[1.05]"
-                sizes="50vw"
-              />
-              <div className="absolute inset-y-0 left-0 w-28 bg-linear-to-r from-white via-white/70 to-transparent" />
-            </div>
+          {/* Desktop photo — flush to the content right edge (no gutter gap) */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-1/2 right-0 hidden overflow-hidden bg-[#d6c4a8] lg:block"
+          >
+            <Image
+              src="/images/hero-tradie-bright.jpg"
+              alt=""
+              fill
+              priority
+              className="object-cover object-[center_12%] brightness-[1.06] contrast-[1.04] saturate-[1.05]"
+              sizes="50vw"
+            />
+            <div className="absolute inset-y-0 left-0 w-32 bg-linear-to-r from-white via-white/75 to-transparent" />
           </div>
 
-          <div className="relative mx-auto flex h-full max-w-7xl items-center px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-8">
-            <div className="grid w-full items-center gap-8 lg:grid-cols-2 lg:gap-8">
-              <div className="relative z-10 max-w-xl">
-                <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B2A4A] sm:text-5xl lg:text-[3.2rem]">
+          <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-4 py-8 sm:px-6 lg:px-8 lg:py-6">
+            <div className="grid w-full items-center gap-8 lg:grid-cols-2 lg:gap-6">
+              <div className="max-w-xl">
+                <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B2A4A] sm:text-5xl lg:text-[3.15rem]">
                   Find the right tradesperson for your{" "}
                   <span className="text-orange-500">next project.</span>
                 </h1>
@@ -124,8 +123,8 @@ export default async function LandingPage() {
                 </div>
               </div>
 
-              {/* Desktop: floating feature cards over the bright photo */}
-              <div className="relative hidden h-[min(420px,100%)] lg:block">
+              {/* Desktop floating pills */}
+              <div className="relative hidden min-h-[360px] lg:block">
                 <div className="absolute inset-y-0 right-0 z-20 flex flex-col justify-center gap-3">
                   {HERO_SIDE_PILLS.map((item) => {
                     const Icon = item.icon;
@@ -146,7 +145,7 @@ export default async function LandingPage() {
                 </div>
               </div>
 
-              {/* Mobile / tablet portrait */}
+              {/* Mobile photo */}
               <div className="relative mx-auto w-full max-w-md lg:hidden">
                 <div className="relative aspect-4/5 overflow-hidden rounded-[2rem] bg-slate-100 shadow-2xl shadow-slate-300/40">
                   <Image
@@ -179,7 +178,7 @@ export default async function LandingPage() {
           </div>
         </div>
 
-        {/* Dark info strip — always fully visible at bottom of first viewport */}
+        {/* Navy strip — shrink-0 so it always sits fully in the first viewport */}
         <div className="relative z-10 w-full shrink-0 bg-[#0B2A4A]">
           <a
             href="#popular-trades"
