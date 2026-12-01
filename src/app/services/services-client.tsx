@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { TRADE_NAMES, MAIN_CATEGORIES } from "@/lib/trades";
 import {
   Search,
   MapPin,
@@ -50,6 +51,7 @@ type Service = {
 type Props = {
   services: Service[];
   categories: string[];
+  suggestionPool: string[];
   searchQuery: string;
   categoryFilter: string;
   locationFilter: string;
@@ -122,6 +124,7 @@ function TraderAvatar({
 export function ServicesClient({
   services,
   categories,
+  suggestionPool,
   searchQuery,
   categoryFilter,
   locationFilter,
@@ -143,9 +146,12 @@ export function ServicesClient({
   const router = useRouter();
   const searchParams = useSearchParams();
   const resume = searchParams.get("resume") === "1";
+  const searchWrapRef = useRef<HTMLDivElement>(null);
 
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [searchInput, setSearchInput] = useState(searchQuery);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [activeSuggest, setActiveSuggest] = useState(0);
   const [locationInput, setLocationInput] = useState(locationFilter);
   const [sideCategory, setSideCategory] = useState(categoryFilter);
   const [sideJobType, setSideJobType] = useState(jobTypeFilter || "all");
@@ -170,6 +176,66 @@ export function ServicesClient({
       }
     }
   }, [isLoggedIn, services]);
+
+  const allSuggestions = useMemo(() => {
+    const set = new Set<string>([
+      ...TRADE_NAMES.filter((t) => t !== "Other"),
+      ...MAIN_CATEGORIES,
+      ...categories,
+      ...suggestionPool,
+      "plumber",
+      "plumbing",
+      "electrician",
+      "electrical",
+      "painter",
+      "painting",
+      "roofer",
+      "roofing",
+      "carpenter",
+      "builder",
+      "handyman",
+      "tiler",
+      "plasterer",
+      "gardener",
+      "locksmith",
+    ]);
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }, [categories, suggestionPool]);
+
+  const suggestions = useMemo(() => {
+    const q = searchInput.trim().toLowerCase();
+    if (!q) return [];
+    const starts: string[] = [];
+    const contains: string[] = [];
+    for (const item of allSuggestions) {
+      const lower = item.toLowerCase();
+      if (lower === q) continue;
+      if (lower.startsWith(q)) starts.push(item);
+      else if (lower.includes(q)) contains.push(item);
+    }
+    return [...starts, ...contains].slice(0, 8);
+  }, [allSuggestions, searchInput]);
+
+  useEffect(() => {
+    setActiveSuggest(0);
+  }, [suggestions]);
+
+  useEffect(() => {
+    function onDocClick(e: MouseEvent) {
+      if (!searchWrapRef.current?.contains(e.target as Node)) {
+        setSuggestOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
+
+  function chooseSuggestion(value: string) {
+    setSearchInput(value);
+    setSuggestOpen(false);
+    router.push(buildUrl({ search: value, page: "1" }));
+    setMobileFilters(false);
+  }
 
   function buildUrl(overrides: Record<string, string | undefined> = {}) {
     const params = new URLSearchParams();
@@ -580,13 +646,77 @@ export function ServicesClient({
               className="h-11 w-full rounded-l-md border-0 bg-[#f3f3f3] pl-8 pr-2 text-xs font-semibold uppercase text-slate-800 placeholder:normal-case placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-orange-400"
             />
           </div>
-          <div className="relative min-w-0 flex-1">
+          <div className="relative min-w-0 flex-1" ref={searchWrapRef}>
             <input
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                setSuggestOpen(true);
+              }}
+              onFocus={() => setSuggestOpen(true)}
+              onKeyDown={(e) => {
+                if (!suggestOpen || suggestions.length === 0) return;
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setActiveSuggest((i) => (i + 1) % suggestions.length);
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActiveSuggest((i) => (i - 1 + suggestions.length) % suggestions.length);
+                } else if (e.key === "Enter" && suggestions[activeSuggest]) {
+                  e.preventDefault();
+                  chooseSuggestion(suggestions[activeSuggest]);
+                } else if (e.key === "Escape") {
+                  setSuggestOpen(false);
+                }
+              }}
               placeholder="Search tradesmen, plumbers, electricians…"
+              autoComplete="off"
+              role="combobox"
+              aria-expanded={suggestOpen && suggestions.length > 0}
+              aria-autocomplete="list"
+              aria-controls="services-search-suggestions"
               className="h-11 w-full border-0 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-400 sm:rounded-none"
             />
+            {suggestOpen && suggestions.length > 0 && (
+              <ul
+                id="services-search-suggestions"
+                role="listbox"
+                className="absolute left-0 right-0 top-full z-50 mt-0 max-h-72 overflow-y-auto border border-slate-200 bg-white shadow-xl"
+              >
+                {suggestions.map((item, idx) => {
+                  const q = searchInput.trim();
+                  const lower = item.toLowerCase();
+                  const qi = lower.indexOf(q.toLowerCase());
+                  return (
+                    <li key={item} role="option" aria-selected={idx === activeSuggest}>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => chooseSuggestion(item)}
+                        onMouseEnter={() => setActiveSuggest(idx)}
+                        className={cn(
+                          "flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm",
+                          idx === activeSuggest ? "bg-[#f7f7a8] text-slate-900" : "text-slate-800 hover:bg-slate-50"
+                        )}
+                      >
+                        <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                        <span className="truncate">
+                          {qi >= 0 ? (
+                            <>
+                              {item.slice(0, qi)}
+                              <span className="font-bold">{item.slice(qi, qi + q.length)}</span>
+                              {item.slice(qi + q.length)}
+                            </>
+                          ) : (
+                            item
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
           <button
             type="submit"

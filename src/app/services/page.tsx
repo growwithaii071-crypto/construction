@@ -66,6 +66,19 @@ export default async function PublicServicesPage({
     .catch(() => []);
 
   const categories = [...new Set(allServices.map((s) => s.category))].sort();
+  const suggestionPool = [
+    ...new Set([
+      ...categories,
+      ...allServices.flatMap((s) => [
+        s.title,
+        s.category,
+        ...s.title.split(/[\s,&/-]+/).filter((t) => t.length > 2),
+      ]),
+    ]),
+  ]
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
 
   let services = allServices.filter((s) => {
     const q = searchQuery.toLowerCase();
@@ -240,6 +253,7 @@ export default async function PublicServicesPage({
       <ServicesClient
         services={pageServices}
         categories={categories}
+        suggestionPool={suggestionPool}
         searchQuery={searchQuery}
         categoryFilter={categoryFilter}
         locationFilter={locationFilter}
