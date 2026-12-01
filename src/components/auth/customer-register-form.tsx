@@ -12,8 +12,6 @@ import {
   AlertCircle,
   CheckCircle2,
 } from "lucide-react";
-import { BrandLogo } from "@/components/brand-logo";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -86,11 +84,8 @@ export function CustomerRegisterForm() {
 
   return (
     <div className="space-y-7">
-      {/* Header */}
+      {/* Header — site Navbar/Footer wrap this page */}
       <div>
-        <div className="mb-4">
-          <BrandLogo size="xl" priority />
-        </div>
         <h2 className="text-2xl font-bold text-gray-900">Create Customer Account</h2>
         <p className="mt-1.5 text-sm text-gray-500">
           Join HomeCreww and start managing your construction projects
