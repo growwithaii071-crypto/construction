@@ -69,29 +69,31 @@ export default async function LandingPage() {
     <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
       <Navbar isLoggedIn={isLoggedIn} />
 
-      {/* ── Hero (matches provided design) ── */}
-      <section className="relative overflow-hidden bg-[#EEF3F8]">
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] lg:block">
+      {/* ── Hero — bright white + sunny tradesperson (screenshot match) ── */}
+      <section className="relative overflow-hidden bg-white">
+        {/* Full-bleed bright photo on the right */}
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[54%] lg:block">
           <Image
-            src="/images/hero-tradie.jpg"
+            src="/images/hero-tradie-bright.jpg"
             alt="Verified HomeCreww tradesperson ready for your project"
             fill
             priority
-            className="object-cover object-[center_20%]"
-            sizes="52vw"
+            className="object-cover object-[center_18%] brightness-[1.06] contrast-[1.04] saturate-[1.05]"
+            sizes="54vw"
           />
-          <div className="absolute inset-0 bg-linear-to-r from-[#EEF3F8] via-[#EEF3F8]/55 to-transparent" />
+          {/* Soft white wash only at the seam — keep the man & sky bright */}
+          <div className="absolute inset-0 w-[38%] bg-linear-to-r from-white via-white/75 to-transparent" />
         </div>
 
-        <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12 lg:px-8 lg:pb-20 lg:pt-14">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-6">
-            <div className="max-w-xl">
-              <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B2A4A] sm:text-5xl lg:text-[3.4rem]">
+        <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pt-12 lg:px-8 lg:pb-16 lg:pt-14">
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-8">
+            <div className="relative z-10 max-w-xl">
+              <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B2A4A] sm:text-5xl lg:text-[3.35rem]">
                 Find the right tradesperson for your{" "}
                 <span className="text-orange-500">next project.</span>
               </h1>
 
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-[#0B2A4A]/80 sm:text-lg">
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-[#0B2A4A]/75 sm:text-lg">
                 Get multiple quotes, compare reviews and hire trusted professionals — all in one
                 place.
               </p>
@@ -106,7 +108,7 @@ export default async function LandingPage() {
                       key={item.label}
                       className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B2A4A]"
                     >
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-orange-500 shadow-sm">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F7FB] text-orange-500 shadow-sm ring-1 ring-slate-100">
                         <Icon className="h-4 w-4" strokeWidth={2.25} />
                       </span>
                       {item.label}
@@ -116,27 +118,17 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            <div className="relative mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
-              <div className="relative aspect-4/5 overflow-hidden rounded-[2rem] bg-slate-200 shadow-2xl shadow-slate-300/50 lg:hidden">
-                <Image
-                  src="/images/hero-tradie.jpg"
-                  alt="Verified HomeCreww tradesperson ready for your project"
-                  fill
-                  priority
-                  className="object-cover object-center"
-                  sizes="100vw"
-                />
-              </div>
-
-              <div className="absolute inset-y-8 right-0 z-20 hidden flex-col justify-center gap-3 lg:flex xl:right-2">
+            {/* Desktop: floating feature cards over the bright photo */}
+            <div className="relative hidden min-h-[420px] lg:block xl:min-h-[480px]">
+              <div className="absolute inset-y-6 right-0 z-20 flex flex-col justify-center gap-3 xl:right-1">
                 {HERO_SIDE_PILLS.map((item) => {
                   const Icon = item.icon;
                   return (
                     <div
                       key={item.label}
-                      className="flex items-center gap-3 rounded-2xl border border-white/90 bg-white/95 py-3 pr-5 pl-3 shadow-[0_12px_30px_rgba(11,42,74,0.14)] backdrop-blur-sm"
+                      className="flex items-center gap-3 rounded-2xl border border-white bg-white py-3.5 pr-5 pl-3 shadow-[0_14px_34px_rgba(11,42,74,0.16)]"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
                         <Icon className="h-5 w-5" strokeWidth={2.25} />
                       </span>
                       <span className="whitespace-nowrap text-sm font-bold tracking-tight text-[#0B2A4A]">
@@ -146,8 +138,21 @@ export default async function LandingPage() {
                   );
                 })}
               </div>
+            </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-2 lg:hidden">
+            {/* Mobile / tablet portrait */}
+            <div className="relative mx-auto w-full max-w-md lg:hidden">
+              <div className="relative aspect-4/5 overflow-hidden rounded-[2rem] bg-slate-100 shadow-2xl shadow-slate-300/40">
+                <Image
+                  src="/images/hero-tradie-bright.jpg"
+                  alt="Verified HomeCreww tradesperson ready for your project"
+                  fill
+                  priority
+                  className="object-cover object-center brightness-[1.06] contrast-[1.04] saturate-[1.05]"
+                  sizes="100vw"
+                />
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2">
                 {HERO_SIDE_PILLS.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -155,7 +160,7 @@ export default async function LandingPage() {
                       key={item.label}
                       className="flex items-center gap-2 rounded-xl border border-slate-100 bg-white px-3 py-2.5 shadow-sm"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-500">
                         <Icon className="h-4 w-4" />
                       </span>
                       <span className="text-xs font-bold text-[#0B2A4A]">{item.label}</span>
