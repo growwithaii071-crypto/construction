@@ -213,128 +213,131 @@ export function ServicesClient({
 
   const locationLabel = locationFilter || "your area";
 
+  const filterFieldClass =
+    "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20";
+
   const FilterPanel = (
-    <div className="space-y-5">
-      <div>
-        <label className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-          <MapPin className="h-3.5 w-3.5 text-orange-600" />
-          Postcode
-        </label>
-        <input
-          type="text"
-          value={locationInput}
-          onChange={(e) => setLocationInput(e.target.value.toUpperCase())}
-          placeholder="e.g. SW1A 1AA"
-          autoComplete="postal-code"
-          className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm uppercase text-slate-700 placeholder:normal-case focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-        />
-      </div>
-
-      <div>
-        <label className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-          <Wrench className="h-3.5 w-3.5 text-orange-600" />
-          Trade / Category
-        </label>
-        <select
-          value={sideCategory}
-          onChange={(e) => setSideCategory(e.target.value)}
-          className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-        >
-          <option value="">All Trades</option>
-          {categories.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div>
-        <p className="mb-2 text-sm font-semibold text-slate-800">Job Type</p>
-        <div className="space-y-2">
-          {[
-            { value: "all", label: "All" },
-            { value: "hourly", label: "Hourly Rate" },
-            { value: "fixed", label: "Fixed Price" },
-            { value: "emergency", label: "Emergency" },
-          ].map((opt) => (
-            <label key={opt.value} className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-600">
-              <input
-                type="radio"
-                name="jobType"
-                checked={sideJobType === opt.value}
-                onChange={() => setSideJobType(opt.value)}
-                className="h-4 w-4 border-slate-300 text-orange-600 focus:ring-orange-500"
-              />
-              {opt.label}
-            </label>
-          ))}
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div>
+          <label className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+            <Search className="h-3.5 w-3.5 text-orange-600" />
+            Search
+          </label>
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="plumber, electrician…"
+            className={filterFieldClass}
+          />
         </div>
-      </div>
-
-      <div>
-        <label className="mb-1.5 block text-sm font-semibold text-slate-800">
-          Price range (£ from)
-        </label>
-        <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+            <MapPin className="h-3.5 w-3.5 text-orange-600" />
+            Postcode
+          </label>
+          <input
+            type="text"
+            value={locationInput}
+            onChange={(e) => setLocationInput(e.target.value.toUpperCase())}
+            placeholder="e.g. SW1A 1AA"
+            autoComplete="postal-code"
+            className={`${filterFieldClass} uppercase placeholder:normal-case`}
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+            <Wrench className="h-3.5 w-3.5 text-orange-600" />
+            Trade / Category
+          </label>
+          <select
+            value={sideCategory}
+            onChange={(e) => setSideCategory(e.target.value)}
+            className={filterFieldClass}
+          >
+            <option value="">All Trades</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-semibold text-slate-800">Job Type</label>
+          <select
+            value={sideJobType}
+            onChange={(e) => setSideJobType(e.target.value)}
+            className={filterFieldClass}
+          >
+            <option value="all">All</option>
+            <option value="hourly">Hourly Rate</option>
+            <option value="fixed">Fixed Price</option>
+            <option value="emergency">Emergency</option>
+          </select>
+        </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-semibold text-slate-800">Price min (£)</label>
           <input
             type="number"
             min={0}
             placeholder="Min"
             value={sidePriceMin}
             onChange={(e) => setSidePriceMin(e.target.value)}
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+            className={filterFieldClass}
           />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-semibold text-slate-800">Price max (£)</label>
           <input
             type="number"
             min={0}
             placeholder="Max"
             value={sidePriceMax}
             onChange={(e) => setSidePriceMax(e.target.value)}
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+            className={filterFieldClass}
           />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-semibold text-slate-800">Availability</label>
+          <select
+            value={sideAvailability}
+            onChange={(e) => setSideAvailability(e.target.value)}
+            className={filterFieldClass}
+          >
+            <option value="any">Any Time</option>
+            <option value="today">Available today</option>
+            <option value="week">This week</option>
+          </select>
+        </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-semibold text-slate-800">Experience</label>
+          <select
+            value={sideExperience}
+            onChange={(e) => setSideExperience(e.target.value)}
+            className={filterFieldClass}
+          >
+            <option value="any">Any Level</option>
+            <option value="junior">1–5 years</option>
+            <option value="mid">5–10 years</option>
+            <option value="senior">10+ years</option>
+          </select>
         </div>
       </div>
 
-      <div>
-        <label className="mb-1.5 block text-sm font-semibold text-slate-800">Availability</label>
-        <select
-          value={sideAvailability}
-          onChange={(e) => setSideAvailability(e.target.value)}
-          className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-        >
-          <option value="any">Any Time</option>
-          <option value="today">Available today</option>
-          <option value="week">This week</option>
-        </select>
-      </div>
-
-      <div>
-        <label className="mb-1.5 block text-sm font-semibold text-slate-800">Experience Level</label>
-        <select
-          value={sideExperience}
-          onChange={(e) => setSideExperience(e.target.value)}
-          className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-        >
-          <option value="any">Any Level</option>
-          <option value="junior">1–5 years</option>
-          <option value="mid">5–10 years</option>
-          <option value="senior">10+ years</option>
-        </select>
-      </div>
-
-      <div>
-        <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-          Rating
-        </p>
-        <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-slate-100 pt-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            Rating
+          </span>
           {[
-            { value: "4", label: "4+ Stars" },
-            { value: "3", label: "3+ Stars" },
-            { value: "2", label: "2+ Stars" },
+            { value: "4", label: "4+" },
+            { value: "3", label: "3+" },
+            { value: "2", label: "2+" },
           ].map((opt) => (
-            <label key={opt.value} className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-600">
+            <label key={opt.value} className="flex cursor-pointer items-center gap-1.5 text-sm text-slate-600">
               <input
                 type="checkbox"
                 checked={sideRating === opt.value}
@@ -345,35 +348,35 @@ export function ServicesClient({
             </label>
           ))}
         </div>
-      </div>
 
-      <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-800">
-        <input
-          type="checkbox"
-          checked={sideVerified}
-          onChange={(e) => setSideVerified(e.target.checked)}
-          className="h-4 w-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500"
-        />
-        <BadgeCheck className="h-4 w-4 text-orange-600" />
-        Verified traders only
-      </label>
+        <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-800">
+          <input
+            type="checkbox"
+            checked={sideVerified}
+            onChange={(e) => setSideVerified(e.target.checked)}
+            className="h-4 w-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500"
+          />
+          <BadgeCheck className="h-4 w-4 text-orange-600" />
+          Verified only
+        </label>
 
-      <div className="flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => applyFilters()}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-orange-500 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-600"
-        >
-          <Search className="h-4 w-4" />
-          Apply filters
-        </button>
-        <button
-          type="button"
-          onClick={clearFilters}
-          className="flex h-10 w-full items-center justify-center rounded-lg border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50"
-        >
-          Clear all
-        </button>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+          >
+            Clear all
+          </button>
+          <button
+            type="button"
+            onClick={() => applyFilters()}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-orange-500 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-600"
+          >
+            <Search className="h-4 w-4" />
+            Apply filters
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -382,63 +385,9 @@ export function ServicesClient({
     <div className="flex min-h-screen flex-col bg-[#f4f6f8]">
       <Navbar isLoggedIn={isLoggedIn} />
 
-      {/* Search strip under site header */}
-      <div className="sticky top-[88px] z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-        <form
-          onSubmit={applyFilters}
-          className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-6 lg:px-8"
-        >
-          <div className="relative min-w-0 flex-1">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search for tradesmen (e.g. plumber, electrician, painter…)"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-            />
-          </div>
-          <div className="relative hidden w-48 shrink-0 md:block">
-            <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-orange-600" />
-            <input
-              type="text"
-              value={locationInput}
-              onChange={(e) => setLocationInput(e.target.value.toUpperCase())}
-              placeholder="Postcode"
-              autoComplete="postal-code"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm font-medium uppercase text-slate-700 placeholder:normal-case focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-            />
-          </div>
-          <button
-            type="submit"
-            className="hidden h-11 shrink-0 items-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-600 sm:inline-flex"
-          >
-            <Search className="h-4 w-4" />
-            Search
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileFilters(true)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 lg:hidden"
-            aria-label="Filters"
-          >
-            <SlidersHorizontal className="h-4 w-4" />
-          </button>
-        </form>
-      </div>
-
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[280px_1fr] lg:px-8 lg:py-5">
-        {/* Sidebar filters — own scroller while sticky */}
-        <aside className="hidden self-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-[160px] lg:flex lg:max-h-[calc(100svh-176px)] lg:flex-col">
-          <div className="shrink-0 border-b border-slate-100 px-5 py-4">
-            <h2 className="text-base font-bold text-slate-900">Filters</h2>
-          </div>
-          <div className="services-filter-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
-            {FilterPanel}
-          </div>
-        </aside>
-
-        {/* Results */}
-        <main className="services-results-scroll min-w-0 space-y-4">
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-5">
+        {/* Results column — search/filters on the right stack, above jobs */}
+        <main className="services-results-scroll ml-auto min-w-0 max-w-5xl space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <FlowBadge flow="chat" />
             <p className="text-xs text-slate-500">
@@ -451,6 +400,51 @@ export function ServicesClient({
               </Link>
             </p>
           </div>
+
+          {/* Search + filters above job/trader cards */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="text-base font-bold text-slate-900">Search &amp; filters</h2>
+              <button
+                type="button"
+                onClick={() => setMobileFilters(true)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-600 lg:hidden"
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                Filters
+              </button>
+            </div>
+            <div className="hidden lg:block">{FilterPanel}</div>
+            <form onSubmit={applyFilters} className="grid gap-3 lg:hidden">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search tradesmen…"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                />
+              </div>
+              <div className="relative">
+                <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-orange-600" />
+                <input
+                  type="text"
+                  value={locationInput}
+                  onChange={(e) => setLocationInput(e.target.value.toUpperCase())}
+                  placeholder="Postcode"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm font-medium uppercase focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                />
+              </div>
+              <button
+                type="submit"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-orange-500 text-sm font-semibold text-white"
+              >
+                <Search className="h-4 w-4" />
+                Search
+              </button>
+            </form>
+          </section>
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-slate-600">
               Found{" "}
@@ -644,7 +638,7 @@ export function ServicesClient({
             onClick={() => setMobileFilters(false)}
             aria-label="Close filters"
           />
-          <div className="absolute inset-y-0 left-0 w-[min(100%,320px)] overflow-y-auto bg-white p-5 shadow-xl">
+          <div className="absolute inset-y-0 right-0 w-[min(100%,360px)] overflow-y-auto bg-white p-5 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-bold text-slate-900">Filters</h2>
               <button
