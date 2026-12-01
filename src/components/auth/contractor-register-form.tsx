@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { contractorRegisterAction } from "@/actions/auth/contractor-register";
 import { cn } from "@/lib/utils";
 import { ukPostcodeSchema } from "@/lib/uk-postcode";
+import { tradeSpecializations } from "@/lib/trades";
 
 const passwordSchema = z
   .string()
@@ -51,23 +52,7 @@ const PASSWORD_REQUIREMENTS = [
   { label: "Special character", test: (p: string) => /[^A-Za-z0-9]/.test(p) },
 ];
 
-const SPECIALIZATIONS = [
-  { label: "Residential Construction", emoji: "🏠" },
-  { label: "Commercial Construction", emoji: "🏢" },
-  { label: "Industrial Construction", emoji: "🏭" },
-  { label: "Infrastructure & Civil", emoji: "🌉" },
-  { label: "Interior Finishing", emoji: "🪟" },
-  { label: "Electrical Works", emoji: "⚡" },
-  { label: "Plumbing & Sanitation", emoji: "🚿" },
-  { label: "Structural Engineering", emoji: "🏗️" },
-  { label: "Renovation & Remodeling", emoji: "🔨" },
-  { label: "Roofing & Waterproofing", emoji: "🏚️" },
-  { label: "Painting & Finishing", emoji: "🎨" },
-  { label: "Landscaping", emoji: "🌿" },
-  { label: "HVAC & Ventilation", emoji: "❄️" },
-  { label: "Road & Pavement", emoji: "🛣️" },
-  { label: "Other", emoji: "🔧" },
-];
+const SPECIALIZATIONS = tradeSpecializations();
 
 export function ContractorRegisterForm() {
   const router = useRouter();

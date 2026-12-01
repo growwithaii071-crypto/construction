@@ -3,19 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, MapPin, Wrench, ChevronDown } from "lucide-react";
-
-const TRADES = [
-  "Plumbing & Sanitation",
-  "Electrical Works",
-  "Painting & Finishing",
-  "Roofing & Waterproofing",
-  "Interior Finishing",
-  "Residential Construction",
-  "Commercial Construction",
-  "Renovation & Remodeling",
-  "Landscaping",
-  "HVAC & Ventilation",
-];
+import { TRADE_NAMES } from "@/lib/trades";
 
 export function HeroSearch() {
   const router = useRouter();
@@ -57,7 +45,7 @@ export function HeroSearch() {
               className="h-12 w-full appearance-none rounded-xl border border-slate-100 bg-slate-50 pl-9 pr-8 text-sm font-medium text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
             >
               <option value="">All trades</option>
-              {TRADES.map((t) => (
+              {TRADE_NAMES.map((t) => (
                 <option key={t} value={t}>
                   {t}
                 </option>

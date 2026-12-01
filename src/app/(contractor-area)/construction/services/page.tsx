@@ -8,15 +8,19 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "My Services — HomeCreww" };
 
 const CATEGORY_COLORS: Record<string, string> = {
-  "Residential Construction": "bg-blue-100 text-blue-700",
-  "Commercial Construction": "bg-purple-100 text-purple-700",
-  "Industrial Construction": "bg-gray-100 text-gray-700",
-  "Infrastructure & Civil": "bg-teal-100 text-teal-700",
-  "Interior Finishing": "bg-pink-100 text-pink-700",
-  "Electrical Works": "bg-yellow-100 text-yellow-700",
-  "Plumbing & Sanitation": "bg-cyan-100 text-cyan-700",
-  "Structural Engineering": "bg-indigo-100 text-indigo-700",
-  "Renovation & Remodeling": "bg-orange-100 text-orange-700",
+  Handyman: "bg-slate-100 text-slate-700",
+  Electrical: "bg-yellow-100 text-yellow-700",
+  Plumbing: "bg-cyan-100 text-cyan-700",
+  "Carpentry and joinery": "bg-amber-100 text-amber-800",
+  "Painting and decorating": "bg-pink-100 text-pink-700",
+  "Gas works": "bg-orange-100 text-orange-800",
+  "Carpets, lino and flooring": "bg-violet-100 text-violet-700",
+  "Plastering and rendering": "bg-stone-100 text-stone-700",
+  Roofing: "bg-indigo-100 text-indigo-700",
+  "Gardening & landscaping": "bg-green-100 text-green-700",
+  "Central heating": "bg-red-100 text-red-700",
+  Conversions: "bg-blue-100 text-blue-700",
+  "Loft conversion": "bg-teal-100 text-teal-700",
 };
 
 export default async function ContractorServicesPage() {

@@ -171,7 +171,7 @@ export default async function LandingPage() {
                 {
                   icon: Drill,
                   title: "Professional Trades",
-                  desc: "Plumbers, Electricians, Builders",
+                  desc: "Plumbing, Electrical, Roofing & more",
                 },
                 {
                   icon: Shield,

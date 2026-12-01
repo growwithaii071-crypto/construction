@@ -13,6 +13,7 @@ import { inviteTradersToJob, maintainLiveInvitations } from "@/lib/matching";
 import { createNotification } from "@/lib/notifications";
 import { getPricingConfig, resolveJobSize } from "@/lib/pricing";
 import { isValidUkPostcode, normalizeUkPostcode } from "@/lib/uk-postcode";
+import { TRADE_NAMES } from "@/lib/trades";
 
 const CreateJobSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters").max(120),
@@ -219,22 +220,9 @@ export async function cancelJobAction(jobId: string) {
   return { success: true as const, message: "Job cancelled." };
 }
 
-/** Public categories for forms — union of service categories + defaults. */
+/** Public categories for forms — canonical trades + any live service categories. */
 export async function getJobCategories(): Promise<string[]> {
-  const defaults = [
-    "Plumbing & Sanitation",
-    "Electrical Works",
-    "Painting & Finishing",
-    "Roofing & Waterproofing",
-    "Interior Finishing",
-    "Residential Construction",
-    "Commercial Construction",
-    "Renovation & Remodeling",
-    "Landscaping",
-    "HVAC & Ventilation",
-    "Carpentry",
-    "Handyman",
-  ];
+  const defaults = TRADE_NAMES;
   try {
     const fromDb = await prisma.service.findMany({
       where: { isActive: true },
@@ -242,6 +230,6 @@ export async function getJobCategories(): Promise<string[]> {
     });
     return [...new Set([...defaults, ...fromDb.map((s) => s.category)])].sort();
   } catch {
-    return defaults;
+    return [...defaults];
   }
 }

@@ -6,18 +6,9 @@ import { createServiceAction } from "@/actions/services/create-service";
 import { ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 
-const CATEGORIES = [
-  "Residential Construction",
-  "Commercial Construction",
-  "Industrial Construction",
-  "Infrastructure & Civil",
-  "Interior Finishing",
-  "Electrical Works",
-  "Plumbing & Sanitation",
-  "Structural Engineering",
-  "Renovation & Remodeling",
-  "Other",
-];
+import { TRADE_NAMES } from "@/lib/trades";
+
+const CATEGORIES = TRADE_NAMES;
 
 const PRICE_UNITS = [
   "Fixed Price",
