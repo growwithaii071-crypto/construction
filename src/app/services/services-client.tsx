@@ -451,15 +451,19 @@ export function ServicesClient({
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[260px_1fr]">
-        {/* Sidebar filters */}
-        <aside className="hidden h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-24 lg:block">
-          <h2 className="mb-4 text-base font-bold text-slate-900">Filters</h2>
-          {FilterPanel}
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[280px_1fr] lg:h-[calc(100vh-4.25rem)] lg:overflow-hidden lg:py-5">
+        {/* Sidebar filters — own scroller, independent of page */}
+        <aside className="hidden min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:flex">
+          <div className="shrink-0 border-b border-slate-100 px-5 py-4">
+            <h2 className="text-base font-bold text-slate-900">Filters</h2>
+          </div>
+          <div className="services-filter-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+            {FilterPanel}
+          </div>
         </aside>
 
-        {/* Results */}
-        <main className="min-w-0 space-y-4">
+        {/* Results — own scroller with custom right scrollbar */}
+        <main className="services-results-scroll min-w-0 space-y-4 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-2">
           <div className="flex flex-wrap items-center gap-2">
             <FlowBadge flow="chat" />
             <p className="text-xs text-slate-500">
