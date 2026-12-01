@@ -90,7 +90,7 @@ export default async function ServicesCatalogPage() {
                 Find a trader
               </Link>
               <Link
-                href="/customer/register"
+                href={`/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`}
                 className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/10"
               >
                 Post a job free
@@ -179,7 +179,7 @@ export default async function ServicesCatalogPage() {
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/customer/register"
+                href={`/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`}
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-orange-500 px-6 text-sm font-bold text-white shadow-md shadow-orange-500/20 transition hover:bg-orange-600"
               >
                 Post a job free

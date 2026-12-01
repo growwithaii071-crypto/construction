@@ -11,24 +11,41 @@ interface NavbarProps {
   isLoggedIn: boolean;
 }
 
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/services", label: "Find a Trader" },
-  { href: "/customer/register", label: "Post a Job" },
-  { href: "/trades", label: "Services" },
-  { href: "/#about", label: "About Us" },
-  { href: "/#how-it-works", label: "Help" },
-];
+const POST_JOB_LOGIN = `/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`;
 
-function isActivePath(pathname: string, href: string) {
+function navLinks(isLoggedIn: boolean) {
+  return [
+    { href: "/", label: "Home" },
+    { href: "/services", label: "Find a Trader" },
+    {
+      href: isLoggedIn ? "/customer/jobs/new" : POST_JOB_LOGIN,
+      label: "Post a Job",
+      activePrefix: "/customer/jobs",
+    },
+    { href: "/trades", label: "Services" },
+    { href: "/#about", label: "About Us" },
+    { href: "/#how-it-works", label: "Help" },
+  ];
+}
+
+function isActivePath(
+  pathname: string,
+  href: string,
+  activePrefix?: string
+) {
   if (href === "/") return pathname === "/";
   if (href.startsWith("/#")) return false;
-  return pathname === href || pathname.startsWith(`${href}/`);
+  if (activePrefix) {
+    return pathname === activePrefix || pathname.startsWith(`${activePrefix}/`);
+  }
+  const pathOnly = href.split("?")[0];
+  return pathname === pathOnly || pathname.startsWith(`${pathOnly}/`);
 }
 
 export function Navbar({ isLoggedIn }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname() || "/";
+  const NAV = navLinks(isLoggedIn);
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/95 backdrop-blur-md">
@@ -39,10 +56,10 @@ export function Navbar({ isLoggedIn }: NavbarProps) {
 
         <nav className="hidden items-center gap-1 xl:flex">
           {NAV.map((link) => {
-            const active = isActivePath(pathname, link.href);
+            const active = isActivePath(pathname, link.href, link.activePrefix);
             return (
               <Link
-                key={`${link.href}-${link.label}`}
+                key={`${link.label}-${link.href}`}
                 href={link.href}
                 className={cn(
                   "relative rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",

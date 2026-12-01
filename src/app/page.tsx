@@ -223,7 +223,7 @@ export default async function LandingPage() {
             </div>
 
             <Link
-              href="/customer/register"
+              href={`/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`}
               className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border-2 border-orange-500 px-6 text-sm font-bold text-orange-400 transition-colors hover:bg-orange-500 hover:text-white"
             >
               Post a Job Today
@@ -393,7 +393,10 @@ export default async function LandingPage() {
                 title: "Customers",
                 links: [
                   { label: "Find a Trader", href: "/services" },
-                  { label: "Post a Job", href: "/customer/register" },
+                  {
+                    label: "Post a Job",
+                    href: `/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`,
+                  },
                   { label: "How It Works", href: "/#how-it-works" },
                   { label: "Sign In", href: "/login" },
                 ],
