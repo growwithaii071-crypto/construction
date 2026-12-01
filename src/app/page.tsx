@@ -70,20 +70,21 @@ export default async function LandingPage() {
       {!isLoggedIn && <RoleChooserModal />}
 
       {/* ── Hero: left copy + right full-bleed photo, navy strip locked in first screen ── */}
-      <section className="relative flex flex-col overflow-x-hidden bg-white lg:h-[calc(100svh-88px)]">
+      <section className="relative flex flex-col overflow-x-hidden bg-white lg:h-[calc(100svh-88px)] lg:min-h-[640px]">
         <div className="relative min-h-0 flex-1">
-          {/* Desktop photo — flush to the content right edge (no gutter gap) */}
+          {/* Desktop photo — full viewport right half (same local + prod) */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-1/2 right-0 hidden overflow-hidden bg-[#d6c4a8] lg:block"
+            className="pointer-events-none absolute inset-y-0 left-1/2 right-0 z-0 hidden overflow-hidden bg-[#d6c4a8] lg:block"
           >
             <Image
               src="/images/hero-tradie-bright.jpg"
               alt=""
               fill
               priority
+              quality={90}
               className="object-cover object-[center_12%] brightness-[1.06] contrast-[1.04] saturate-[1.05]"
-              sizes="50vw"
+              sizes="(min-width: 1024px) 50vw, 100vw"
             />
             <div className="absolute inset-y-0 left-0 w-32 bg-linear-to-r from-white via-white/75 to-transparent" />
           </div>
@@ -151,6 +152,7 @@ export default async function LandingPage() {
                     alt="British HomeCreww tradesperson ready for your project"
                     fill
                     priority
+                    quality={90}
                     className="object-cover object-center brightness-[1.06] contrast-[1.04] saturate-[1.05]"
                     sizes="100vw"
                   />
