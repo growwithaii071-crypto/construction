@@ -362,22 +362,28 @@ export default async function LandingPage() {
       </section>
 
       {/* ── Footer ── */}
-      <footer id="contact" className="bg-[#071A30] px-4 pb-8 pt-14 text-white/45 sm:px-6 lg:px-8">
+      <footer id="contact" className="bg-[#071A30] px-4 pb-8 pt-14 text-white sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <div className="mb-4 inline-flex rounded-lg bg-white px-2 py-1.5">
                 <BrandLogo size="md" />
               </div>
-              <p className="mb-5 text-sm leading-relaxed">
+              <p className="mb-5 text-sm leading-relaxed text-white/85">
                 Find, hire and manage trusted tradespeople for every home and construction job.
               </p>
-              <div className="space-y-2 text-sm">
-                <a href="mailto:support@buildpro.in" className="flex items-center gap-2 hover:text-white/80">
-                  <Mail className="h-3.5 w-3.5" /> support@buildpro.in
+              <div className="space-y-2 text-sm text-white/90">
+                <a
+                  href="mailto:support@homecreww.com"
+                  className="flex items-center gap-2 transition-colors hover:text-orange-400"
+                >
+                  <Mail className="h-3.5 w-3.5 text-orange-400" /> support@homecreww.com
                 </a>
-                <a href="tel:+442079460958" className="flex items-center gap-2 hover:text-white/80">
-                  <Phone className="h-3.5 w-3.5" /> +44 20 7946 0958
+                <a
+                  href="tel:+442079460958"
+                  className="flex items-center gap-2 transition-colors hover:text-orange-400"
+                >
+                  <Phone className="h-3.5 w-3.5 text-orange-400" /> +44 20 7946 0958
                 </a>
               </div>
             </div>
@@ -410,11 +416,14 @@ export default async function LandingPage() {
               },
             ].map((col) => (
               <div key={col.title}>
-                <h4 className="mb-4 text-sm font-semibold text-white">{col.title}</h4>
+                <h4 className="mb-4 text-sm font-bold text-white">{col.title}</h4>
                 <ul className="space-y-3">
                   {col.links.map((l) => (
                     <li key={l.label}>
-                      <Link href={l.href} className="text-sm transition-colors hover:text-white/80">
+                      <Link
+                        href={l.href}
+                        className="text-sm font-medium text-white/85 transition-colors hover:text-orange-400"
+                      >
                         {l.label}
                       </Link>
                     </li>
@@ -424,11 +433,13 @@ export default async function LandingPage() {
             ))}
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-8 text-xs text-white/30 sm:flex-row">
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-8 text-xs text-white/70 sm:flex-row">
             <p>© {new Date().getFullYear()} HomeCreww. All rights reserved.</p>
             <div className="flex gap-5">
               {["Privacy Policy", "Terms of Service"].map((l) => (
-                <span key={l}>{l}</span>
+                <span key={l} className="cursor-pointer hover:text-white">
+                  {l}
+                </span>
               ))}
             </div>
           </div>
