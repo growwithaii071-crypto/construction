@@ -9,6 +9,8 @@ import { hardSignOut } from "@/lib/client-sign-out";
 export const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 
 const STORAGE_KEY = "buildpro_last_activity";
+/** Marks that this browser tab already seeded activity for the current auth session. */
+const SEEDED_KEY = "buildpro_idle_seeded";
 const CHECK_EVERY_MS = 5_000;
 
 const ACTIVITY_EVENTS: (keyof WindowEventMap)[] = [
@@ -27,11 +29,27 @@ function readLastActivity(): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function touchActivity() {
+export function touchActivity() {
   try {
     window.localStorage.setItem(STORAGE_KEY, String(Date.now()));
   } catch {
     // ignore quota / private mode
+  }
+}
+
+function markSeeded() {
+  try {
+    window.sessionStorage.setItem(SEEDED_KEY, "1");
+  } catch {
+    /* ignore */
+  }
+}
+
+function wasSeeded() {
+  try {
+    return window.sessionStorage.getItem(SEEDED_KEY) === "1";
+  } catch {
+    return false;
   }
 }
 
@@ -63,8 +81,12 @@ export function IdleSessionWatcher() {
       return;
     }
 
-    // Seed once only — never refresh the idle clock just because React re-ran
-    if (readLastActivity() == null) {
+    // Seed once per tab auth session. Always reset stale stamps from a previous
+    // visit — otherwise login immediately triggers idle logout (testers hit this).
+    if (!wasSeeded()) {
+      touchActivity();
+      markSeeded();
+    } else if (readLastActivity() == null) {
       touchActivity();
     }
 

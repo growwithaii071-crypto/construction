@@ -7,6 +7,7 @@ const ACTIVITY_KEY = "buildpro_last_activity";
 function clearActivity() {
   try {
     window.localStorage.removeItem(ACTIVITY_KEY);
+    window.sessionStorage.removeItem("buildpro_idle_seeded");
   } catch {
     /* ignore */
   }
@@ -26,11 +27,12 @@ export async function hardSignOut(
   } catch (err) {
     console.error("[SIGN_OUT]", err);
   }
+  // Idle logout goes to plain /login — no scary red "inactivity" banner for testers
   const q =
     reason === "idle"
-      ? "idle=1"
+      ? ""
       : reason === "SessionExpired"
         ? "error=SessionExpired"
         : "signedOut=1";
-  window.location.replace(`/login?${q}`);
+  window.location.replace(q ? `/login?${q}` : "/login");
 }

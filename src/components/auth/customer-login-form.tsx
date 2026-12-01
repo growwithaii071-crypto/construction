@@ -11,6 +11,7 @@ import { getSession } from "next-auth/react";
 import { LoginSchema, type LoginInput } from "@/schemas/auth";
 import { loginAction } from "@/actions/auth/login";
 import { resolvePostLoginRedirect } from "@/lib/post-login-redirect";
+import { touchActivity } from "@/components/providers/idle-session-watcher";
 import { cn } from "@/lib/utils";
 
 async function waitForSessionRole(maxAttempts = 10) {
@@ -58,6 +59,13 @@ export function CustomerLoginForm() {
           setVerifyEmail(result.data.email);
         }
         return;
+      }
+
+      touchActivity();
+      try {
+        window.sessionStorage.setItem("buildpro_idle_seeded", "1");
+      } catch {
+        /* ignore */
       }
 
       const session = await waitForSessionRole();

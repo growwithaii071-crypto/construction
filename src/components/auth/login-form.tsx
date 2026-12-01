@@ -17,6 +17,7 @@ import {
   resolvePostLoginRedirect,
   rolePortalLabel,
 } from "@/lib/post-login-redirect";
+import { touchActivity } from "@/components/providers/idle-session-watcher";
 import { cn } from "@/lib/utils";
 
 /** NextAuth session can lag briefly after server signIn. */
@@ -34,16 +35,12 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl");
   const urlError = searchParams.get("error");
-  const idle = searchParams.get("idle");
-
   const [showPassword, setShowPassword] = useState(false);
   const signedOut = searchParams.get("signedOut");
   const [error, setError] = useState<string | null>(
     urlError === "SessionExpired" || urlError === "SessionRequired"
       ? "Please sign in to continue. Your previous session has ended."
-      : idle === "1"
-        ? "You were signed out after 15 minutes of inactivity."
-        : null
+      : null
   );
   const [infoNote] = useState<string | null>(
     signedOut === "1" ? "You have been signed out successfully." : null
@@ -81,6 +78,14 @@ export function LoginForm() {
           setVerifyEmail(result.data.email);
         }
         return;
+      }
+
+      // Reset idle clock so a stale localStorage stamp cannot boot the user out
+      touchActivity();
+      try {
+        window.sessionStorage.setItem("buildpro_idle_seeded", "1");
+      } catch {
+        /* ignore */
       }
 
       const session = await waitForSessionRole();
