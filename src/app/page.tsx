@@ -316,26 +316,57 @@ export default async function LandingPage() {
 
       {/* ── Why Choose ── */}
       <section id="about" className="bg-white px-4 pb-16 pt-4 sm:px-6 lg:px-8">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#0B2A4A] px-8 py-12 text-white sm:px-12 sm:py-14">
-          <div className="absolute inset-0">
-            <Image
-              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1400&q=80"
-              alt="Happy customer using HomeCreww"
-              fill
-              className="object-cover opacity-30"
-              sizes="100vw"
-            />
-            <div className="absolute inset-0 bg-linear-to-r from-[#0B2A4A] via-[#0B2A4A]/90 to-[#0B2A4A]/55" />
-          </div>
-          <div className="relative max-w-xl">
+        <div className="relative mx-auto grid max-w-7xl overflow-hidden rounded-3xl bg-[#0B2A4A] lg:grid-cols-2">
+          <div className="relative z-10 flex flex-col justify-center px-8 py-12 text-white sm:px-12 sm:py-14 lg:pr-8">
             <p className="text-sm font-semibold text-orange-400">Why choose HomeCreww?</p>
             <h2 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">
               Simple. Safe. <span className="text-orange-400">Stress-free.</span>
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-white/75 sm:text-base">
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
               Transparent pricing, verified professionals, and secure messaging — so you can hire
               with confidence and get the job done right.
             </p>
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+              {[
+                { icon: Shield, label: "Verified professionals" },
+                { icon: Star, label: "Real customer reviews" },
+                { icon: MessageSquare, label: "Secure messaging" },
+                { icon: BadgePoundSterling, label: "Clear, fair pricing" },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li
+                    key={item.label}
+                    className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-3.5 py-3"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
+                      <Icon className="h-4 w-4" strokeWidth={2.25} />
+                    </span>
+                    <span className="text-sm font-semibold text-white/90">{item.label}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-8">
+              <Link
+                href="/services"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-orange-500 px-5 text-sm font-bold text-white transition hover:bg-orange-600"
+              >
+                Find a trader
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="relative min-h-[260px] sm:min-h-[320px] lg:min-h-full">
+            <Image
+              src="/images/hero-tradie-bright.jpg"
+              alt="Trusted UK tradesperson on site"
+              fill
+              className="object-cover object-center"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+            />
+            <div className="absolute inset-0 bg-linear-to-t from-[#0B2A4A]/50 via-transparent to-transparent lg:bg-linear-to-l lg:from-transparent lg:via-transparent lg:to-[#0B2A4A]/35" />
           </div>
         </div>
       </section>
