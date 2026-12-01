@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, MapPin, Wrench, ChevronDown } from "lucide-react";
-import { TradeCategorySelect } from "@/components/trades/trade-category-select";
+import { Search, MapPin, Wrench } from "lucide-react";
+import { SearchableTradeSelect } from "@/components/trades/searchable-trade-select";
 
 export function HeroSearch() {
   const router = useRouter();
@@ -39,16 +39,12 @@ export function HeroSearch() {
 
         <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-[1.1fr_1fr_auto]">
           <div className="relative min-w-0">
-            <Wrench className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <TradeCategorySelect
+            <Wrench className="pointer-events-none absolute left-3.5 top-1/2 z-20 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <SearchableTradeSelect
               id="hero-trade"
-              name="hero-trade"
               value={category}
               onChange={setCategory}
-              required={false}
               placeholder="All trades"
-              className="h-12 appearance-none rounded-2xl border-0 bg-[#F4F7FB] pl-10 pr-9 text-[#0B2A4A] focus:bg-white focus:ring-2 focus:ring-orange-500/25"
             />
           </div>
 
