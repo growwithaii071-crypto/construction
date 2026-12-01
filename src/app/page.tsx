@@ -89,7 +89,7 @@ export default async function LandingPage() {
             <div className="absolute inset-y-0 left-0 w-32 bg-linear-to-r from-white via-white/75 to-transparent" />
           </div>
 
-          <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-4 py-8 sm:px-6 lg:px-8 lg:py-6">
+          <div className="relative z-20 mx-auto flex h-full max-w-7xl items-center px-4 py-8 sm:px-6 lg:px-8 lg:py-6">
             <div className="grid w-full items-center gap-8 lg:grid-cols-2 lg:gap-6">
               <div className="max-w-xl">
                 <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B2A4A] sm:text-5xl lg:text-[3.15rem]">
