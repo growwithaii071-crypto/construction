@@ -32,8 +32,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="absolute inset-0 bg-linear-to-t from-[#071A30] via-[#0B2A4A]/85 to-[#0B2A4A]/60" />
 
         <div className="relative z-10 flex h-full flex-col px-10 py-10 xl:px-14">
-          <Link href="/" className="inline-flex items-center rounded-xl bg-white px-3 py-2 shadow-lg">
-            <BrandLogo size="lg" priority />
+          <Link href="/" className="inline-flex items-center rounded-xl bg-white px-3 py-2.5 shadow-lg">
+            <BrandLogo size="xl" priority />
           </Link>
 
           <div className="my-auto max-w-md py-12">
@@ -78,7 +78,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
         <header className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-8">
           <Link href="/" className="flex items-center lg:invisible">
-            <BrandLogo size="md" />
+            <BrandLogo size="xl" priority />
           </Link>
           <Link
             href="/"

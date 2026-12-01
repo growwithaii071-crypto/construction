@@ -71,7 +71,7 @@ export function CustomerLoginForm() {
     <div className="space-y-6" data-testid="customer-login-form">
       <div className="text-center">
         <div className="mx-auto mb-4 flex justify-center">
-          <BrandLogo size="lg" />
+          <BrandLogo size="xl" priority />
         </div>
         <h2 className="text-2xl font-bold text-gray-900">Customer sign in</h2>
         <p className="mt-1.5 text-sm text-gray-500">

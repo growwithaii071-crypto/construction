@@ -14,10 +14,10 @@ export default function ConstructionPortalLayout({ children }: { children: React
 
       {/* ── HEADER ── */}
       <header className="relative z-50 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center rounded-lg bg-white px-2 py-1">
-            <BrandLogo size="sm" priority />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-[88px] items-center justify-between">
+          {/* Logo — same xl size as landing hero navbar */}
+          <Link href="/" className="flex items-center rounded-lg bg-white px-2.5 py-1.5">
+            <BrandLogo size="xl" priority />
           </Link>
 
           <div className="flex items-center gap-2">

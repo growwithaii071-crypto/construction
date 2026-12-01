@@ -82,7 +82,7 @@ export function CustomerRegisterForm() {
       {/* Header */}
       <div>
         <div className="mb-4">
-          <BrandLogo size="lg" />
+          <BrandLogo size="xl" priority />
         </div>
         <h2 className="text-2xl font-bold text-gray-900">Create Customer Account</h2>
         <p className="mt-1.5 text-sm text-gray-500">
