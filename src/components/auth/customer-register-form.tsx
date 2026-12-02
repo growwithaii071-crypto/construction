@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RegisterSchema, type RegisterInput } from "@/schemas/auth";
 import { registerAction } from "@/actions/auth/register";
+import { GoogleAuthSection } from "@/components/auth/google-auth-section";
 import { cn } from "@/lib/utils";
 
 const PASSWORD_REQUIREMENTS = [
@@ -91,6 +92,16 @@ export function CustomerRegisterForm() {
           Join HomeCreww and start managing your construction projects
         </p>
       </div>
+
+      <GoogleAuthSection
+        intent="client"
+        callbackUrl={
+          callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+            ? callbackUrl
+            : "/login"
+        }
+        label="Sign up with Google"
+      />
 
       {/* Success */}
       {success && (

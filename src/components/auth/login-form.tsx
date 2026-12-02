@@ -18,6 +18,7 @@ import {
   rolePortalLabel,
 } from "@/lib/post-login-redirect";
 import { touchActivity } from "@/components/providers/idle-session-watcher";
+import { GoogleAuthSection } from "@/components/auth/google-auth-section";
 import { cn } from "@/lib/utils";
 
 /** NextAuth session can lag briefly after server signIn. */
@@ -37,11 +38,18 @@ export function LoginForm() {
   const urlError = searchParams.get("error");
   const [showPassword, setShowPassword] = useState(false);
   const signedOut = searchParams.get("signedOut");
-  const [error, setError] = useState<string | null>(
-    urlError === "SessionExpired" || urlError === "SessionRequired"
-      ? "Please sign in to continue. Your previous session has ended."
-      : null
-  );
+  const [error, setError] = useState<string | null>(() => {
+    if (urlError === "SessionExpired" || urlError === "SessionRequired") {
+      return "Please sign in to continue. Your previous session has ended.";
+    }
+    if (urlError === "OAuthAccountNotLinked") {
+      return "This email is already registered. Sign in with email/password, or use the same Google account.";
+    }
+    if (urlError === "AccessDenied" || urlError === "OAuthCallback" || urlError === "Configuration") {
+      return "Google sign-in failed. Please try again or use email and password.";
+    }
+    return null;
+  });
   const [infoNote] = useState<string | null>(
     signedOut === "1" ? "You have been signed out successfully." : null
   );
@@ -116,10 +124,16 @@ export function LoginForm() {
           Sign in
         </h1>
         <p className="mt-1.5 text-sm text-slate-500">
-          Use your email and password. You will be taken to your role dashboard
-          automatically.
+          Use Google or email and password. You will be taken to your role
+          dashboard automatically.
         </p>
       </div>
+
+      <GoogleAuthSection
+        intent="client"
+        callbackUrl={callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : "/login"}
+        label="Continue with Google"
+      />
 
       {infoNote && (
         <div

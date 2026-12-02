@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
 import { compare } from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { LoginSchema } from "@/schemas/auth";
@@ -12,6 +13,8 @@ import {
 } from "@/lib/tokens";
 import { authConfig } from "./auth.config";
 import type { JWT } from "next-auth/jwt";
+import { UserRole } from "@/generated/prisma";
+import { clearOAuthIntent, getOAuthIntent } from "@/lib/oauth-intent-server";
 
 async function refreshAccessToken(token: JWT): Promise<JWT> {
   try {
@@ -34,6 +37,11 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
     return { ...token, error: "RefreshTokenError" };
   }
 }
+
+const googleConfigured =
+  Boolean(
+    (process.env.GOOGLE_CLIENT_ID ?? process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID)?.trim()
+  ) && Boolean(process.env.GOOGLE_CLIENT_SECRET?.trim());
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -80,20 +88,136 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
       },
     }),
+    ...(googleConfigured
+      ? [
+          Google({
+            clientId:
+              process.env.GOOGLE_CLIENT_ID?.trim() ||
+              process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!.trim(),
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+            allowDangerousEmailAccountLinking: true,
+          }),
+        ]
+      : []),
   ],
   callbacks: {
     ...authConfig.callbacks,
-    async jwt({ token, user }) {
+    async signIn({ user, account }) {
+      if (account?.provider !== "google") return true;
+
+      const email = user.email?.trim().toLowerCase();
+      if (!email) return false;
+
+      try {
+        const intent = await getOAuthIntent();
+        let dbUser = await prisma.user.findUnique({ where: { email } });
+
+        if (!dbUser) {
+          const role =
+            intent === "contractor" ? UserRole.CONTRACTOR : UserRole.CLIENT;
+          const displayName = user.name?.trim() || email.split("@")[0] || "User";
+
+          dbUser = await prisma.user.create({
+            data: {
+              email,
+              name:
+                role === UserRole.CONTRACTOR
+                  ? `${displayName} — ${displayName}`
+                  : displayName,
+              avatar:
+                role === UserRole.CONTRACTOR
+                  ? JSON.stringify({
+                      companyName: displayName,
+                      specialization: [],
+                      licenseNumber: "",
+                      picture: user.image ?? null,
+                    })
+                  : user.image ?? null,
+              emailVerified: new Date(),
+              role,
+              password: null,
+              isActive: true,
+              quoteCredits: role === UserRole.CONTRACTOR ? 3 : 0,
+            },
+          });
+        } else {
+          if (!dbUser.isActive) return false;
+          if (!dbUser.emailVerified) {
+            dbUser = await prisma.user.update({
+              where: { id: dbUser.id },
+              data: { emailVerified: new Date() },
+            });
+          }
+        }
+
+        user.id = dbUser.id;
+        user.role = dbUser.role;
+        user.isActive = dbUser.isActive;
+        user.emailVerified = dbUser.emailVerified;
+        user.image = dbUser.avatar?.startsWith("{")
+          ? user.image
+          : dbUser.avatar ?? user.image;
+
+        await clearOAuthIntent();
+        return true;
+      } catch (err) {
+        console.error("[AUTH] Google signIn error:", err);
+        return false;
+      }
+    },
+
+    async redirect({ url, baseUrl }) {
+      // Keep relative / same-origin redirects safe
+      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      try {
+        const u = new URL(url);
+        if (u.origin === baseUrl) return url;
+      } catch {
+        /* fall through */
+      }
+      return baseUrl;
+    },
+
+    async jwt({ token, user, account }) {
       if (user) {
-        const refreshToken = await generateRefreshToken(user.id);
+        let userId = user.id;
+        let role = (user as { role?: UserRole }).role;
+        let name = user.name ?? "";
+        let email = user.email ?? "";
+        let picture = user.image ?? null;
+        let emailVerified =
+          (user as { emailVerified?: Date | null }).emailVerified ?? null;
+
+        // OAuth: always re-read DB so role/id are authoritative
+        if (account?.provider === "google" && email) {
+          const dbUser = await prisma.user.findUnique({
+            where: { email: email.toLowerCase() },
+          });
+          if (dbUser) {
+            userId = dbUser.id;
+            role = dbUser.role;
+            name = dbUser.name;
+            email = dbUser.email;
+            picture = dbUser.avatar?.startsWith("{")
+              ? picture
+              : dbUser.avatar ?? picture;
+            emailVerified = dbUser.emailVerified;
+          }
+        }
+
+        if (!role) {
+          return { ...token, error: "RefreshTokenError" };
+        }
+
+        const refreshToken = await generateRefreshToken(userId);
         return {
           ...token,
-          userId: user.id,
-          role: user.role,
-          name: user.name ?? "",
-          email: user.email ?? "",
-          picture: user.image ?? null,
-          emailVerified: user.emailVerified,
+          userId,
+          role,
+          name,
+          email,
+          picture,
+          emailVerified,
           accessTokenExpires: Date.now() + ACCESS_TOKEN_EXPIRES_MS,
           refreshToken,
         };

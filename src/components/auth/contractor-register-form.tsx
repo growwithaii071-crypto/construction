@@ -16,6 +16,7 @@ import { contractorRegisterAction } from "@/actions/auth/contractor-register";
 import { cn } from "@/lib/utils";
 import { ukPostcodeSchema } from "@/lib/uk-postcode";
 import { TRADE_GROUPS, OTHER_TRADE, tradeSpecializations } from "@/lib/trades";
+import { GoogleAuthSection } from "@/components/auth/google-auth-section";
 
 const passwordSchema = z
   .string()
@@ -139,6 +140,12 @@ export function ContractorRegisterForm() {
           Join HomeCreww as a contractor and grow your construction business
         </p>
       </div>
+
+      <GoogleAuthSection
+        intent="contractor"
+        callbackUrl="/login"
+        label="Sign up with Google"
+      />
 
       {success && (
         <div className="flex items-start gap-3 rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
