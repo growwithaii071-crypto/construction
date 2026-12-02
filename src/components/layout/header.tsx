@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ROLE_LABELS } from "@/lib/auth-utils";
+import { ROLE_LABELS } from "@/lib/roles";
 import { UserRole } from "@/generated/prisma";
 import { Sidebar } from "./sidebar";
 import { Sheet, SheetContent } from "@/components/ui/sheet";

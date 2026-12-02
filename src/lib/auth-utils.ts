@@ -1,30 +1,16 @@
 import { UserRole } from "@/generated/prisma";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { hasRole } from "@/lib/roles";
 
-const ROLE_HIERARCHY: UserRole[] = [
-  UserRole.VIEWER,
-  UserRole.CLIENT,
-  UserRole.CONTRACTOR,
-  UserRole.FOREMAN,
-  UserRole.SITE_ENGINEER,
-  UserRole.ACCOUNTANT,
-  UserRole.PROJECT_MANAGER,
-  UserRole.ADMIN,
-  UserRole.SUPER_ADMIN,
-];
-
-export function hasRole(userRole: UserRole, requiredRole: UserRole): boolean {
-  return ROLE_HIERARCHY.indexOf(userRole) >= ROLE_HIERARCHY.indexOf(requiredRole);
-}
-
-export function isAdmin(role: UserRole): boolean {
-  return hasRole(role, UserRole.ADMIN);
-}
-
-export function isProjectManager(role: UserRole): boolean {
-  return hasRole(role, UserRole.PROJECT_MANAGER);
-}
+export {
+  hasRole,
+  isAdmin,
+  isProjectManager,
+  ROLE_LABELS,
+  SELF_REGISTER_ROLES,
+  ASSIGNABLE_ROLES,
+} from "@/lib/roles";
 
 /**
  * Server-side session guard. Redirects to /login if not authenticated.
@@ -53,28 +39,3 @@ export async function requireAuth(allowedRoles?: UserRole | UserRole[]) {
 export async function getSession() {
   return auth();
 }
-
-export const ROLE_LABELS: Record<UserRole, string> = {
-  SUPER_ADMIN: "Super Admin",
-  ADMIN: "Admin",
-  PROJECT_MANAGER: "Project Manager",
-  SITE_ENGINEER: "Site Engineer",
-  FOREMAN: "Foreman",
-  ACCOUNTANT: "Accountant",
-  CLIENT: "Client",
-  CONTRACTOR: "Contractor",
-  VIEWER: "Viewer",
-};
-
-export const SELF_REGISTER_ROLES: UserRole[] = [UserRole.CLIENT];
-
-export const ASSIGNABLE_ROLES: UserRole[] = [
-  UserRole.VIEWER,
-  UserRole.CLIENT,
-  UserRole.CONTRACTOR,
-  UserRole.FOREMAN,
-  UserRole.SITE_ENGINEER,
-  UserRole.ACCOUNTANT,
-  UserRole.PROJECT_MANAGER,
-  UserRole.ADMIN,
-];
