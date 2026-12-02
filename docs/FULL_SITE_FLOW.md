@@ -83,7 +83,7 @@ Browser
 | `SUPER_ADMIN`, `ADMIN` | Staff | Seed or Users screen |
 | `PROJECT_MANAGER`, `SITE_ENGINEER`, `FOREMAN`, `ACCOUNTANT`, `VIEWER` | Staff | Users screen, optional custom `StaffRole` |
 
-A **trader is verified** only when all three are true on the `User` row: Stripe Connect onboarding done, payouts enabled, and a fee card saved (`feePaymentMethodId`). Matching prefers verified traders. Quoting requires verification.
+A **trader is verified** when Stripe Connect onboarding is done and payouts are enabled on the `User` row. Success fees are deducted from Connect payouts (no separate fee card). Matching prefers verified traders. Quoting requires verification.
 
 ---
 

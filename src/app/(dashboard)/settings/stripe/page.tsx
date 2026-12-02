@@ -390,7 +390,7 @@ export default async function StripeSettingsPage() {
       </div>
 
       <p className="text-xs text-slate-400">
-        Contractors complete Connect + fee card themselves at{" "}
+        Contractors complete Stripe Connect themselves at{" "}
         <code className="rounded bg-slate-100 px-1">/construction/payouts</code>. Customers pay
         at job checkout. Platform fees remain on the Stripe account tied to{" "}
         <code className="rounded bg-slate-100 px-1">STRIPE_SECRET_KEY</code>.

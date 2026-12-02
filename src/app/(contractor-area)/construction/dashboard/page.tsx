@@ -122,7 +122,6 @@ export default async function ContractorDashboardPage() {
         connectDone={Boolean(
           verification?.stripeOnboardingDone && verification?.stripePayoutsEnabled
         )}
-        feeCardDone={Boolean(verification?.feePaymentMethodId)}
       />
 
       {verification && !verification.verified && (
@@ -137,7 +136,7 @@ export default async function ContractorDashboardPage() {
             <div>
               <p className="font-bold text-amber-950">Get verified to receive job invites</p>
               <p className="text-sm text-amber-800/80">
-                Complete Stripe Connect and authorize success fees — free to quote until accepted
+                Complete Stripe Connect once — fees are taken from your payouts automatically
               </p>
             </div>
           </div>

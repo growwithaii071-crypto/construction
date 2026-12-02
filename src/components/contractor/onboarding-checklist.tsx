@@ -5,11 +5,9 @@ import { cn } from "@/lib/utils";
 export function ContractorOnboardingChecklist({
   hasService,
   connectDone,
-  feeCardDone,
 }: {
   hasService: boolean;
   connectDone: boolean;
-  feeCardDone: boolean;
 }) {
   const steps = [
     {
@@ -21,13 +19,7 @@ export function ContractorOnboardingChecklist({
     {
       done: connectDone,
       label: "Stripe Connect",
-      hint: "Identity + bank for payouts",
-      href: "/construction/payouts",
-    },
-    {
-      done: feeCardDone,
-      label: "Save fee card",
-      hint: "Success fee authorization",
+      hint: "Verify identity & bank — success fees come from your payouts",
       href: "/construction/payouts",
     },
   ];
@@ -42,7 +34,7 @@ export function ContractorOnboardingChecklist({
         <div>
           <h2 className="font-bold text-[#0B2A4A]">Get ready for jobs</h2>
           <p className="text-xs text-slate-500">
-            Service → Connect → Fee card · {doneCount}/{steps.length} done
+            Service → Stripe Connect · {doneCount}/{steps.length} done
           </p>
         </div>
         <span className="text-sm font-extrabold text-orange-600">{pct}%</span>

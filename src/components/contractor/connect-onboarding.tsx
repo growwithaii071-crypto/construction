@@ -15,17 +15,16 @@ import {
   refreshConnectStatusAction,
 } from "@/actions/stripe/connect";
 import type { TraderConnectStatus } from "@/lib/stripe";
-import { FeeCardSetup } from "@/components/contractor/fee-card-setup";
 import { BilingualAlert } from "@/components/ui/bilingual-alert";
 import { ConnectSkeleton } from "@/components/ui/checkout-skeleton";
 import { cn } from "@/lib/utils";
 
 export function ConnectOnboarding({
   initial,
-  publishableKey,
 }: {
   initial: TraderConnectStatus;
-  publishableKey: string;
+  /** @deprecated Fee card no longer required; kept for call-site compatibility. */
+  publishableKey?: string;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState(initial);
@@ -33,11 +32,14 @@ export function ConnectOnboarding({
   const [pending, startTransition] = useTransition();
   const [booting, setBooting] = useState(true);
 
-  // Brief skeleton so Connect UI never flashes empty
   useEffect(() => {
     const t = setTimeout(() => setBooting(false), 280);
     return () => clearTimeout(t);
   }, []);
+
+  useEffect(() => {
+    setStatus(initial);
+  }, [initial]);
 
   function startOnboarding() {
     setError(null);
@@ -63,20 +65,7 @@ export function ConnectOnboarding({
     });
   }
 
-  const steps = [
-    {
-      key: "connect",
-      done: status.onboardingDone && status.payoutsEnabled,
-      title: "Verify identity & bank",
-      desc: "Stripe Connect onboarding — required to receive payouts",
-    },
-    {
-      key: "fee",
-      done: status.feeMethodSaved,
-      title: "Authorize success fee",
-      desc: "Save a card. Nothing charged until a quote is accepted and paid out",
-    },
-  ];
+  const connectDone = status.onboardingDone && status.payoutsEnabled;
 
   if (booting) {
     return <ConnectSkeleton />;
@@ -93,7 +82,6 @@ export function ConnectOnboarding({
 
       {error && <BilingualAlert tone="error" en={error} />}
 
-      {/* Status banner */}
       <div
         className={cn(
           "flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-4",
@@ -117,8 +105,8 @@ export function ConnectOnboarding({
             </p>
             <p className="text-sm text-slate-500">
               {status.verified
-                ? "You can receive job invitations and submit quotes"
-                : "Complete both steps below to become eligible for matching"}
+                ? "You can receive job invitations and submit quotes. Success fees are taken from payouts."
+                : "Complete Stripe Connect once — identity, bank, and fee authorization together"}
             </p>
           </div>
         </div>
@@ -133,79 +121,61 @@ export function ConnectOnboarding({
         </button>
       </div>
 
-      {/* Steps */}
-      <ol className="space-y-4">
-        {steps.map((step, i) => (
-          <li
-            key={step.key}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-start gap-3">
+          <span
+            className={cn(
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold",
+              connectDone ? "bg-emerald-500 text-white" : "bg-[#0B2A4A] text-white"
+            )}
           >
-            <div className="mb-4 flex items-start gap-3">
-              <span
-                className={cn(
-                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-                  step.done ? "bg-emerald-500 text-white" : "bg-[#0B2A4A] text-white"
-                )}
-              >
-                {step.done ? "✓" : i + 1}
-              </span>
-              <div>
-                <h3 className="font-bold text-slate-900">{step.title}</h3>
-                <p className="text-sm text-slate-500">{step.desc}</p>
-              </div>
-            </div>
+            {connectDone ? "✓" : "1"}
+          </span>
+          <div>
+            <h3 className="font-bold text-slate-900">Stripe Connect</h3>
+            <p className="text-sm text-slate-500">
+              Verify identity &amp; bank account. HomeCreww deducts trader success fees from your
+              job payouts on this connected account — no separate fee card needed.
+            </p>
+          </div>
+        </div>
 
-            {step.key === "connect" && (
-              <div className="space-y-3 pl-11">
-                <div className="grid gap-2 text-sm sm:grid-cols-3">
-                  <StatusChip ok={status.detailsSubmitted} label="Details submitted" />
-                  <StatusChip ok={status.chargesEnabled} label="Charges enabled" />
-                  <StatusChip ok={status.payoutsEnabled} label="Payouts enabled" />
-                </div>
-                {status.requirementsDue.length > 0 && (
-                  <p className="text-xs text-amber-700">
-                    Stripe still needs: {status.requirementsDue.slice(0, 5).join(", ")}
-                    {status.requirementsDue.length > 5 ? "…" : ""}
-                  </p>
-                )}
-                {!step.done && (
-                  <button
-                    type="button"
-                    onClick={startOnboarding}
-                    disabled={pending || !status.configured}
-                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-bold text-white hover:bg-orange-600 disabled:opacity-60"
-                  >
-                    {pending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Landmark className="h-4 w-4" />
-                    )}
-                    {status.accountId ? "Continue Stripe onboarding" : "Start Stripe Connect"}
-                    <ExternalLink className="h-3.5 w-3.5 opacity-70" />
-                  </button>
-                )}
-              </div>
-            )}
-
-            {step.key === "fee" && (
-              <div className="pl-11">
-                <FeeCardSetup
-                  publishableKey={publishableKey}
-                  alreadySaved={status.feeMethodSaved}
-                  onSaved={() => {
-                    setStatus((s) => ({
-                      ...s,
-                      feeMethodSaved: true,
-                      verified: s.onboardingDone && s.payoutsEnabled,
-                    }));
-                    router.refresh();
-                  }}
-                />
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
+        <div className="space-y-3 pl-11">
+          <div className="grid gap-2 text-sm sm:grid-cols-3">
+            <StatusChip ok={status.detailsSubmitted} label="Details submitted" />
+            <StatusChip ok={status.chargesEnabled} label="Charges enabled" />
+            <StatusChip ok={status.payoutsEnabled} label="Payouts enabled" />
+          </div>
+          {status.requirementsDue.length > 0 && (
+            <p className="text-xs text-amber-700">
+              Stripe still needs: {status.requirementsDue.slice(0, 5).join(", ")}
+              {status.requirementsDue.length > 5 ? "…" : ""}
+            </p>
+          )}
+          {!connectDone && (
+            <button
+              type="button"
+              onClick={startOnboarding}
+              disabled={pending || !status.configured}
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-bold text-white hover:bg-orange-600 disabled:opacity-60"
+            >
+              {pending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Landmark className="h-4 w-4" />
+              )}
+              {status.accountId ? "Continue Stripe onboarding" : "Start Stripe Connect"}
+              <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+            </button>
+          )}
+          {connectDone && (
+            <p className="rounded-xl border border-emerald-100 bg-emerald-50/80 px-3 py-2 text-sm text-emerald-800">
+              Connected. You&apos;re verified for invites and quotes — fees are withheld from
+              payouts automatically.
+            </p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

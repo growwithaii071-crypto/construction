@@ -45,7 +45,8 @@ export default async function ContractorPayoutsPage({
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Payouts & verification</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Complete Stripe Connect to get verified, receive job invites, and get paid safely
+            Complete Stripe Connect once to get verified, receive invites, and get paid — success
+            fees are taken from your payouts
           </p>
         </div>
       </div>

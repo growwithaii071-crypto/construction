@@ -93,7 +93,7 @@ stripe listen --forward-to localhost:3000/api/stripe/webhook
 | Page | Path |
 |------|------|
 | Dashboard | `/construction/dashboard` |
-| Payouts & Verify (Stripe Connect + fee card) | `/construction/payouts` |
+| Payouts & Verify (Stripe Connect) | `/construction/payouts` |
 | Job invitations | `/construction/invitations` |
 | Invitation detail | `/construction/invitations/[id]` |
 | Accepted jobs | `/construction/jobs` |
@@ -308,7 +308,7 @@ Copy into a test run ticket:
 - [ ] Customer register + login  
 - [ ] Contractor register + login  
 - [ ] Contractor adds service (category)  
-- [ ] Contractor completes Connect + fee card → verified  
+- [ ] Contractor completes Stripe Connect → verified  
 - [ ] Customer posts job (same category)  
 - [ ] Invitations appear for contractor  
 - [ ] Quote submitted  
@@ -325,7 +325,7 @@ Copy into a test run ticket:
 ## 12. Known test caveats
 
 1. **Webhooks required** — without Stripe webhook (or CLI forward), jobs may stay `AWAITING_PAYMENT` after a successful card charge.  
-2. **Verified traders** — without Connect + fee card, quoting / matching will fail or look empty.  
+2. **Verified traders** — without Stripe Connect complete, quoting / matching will fail or look empty.  
 3. **Category mismatch** — if customer category ≠ trader service category, invitations may be empty.  
 4. **Test vs live Stripe** — never mix live keys on staging.  
 5. **Auto-confirm** — slow by design (days); use manual Confirm for most runs.  

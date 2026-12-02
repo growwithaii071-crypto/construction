@@ -60,14 +60,18 @@ export type TraderConnectStatus = {
   requirementsDue: string[];
 };
 
+/**
+ * Verified traders have completed Stripe Connect (identity + bank / payouts).
+ * Success fees are deducted from payouts on the connected account — a separate
+ * platform fee card is no longer required.
+ */
 export function computeVerified(opts: {
   onboardingDone: boolean;
   payoutsEnabled: boolean;
+  /** @deprecated Optional; ignored for verification (Connect covers fee auth). */
   feePaymentMethodId?: string | null;
 }) {
-  return Boolean(
-    opts.onboardingDone && opts.payoutsEnabled && opts.feePaymentMethodId
-  );
+  return Boolean(opts.onboardingDone && opts.payoutsEnabled);
 }
 
 /** Mask secrets for admin UI — never return full keys. */
