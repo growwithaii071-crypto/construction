@@ -12,7 +12,12 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getQuestionsForCategory } from "./service-questions";
+import {
+  getQuestionsForCategory,
+  guessContactTrade,
+  resolveMcqCategory,
+} from "./service-questions";
+import { TradeCategorySelect } from "@/components/trades/trade-category-select";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -35,7 +40,7 @@ type Props = {
   autoSubmitPending?: boolean;
 };
 
-const STEPS = ["questions", "review", "done"] as const;
+const STEPS = ["trade", "questions", "review", "done"] as const;
 const PENDING_KEY = "pendingServiceRequest";
 
 export function ServiceMCQModal({
@@ -45,8 +50,15 @@ export function ServiceMCQModal({
   autoSubmitPending = false,
 }: Props) {
   const router = useRouter();
-  const questions = getQuestionsForCategory(service.category);
-  const [step, setStep] = useState<(typeof STEPS)[number]>("questions");
+  const [selectedTrade, setSelectedTrade] = useState(() =>
+    guessContactTrade(service.category, service.title)
+  );
+  const questions = getQuestionsForCategory(selectedTrade || service.category, service.title);
+  const resolvedLabel = resolveMcqCategory(
+    selectedTrade || service.category,
+    service.title
+  );
+  const [step, setStep] = useState<(typeof STEPS)[number]>("trade");
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [location, setLocation] = useState("");
@@ -62,6 +74,12 @@ export function ServiceMCQModal({
   const allAnswered = questions.every((qq) => answers[qq.id]);
   const contractorName = service.contractor.name.split(" — ")[0];
 
+  function chooseTrade(next: string) {
+    setSelectedTrade(next);
+    setAnswers({});
+    setCurrent(0);
+  }
+
   // Restore pending answers + optionally auto-submit after auth
   useEffect(() => {
     try {
@@ -69,12 +87,14 @@ export function ServiceMCQModal({
       if (!raw) return;
       const pending = JSON.parse(raw) as {
         serviceId: string;
+        trade?: string;
         answers?: Record<string, string>;
         location?: string;
         budget?: string;
         message?: string;
       };
       if (pending.serviceId !== service.id) return;
+      if (pending.trade) setSelectedTrade(pending.trade);
       if (pending.answers) setAnswers(pending.answers);
       if (pending.location) setLocation(pending.location);
       if (pending.budget) setBudget(pending.budget);
@@ -112,6 +132,7 @@ export function ServiceMCQModal({
       PENDING_KEY,
       JSON.stringify({
         serviceId: service.id,
+        trade: selectedTrade,
         answers,
         location,
         budget,
@@ -129,10 +150,11 @@ export function ServiceMCQModal({
     setLoading(true);
     setError(null);
 
+    const tradeLine = `Trade needed: ${selectedTrade || resolvedLabel}`;
     const mcqSummary = questions
       .map((qq) => `${qq.question}: ${ans[qq.id] ?? "—"}`)
       .join("\n");
-    const fullMessage = `${mcqSummary}${notes ? `\n\nAdditional notes: ${notes}` : ""}`;
+    const fullMessage = `${tradeLine}\n${mcqSummary}${notes ? `\n\nAdditional notes: ${notes}` : ""}`;
 
     try {
       const res = await fetch("/api/service-request", {
@@ -173,7 +195,9 @@ export function ServiceMCQModal({
       <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
         <div className="flex items-start justify-between border-b border-gray-100 bg-gray-50/50 px-6 py-4">
           <div className="min-w-0 pr-4">
-            <p className="text-xs font-medium text-gray-400">{service.category}</p>
+            <p className="text-xs font-medium text-orange-600">
+              {selectedTrade || resolvedLabel || service.category}
+            </p>
             <h3 className="mt-0.5 truncate text-base leading-snug font-bold text-gray-900">
               {service.title}
             </h3>
@@ -209,8 +233,49 @@ export function ServiceMCQModal({
         )}
 
         <div className="px-6 py-5">
-          {step === "questions" && (
+          {step === "trade" && (
+            <div className="space-y-4">
+              <div>
+                <h4 className="text-lg font-bold text-gray-900">What trade do you need?</h4>
+                <p className="mt-1 text-sm text-gray-500">
+                  Pick Roofing, Plumbing, Electrical — or any other trade — before messaging{" "}
+                  {contractorName}.
+                </p>
+              </div>
+              <TradeCategorySelect
+                id="contact-trade"
+                name="contact-trade"
+                value={selectedTrade}
+                onChange={chooseTrade}
+                required
+                extra={[service.category].filter(Boolean)}
+                placeholder="Select a trade"
+                className="h-12"
+              />
+              <button
+                type="button"
+                disabled={!selectedTrade.trim()}
+                onClick={() => {
+                  setCurrent(0);
+                  setStep("questions");
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 py-3 text-sm font-bold text-white transition hover:bg-orange-600 disabled:opacity-40"
+              >
+                Continue
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
+          {step === "questions" && q && (
             <div>
+              <button
+                type="button"
+                onClick={() => setStep("trade")}
+                className="mb-3 text-xs font-semibold text-orange-600 hover:text-orange-700"
+              >
+                ← Change trade ({selectedTrade || resolvedLabel})
+              </button>
               <p className="mb-4 text-lg font-bold text-gray-900">
                 {q.emoji} {q.question}
               </p>

@@ -310,6 +310,129 @@ export const SERVICE_MCQ: Record<string, MCQQuestion[]> = {
   ],
 };
 
-export function getQuestionsForCategory(category: string): MCQQuestion[] {
-  return SERVICE_MCQ[category] ?? DEFAULT_QUESTIONS;
+/** Map canonical TRADE_NAMES / common labels → SERVICE_MCQ keys */
+const CATEGORY_ALIASES: Record<string, string> = {
+  Roofing: "Roofing & Waterproofing",
+  "Fascias, Soffits & Guttering": "Roofing & Waterproofing",
+  "Chimney & Fireplace": "Roofing & Waterproofing",
+  "Roofing & Chimneys": "Roofing & Waterproofing",
+  "Painting & Decorating": "Painting & Finishing",
+  "Plastering & Rendering": "Painting & Finishing",
+  Plumbing: "Plumbing & Sanitation",
+  "Central Heating": "Plumbing & Sanitation",
+  "Gas Works": "Plumbing & Sanitation",
+  "Air conditioning": "Plumbing & Sanitation",
+  "Plumbing, Heating & Cooling": "Plumbing & Sanitation",
+  Electrical: "Electrical Works",
+  "Security Systems": "Electrical Works",
+  Locksmith: "Electrical Works",
+  "Electrical & Security": "Electrical Works",
+  "Gardening & Landscaping": "Landscaping",
+  "Tree Surgery": "Landscaping",
+  Fencing: "Landscaping",
+  "Driveways & Paving": "Landscaping",
+  "Garden & Outdoor": "Landscaping",
+  Extensions: "Residential Construction",
+  "New Build": "Residential Construction",
+  Conservatories: "Residential Construction",
+  "Building & Extensions": "Residential Construction",
+  Conversions: "Renovation & Remodeling",
+  "Loft Conversion": "Renovation & Remodeling",
+  "Restoration & Refurbishment": "Renovation & Remodeling",
+  "Kitchen Fitting": "Interior Finishing",
+  "Bathroom Fitting": "Interior Finishing",
+  Tiling: "Interior Finishing",
+  "Carpets, Lino & Flooring": "Interior Finishing",
+  "Kitchens & Bathrooms": "Interior Finishing",
+  "Decorating & Flooring": "Painting & Finishing",
+  Handyman: "Renovation & Remodeling",
+  "Architectural Services": "Structural Engineering",
+  "Groundwork & Foundations": "Structural Engineering",
+  "Bricklaying & Repointing": "Structural Engineering",
+};
+
+const TITLE_HINTS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/roof|gutter|fascia|chimney|soffit/i, "Roofing & Waterproofing"],
+  [/plumb|boiler|radiator|heating|gas work|air.?cond/i, "Plumbing & Sanitation"],
+  [/electr|wiring|fusebox|socket|security system|locksmith/i, "Electrical Works"],
+  [/paint|decorat|plaster|render/i, "Painting & Finishing"],
+  [/kitchen|bathroom|tiling|flooring|interior|false ceiling/i, "Interior Finishing"],
+  [/garden|landscape|fencing|driveway|paving|tree surg/i, "Landscaping"],
+  [/extension|new build|conservator/i, "Residential Construction"],
+  [/conversion|loft|refurb|renovat|handyman/i, "Renovation & Remodeling"],
+];
+
+/**
+ * Resolve the best SERVICE_MCQ key for a listing.
+ * Prefers clear title hints (e.g. title "Roofing" with wrong category "Interior Finishing").
+ */
+export function resolveMcqCategory(category: string, title?: string): string {
+  const cat = (category ?? "").trim();
+  const tit = (title ?? "").trim();
+
+  // Title keywords win when they clearly indicate a trade (fixes mis-tagged listings)
+  for (const [re, key] of TITLE_HINTS) {
+    if (tit && re.test(tit)) return key;
+  }
+
+  if (cat && SERVICE_MCQ[cat]) return cat;
+
+  if (cat && CATEGORY_ALIASES[cat]) return CATEGORY_ALIASES[cat];
+
+  for (const [re, key] of TITLE_HINTS) {
+    if (cat && re.test(cat)) return key;
+  }
+
+  const lower = cat.toLowerCase();
+  if (lower) {
+    for (const key of Object.keys(SERVICE_MCQ)) {
+      if (
+        key.toLowerCase() === lower ||
+        key.toLowerCase().includes(lower) ||
+        lower.includes(key.toLowerCase().split(" & ")[0]!.toLowerCase())
+      ) {
+        return key;
+      }
+    }
+  }
+
+  return cat;
+}
+
+/** Best default TRADE_NAMES-style label for the contact trade picker */
+export function guessContactTrade(category: string, title?: string): string {
+  const hay = `${title ?? ""} ${category ?? ""}`.trim();
+  const lower = hay.toLowerCase();
+
+  if (/roof|gutter|fascia|chimney|soffit/.test(lower)) return "Roofing";
+  if (/plumb|boiler|radiator|heating/.test(lower)) return "Plumbing";
+  if (/electr|wiring|fusebox|socket/.test(lower)) return "Electrical";
+  if (/paint|decorat/.test(lower)) return "Painting & Decorating";
+  if (/kitchen/.test(lower)) return "Kitchen Fitting";
+  if (/bathroom/.test(lower)) return "Bathroom Fitting";
+  if (/garden|landscape/.test(lower)) return "Gardening & Landscaping";
+  if (/fencing/.test(lower)) return "Fencing";
+  if (/driveway|paving/.test(lower)) return "Driveways & Paving";
+  if (/extension/.test(lower)) return "Extensions";
+  if (/loft/.test(lower)) return "Loft Conversion";
+  if (/handyman/.test(lower)) return "Handyman";
+  if (/carpentr|joinery/.test(lower)) return "Carpentry & Joinery";
+
+  if (catIsTradeName(category)) return category.trim();
+  if (catIsTradeName(title)) return (title ?? "").trim();
+
+  return category.trim() || title?.trim() || "";
+}
+
+function catIsTradeName(value?: string) {
+  if (!value?.trim()) return false;
+  return value.trim() in CATEGORY_ALIASES || value.trim() in SERVICE_MCQ;
+}
+
+export function getQuestionsForCategory(
+  category: string,
+  title?: string
+): MCQQuestion[] {
+  const key = resolveMcqCategory(category, title);
+  return SERVICE_MCQ[key] ?? DEFAULT_QUESTIONS;
 }

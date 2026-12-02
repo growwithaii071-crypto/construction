@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
   getQuestionsForCategory,
+  guessContactTrade,
+  resolveMcqCategory,
   SERVICE_MCQ,
 } from "@/components/services/service-questions";
 
@@ -18,6 +20,23 @@ describe("getQuestionsForCategory()", () => {
   it("returns questions for 'Plumbing & Sanitation'", () => {
     const qs = getQuestionsForCategory("Plumbing & Sanitation");
     expect(qs.length).toBeGreaterThan(0);
+  });
+
+  it("maps canonical Roofing trade to roofing MCQ", () => {
+    const qs = getQuestionsForCategory("Roofing");
+    expect(qs[0]?.id).toBe("roofType");
+  });
+
+  it("prefers title hint when category is wrongly Interior Finishing", () => {
+    expect(resolveMcqCategory("Interior Finishing", "Roofing")).toBe(
+      "Roofing & Waterproofing"
+    );
+    const qs = getQuestionsForCategory("Interior Finishing", "Roofing");
+    expect(qs[0]?.question.toLowerCase()).toContain("roof");
+  });
+
+  it("guesses Roofing as contact trade from title", () => {
+    expect(guessContactTrade("Interior Finishing", "Roofing")).toBe("Roofing");
   });
 
   it("returns DEFAULT questions for unknown category", () => {

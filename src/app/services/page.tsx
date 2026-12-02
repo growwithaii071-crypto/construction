@@ -88,7 +88,12 @@ export default async function PublicServicesPage({
       s.description.toLowerCase().includes(q) ||
       s.category.toLowerCase().includes(q) ||
       s.contractor.name.toLowerCase().includes(q);
-    const matchCat = !categoryFilter || s.category === categoryFilter;
+    const matchCat =
+      !categoryFilter ||
+      s.category === categoryFilter ||
+      s.category.toLowerCase().includes(categoryFilter.toLowerCase()) ||
+      categoryFilter.toLowerCase().includes(s.category.toLowerCase()) ||
+      s.title.toLowerCase().includes(categoryFilter.toLowerCase());
 
     const unit = (s.priceUnit ?? "").toLowerCase();
     const matchJobType =
