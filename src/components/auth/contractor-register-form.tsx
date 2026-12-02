@@ -7,8 +7,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, Check, ChevronDown, X } from "lucide-react";
-import { BrandLogo } from "@/components/brand-logo";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -132,9 +130,6 @@ export function ContractorRegisterForm() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="mb-4">
-          <BrandLogo size="xl" priority />
-        </div>
         <h2 className="text-2xl font-bold text-gray-900">Register Your Company</h2>
         <p className="mt-1.5 text-sm text-gray-500">
           Join HomeCreww as a contractor and grow your construction business
