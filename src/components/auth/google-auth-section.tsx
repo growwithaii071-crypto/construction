@@ -3,14 +3,6 @@
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import type { OAuthIntent } from "@/lib/oauth-intent";
 
-/** Client ID is public; presence gates the button. Secret stays server-only in auth.ts. */
-export function isGoogleAuthConfigured() {
-  return Boolean(
-    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() ||
-      process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true"
-  );
-}
-
 export function GoogleAuthSection({
   intent = "client",
   callbackUrl = "/login",
@@ -20,8 +12,6 @@ export function GoogleAuthSection({
   callbackUrl?: string;
   label?: string;
 }) {
-  if (!isGoogleAuthConfigured()) return null;
-
   return (
     <div className="space-y-4">
       <GoogleAuthButton
