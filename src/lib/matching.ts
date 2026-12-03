@@ -131,7 +131,10 @@ function addHours(date: Date, hours: number) {
 }
 
 /** Create invitations for a job (initial match). */
-export async function inviteTradersToJob(jobId: string) {
+export async function inviteTradersToJob(
+  jobId: string,
+  opts?: { maxToCreate?: number }
+) {
   const config = await getPricingConfig();
   const job = await prisma.marketplaceJob.findUnique({ where: { id: jobId } });
   if (!job || job.status === MarketplaceJobStatus.CANCELLED) {
@@ -140,18 +143,25 @@ export async function inviteTradersToJob(jobId: string) {
 
   const existing = await prisma.jobInvitation.findMany({
     where: { jobId },
-    select: { traderId: true },
+    select: { traderId: true, status: true },
   });
   const exclude = existing.map((e) => e.traderId);
 
-  const liveCount = await prisma.jobInvitation.count({
-    where: {
-      jobId,
-      status: { in: [InvitationStatus.SENT, InvitationStatus.VIEWED] },
-    },
-  });
+  // Occupied slots = still in play (waiting or quoted). Declined/expired can be replaced.
+  // QUOTED must NOT free a slot — that was allowing 6+ traders to quote.
+  const occupied = existing.filter(
+    (e) =>
+      e.status === InvitationStatus.SENT ||
+      e.status === InvitationStatus.VIEWED ||
+      e.status === InvitationStatus.QUOTED
+  ).length;
+  const slotsLeft = Math.max(0, config.matchingInviteCount - occupied);
+  if (slotsLeft === 0) return { invited: 0 as const, traders: [] as string[] };
 
-  const need = Math.max(0, config.matchingInviteCount - liveCount);
+  let need = slotsLeft;
+  if (opts?.maxToCreate != null) {
+    need = Math.min(need, Math.max(0, opts.maxToCreate));
+  }
   if (need === 0) return { invited: 0 as const, traders: [] as string[] };
 
   const candidates = await findMatchingTraders({
@@ -231,6 +241,17 @@ export async function maintainLiveInvitations(jobId: string) {
     select: { status: true },
   });
 
+  const occupied = allInvites.filter(
+    (i) =>
+      i.status === InvitationStatus.SENT ||
+      i.status === InvitationStatus.VIEWED ||
+      i.status === InvitationStatus.QUOTED
+  ).length;
+
+  if (occupied >= config.matchingInviteCount) {
+    return { expired: expiredResult.count, invited: 0 };
+  }
+
   const reassigned = allInvites.filter((i) =>
     [InvitationStatus.DECLINED, InvitationStatus.EXPIRED].includes(
       i.status as typeof InvitationStatus.DECLINED
@@ -241,22 +262,12 @@ export async function maintainLiveInvitations(jobId: string) {
     return { expired: expiredResult.count, invited: 0 };
   }
 
-  const live = allInvites.filter((i) =>
-    [InvitationStatus.SENT, InvitationStatus.VIEWED].includes(
-      i.status as typeof InvitationStatus.SENT
-    )
-  ).length;
-
+  const slotsLeft = config.matchingInviteCount - occupied;
   let invited = 0;
-  if (live < config.matchingInviteCount) {
-    const room = Math.min(
-      config.matchingInviteCount - live,
-      config.maxReassignments - reassigned
-    );
+  if (slotsLeft > 0) {
+    const room = Math.min(slotsLeft, config.maxReassignments - reassigned);
     if (room > 0) {
-      // Temporarily lower matchingInviteCount by inviting via inviteTradersToJob logic
-      // inviteTradersToJob fills up to config.matchingInviteCount — OK
-      const res = await inviteTradersToJob(jobId);
+      const res = await inviteTradersToJob(jobId, { maxToCreate: room });
       invited = res.invited;
     }
   }
