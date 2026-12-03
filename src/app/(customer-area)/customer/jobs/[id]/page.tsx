@@ -18,7 +18,6 @@ import {
   ReportProblemForm,
 } from "@/components/marketplace/dispute-forms";
 import { getPricingConfig, buildPricePreview } from "@/lib/pricing";
-import { calcCommission } from "@/lib/trader-billing";
 import { processAutoConfirms } from "@/lib/marketplace-payouts";
 import type { Metadata } from "next";
 
@@ -215,8 +214,6 @@ export default async function CustomerJobDetailPage({
             job.category,
             job.jobSize
           )}
-          platformCommission={calcCommission(acceptQuote.amount, config)}
-          commissionRate={config.commissionRate ?? 0.08}
           expired={acceptQuote.validUntil < new Date()}
         />
       )}
@@ -354,7 +351,7 @@ export default async function CustomerJobDetailPage({
             <div>
               <p className="font-bold">Pay via Stripe — full or in parts</p>
               <p className="mt-0.5 text-xs text-[#0B2A4A]/80">
-                Platform commission is taken on the first payment only. Remaining balance: £
+                Trader success fee is taken on the first payment only. Remaining balance: £
                 {remaining.toLocaleString("en-GB", { minimumFractionDigits: 2 })}
               </p>
             </div>
@@ -374,7 +371,7 @@ export default async function CustomerJobDetailPage({
               <p className="mt-0.5 text-xs text-[#0B2A4A]/80">
                 Paid £{amountPaid.toLocaleString("en-GB", { minimumFractionDigits: 2 })} of £
                 {dealTotal.toLocaleString("en-GB", { minimumFractionDigits: 2 })}. Pay the rest
-                anytime (no further platform commission).
+                anytime (no further success fee).
               </p>
             </div>
             <Link

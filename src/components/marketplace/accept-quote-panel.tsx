@@ -5,15 +5,12 @@ import { useRouter } from "next/navigation";
 import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { acceptQuoteAction } from "@/actions/marketplace/quotes";
 import { formatMoney } from "@/lib/money";
-import type { PricePreview } from "@/lib/pricing";
+import { formatSuccessFeeBand, type PricePreview } from "@/lib/pricing";
 
 type Props = {
   quoteId: string;
   traderName: string;
   preview: PricePreview;
-  /** Platform commission taken on the client's first payment */
-  platformCommission: number;
-  commissionRate: number;
   expired: boolean;
 };
 
@@ -21,8 +18,6 @@ export function AcceptQuotePanel({
   quoteId,
   traderName,
   preview,
-  platformCommission,
-  commissionRate,
   expired,
 }: Props) {
   const router = useRouter();
@@ -56,7 +51,8 @@ export function AcceptQuotePanel({
     });
   }
 
-  const traderNet = Math.max(0, preview.quoteAmount - platformCommission);
+  const successFee = preview.traderSuccessFee;
+  const traderNet = Math.max(0, preview.quoteAmount - successFee);
 
   return (
     <div
@@ -86,12 +82,15 @@ export function AcceptQuotePanel({
         </div>
         <div className="flex justify-between text-slate-600">
           <span>
-            HomeCreww commission ({(commissionRate * 100).toFixed(0)}% · first payment)
+            Trader success fee
+            {preview.successFeeTier
+              ? ` · job ${formatSuccessFeeBand(preview.successFeeTier)}`
+              : ""}
           </span>
-          <span>{formatMoney(platformCommission)}</span>
+          <span>{formatMoney(successFee)}</span>
         </div>
         <div className="flex justify-between text-slate-600">
-          <span>Trader receives (after commission)</span>
+          <span>Trader receives (after success fee)</span>
           <span className="font-medium text-emerald-700">{formatMoney(traderNet)}</span>
         </div>
         {preview.protectionEnabled && (
@@ -104,9 +103,9 @@ export function AcceptQuotePanel({
           </div>
         )}
         <p className="pt-1 text-xs text-slate-400">
-          You pay the job value at checkout. Platform commission is auto-split on the first payment.
-          Terms {preview.termsVersion}
-          {preview.traderFeeLabel ? ` · Trader success fee band: ${preview.traderFeeLabel}` : ""}
+          You pay the job value at checkout. The success fee is taken from the trader on the first
+          payment (not an extra charge to you). Terms {preview.termsVersion}
+          {preview.traderFeeLabel ? ` · ${preview.traderFeeLabel}` : ""}
         </p>
       </div>
 

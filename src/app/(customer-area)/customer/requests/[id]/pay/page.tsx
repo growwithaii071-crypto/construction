@@ -119,7 +119,7 @@ export default async function ServiceRequestPayPage({
         </Link>
         <h1 className="mt-2 text-2xl font-bold text-slate-900">Secure checkout</h1>
         <p className="mt-1 text-sm text-slate-500">
-          {request.service.title} — pay in full or in parts. Platform commission is taken on the
+          {request.service.title} — pay in full or in parts. The trader success fee is taken on the
           first payment only.
         </p>
       </div>
@@ -161,19 +161,17 @@ export default async function ServiceRequestPayPage({
 
       {split && firstPayment && (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-sm">
-          <h2 className="font-bold text-slate-900">First-payment commission</h2>
+          <h2 className="font-bold text-slate-900">First-payment success fee</h2>
           <div className="mt-3 space-y-2">
             <div className="flex justify-between">
-              <span className="text-slate-500">
-                HomeCreww commission ({(split.rate * 100).toFixed(0)}% of deal)
-              </span>
+              <span className="text-slate-500">Trader success fee (by job value)</span>
               <span className="font-semibold text-[#0B2A4A]">
                 {formatMoney(split.applicationFee)}
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              Taken once on the first payment. Later installments go to the trader with £0
-              platform fee.
+              Taken once on the first payment from the trader&apos;s share. Later installments go to
+              the trader with £0 platform fee.
             </p>
           </div>
         </div>

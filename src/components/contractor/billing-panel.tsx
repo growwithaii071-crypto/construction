@@ -18,7 +18,7 @@ export function BillingPanel({
   packSize,
   subPrice,
   subDays,
-  commissionRate,
+  commissionRate: _commissionRate,
 }: {
   publishableKey: string;
   credits: number;
@@ -30,6 +30,7 @@ export function BillingPanel({
   subDays: number;
   commissionRate: number;
 }) {
+  void _commissionRate;
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<{
@@ -126,8 +127,8 @@ export function BillingPanel({
       </div>
 
       <p className="text-xs text-slate-500">
-        After a customer accepts your quote, you pay platform commission (
-        {(commissionRate * 100).toFixed(0)}% of job value). An invoice is issued automatically.
+        After a customer accepts your quote, a fixed trader success fee is taken by job value (not a
+        %). An invoice is issued automatically.
       </p>
 
       {error && <p className="text-sm text-red-600">{error}</p>}

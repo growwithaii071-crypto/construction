@@ -134,8 +134,8 @@ export function HomeownerCheckoutButton({
 
       {firstPayment && (
         <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-          Platform commission is taken on this first payment only. Later installments go to the
-          trader with no extra platform fee.
+          The trader success fee (by job value) is taken on this first payment only. Later
+          installments go to the trader with no extra platform fee.
         </p>
       )}
 

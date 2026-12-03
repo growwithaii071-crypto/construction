@@ -57,7 +57,7 @@ export function buildConnectSplit(
 
   const fee = Math.round((applicationFee + Number.EPSILON) * 100) / 100;
   const traderNet = Math.max(0, Math.round((charge - fee) * 100) / 100);
-  const rate = dealTotal > 0 ? fee / dealTotal : (config.commissionRate ?? 0.08);
+  const rate = dealTotal > 0 ? fee / dealTotal : 0;
 
   return {
     chargePence: toStripeAmount(charge),
@@ -70,8 +70,8 @@ export function buildConnectSplit(
     takesCommission: fee > 0,
     label:
       fee > 0
-        ? `${formatMoney(fee)} platform fee · ${formatMoney(traderNet)} to trader`
-        : `${formatMoney(charge)} to trader (no platform fee on this installment)`,
+        ? `${formatMoney(fee)} success fee · ${formatMoney(traderNet)} to trader`
+        : `${formatMoney(charge)} to trader (no success fee on this installment)`,
   };
 }
 

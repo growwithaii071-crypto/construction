@@ -7,10 +7,10 @@ import {
   TraderFeeType,
   type PricingConfig,
 } from "@/generated/prisma";
-import { calcTraderSuccessFee, roundMoney } from "@/lib/pricing";
+import { calcTraderSuccessFee } from "@/lib/pricing";
 import { formatMoney } from "@/lib/money";
 
-/** Hard ceiling when percentage commission is used (admin success-fee table max is £250). */
+/** Legacy export — success-fee table tops at £250. */
 export const DEFAULT_COMMISSION_MAX = 250;
 
 export async function getActiveSubscription(traderId: string) {
@@ -65,9 +65,8 @@ export async function consumeQuoteCreditOrPass(traderId: string) {
 }
 
 /**
- * Platform fee on a deal.
- * Uses the admin success-fee table (LEAD_BY_SIZE) when configured — e.g. £10k → £50, never £800.
- * Percentage mode still applies commissionMax (default £250).
+ * Platform success fee on a deal — always from the job-value band table
+ * (e.g. £1,001–£5,000 → £25). Never uses legacy 8% commission.
  */
 export function calcCommission(
   quoteAmount: number,
@@ -84,20 +83,14 @@ export function calcCommission(
   >,
   category?: string | null
 ) {
-  const feeType = (config as PricingConfig).traderFeeType;
-  if (feeType == null || feeType === TraderFeeType.LEAD_BY_SIZE) {
-    return calcTraderSuccessFee(quoteAmount, config as PricingConfig, category);
-  }
-
-  const amount = Math.max(0, Number(quoteAmount) || 0);
-  let fee = amount * (config.commissionRate ?? 0.08);
-  if (config.commissionMin != null) fee = Math.max(fee, config.commissionMin);
-  const cap =
-    config.commissionMax != null && config.commissionMax > 0
-      ? config.commissionMax
-      : DEFAULT_COMMISSION_MAX;
-  fee = Math.min(fee, cap);
-  return roundMoney(fee);
+  return calcTraderSuccessFee(
+    quoteAmount,
+    {
+      ...(config as PricingConfig),
+      traderFeeType: TraderFeeType.LEAD_BY_SIZE,
+    },
+    category
+  );
 }
 
 export async function nextPlatformInvoiceNo() {
@@ -123,7 +116,7 @@ export async function createCommissionInvoice(opts: {
       kind: PlatformInvoiceKind.COMMISSION,
       status: PlatformInvoiceStatus.SENT,
       amount: opts.amount,
-      description: `Platform commission (${(opts.rate * 100).toFixed(0)}%) — ${opts.jobTitle}`,
+      description: `Trader success fee ${formatMoney(opts.amount)} — ${opts.jobTitle}`,
       quoteId: opts.quoteId,
       jobId: opts.jobId,
       feeLedgerId: opts.feeLedgerId,
@@ -157,6 +150,6 @@ export async function markCommissionPaid(opts: {
   return updated;
 }
 
-export function commissionLabel(amount: number, rate: number) {
-  return `${formatMoney(amount)} (${(rate * 100).toFixed(0)}% commission)`;
+export function commissionLabel(amount: number, _rate?: number) {
+  return `${formatMoney(amount)} success fee`;
 }

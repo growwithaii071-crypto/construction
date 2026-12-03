@@ -394,30 +394,15 @@ export function formatLeadPriceRange(band: LeadBand, _config?: PricingConfig) {
   return `${sym}${band.leadMin}–${sym}${band.leadMax}`;
 }
 
-/** Server-side only — never trust client amounts. */
+/** Server-side only — never trust client amounts. Always job-value success fee bands. */
 export function calcTraderSuccessFee(
   quoteAmount: number,
   config: PricingConfig,
-  category?: string | null,
+  _category?: string | null,
   _jobSize?: JobSize | null
 ): number {
   const amount = Math.max(0, Number(quoteAmount) || 0);
-  const rates = resolveRates(config, category);
-
-  if (rates.traderFeeType === TraderFeeType.LEAD_BY_SIZE) {
-    return calcSuccessFeeFromTiers(amount, listSuccessFeeTiers(config));
-  }
-
-  let fee =
-    rates.traderFeeType === TraderFeeType.FIXED
-      ? rates.traderFeeRate
-      : amount * rates.traderFeeRate;
-
-  if (rates.traderFeeCap != null && rates.traderFeeCap > 0) {
-    fee = Math.min(fee, rates.traderFeeCap);
-  }
-
-  return roundMoney(fee);
+  return calcSuccessFeeFromTiers(amount, listSuccessFeeTiers(config));
 }
 
 export function calcProtectionFee(
@@ -451,18 +436,9 @@ export function buildPricePreview(
   const leadBand = size ? getLeadBand(size, config) : null;
   const sym = MONEY_SYMBOL;
 
-  let traderFeeLabel: string;
-  if (rates.traderFeeType === TraderFeeType.LEAD_BY_SIZE && successFeeTier) {
-    traderFeeLabel = `Success fee ${sym}${successFeeTier.fee} · job ${formatSuccessFeeBand(successFeeTier)}`;
-  } else if (rates.traderFeeType === TraderFeeType.FIXED) {
-    traderFeeLabel = `${sym}${rates.traderFeeRate.toLocaleString("en-GB")} fixed`;
-  } else {
-    traderFeeLabel =
-      `${(rates.traderFeeRate * 100).toFixed(1)}%` +
-      (rates.traderFeeCap != null
-        ? ` (cap ${sym}${rates.traderFeeCap.toLocaleString("en-GB")})`
-        : "");
-  }
+  const traderFeeLabel = successFeeTier
+    ? `Success fee ${sym}${successFeeTier.fee} · job ${formatSuccessFeeBand(successFeeTier)}`
+    : `Success fee ${sym}${traderSuccessFee}`;
 
   return {
     quoteAmount: quote,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TraderFeeType, type PricingConfig } from "@/generated/prisma";
 import { DEFAULT_SUCCESS_FEE_TIERS } from "@/lib/pricing";
-import { calcCommission, DEFAULT_COMMISSION_MAX } from "@/lib/trader-billing";
+import { calcCommission } from "@/lib/trader-billing";
 
 function cfg(partial: Partial<PricingConfig> = {}): PricingConfig {
   return {
@@ -49,6 +49,10 @@ function cfg(partial: Partial<PricingConfig> = {}): PricingConfig {
 }
 
 describe("calcCommission", () => {
+  it("uses success-fee table for £1,200 (not 8% = £96)", () => {
+    expect(calcCommission(1200, cfg())).toBe(25);
+  });
+
   it("uses success-fee table for £10,000 (not 8% = £800)", () => {
     expect(calcCommission(10000, cfg())).toBe(50);
   });
@@ -57,12 +61,12 @@ describe("calcCommission", () => {
     expect(calcCommission(100000, cfg())).toBe(250);
   });
 
-  it("caps percentage mode at DEFAULT_COMMISSION_MAX when commissionMax is null", () => {
+  it("ignores legacy PERCENTAGE mode and still uses job-value bands", () => {
     expect(
       calcCommission(
-        10000,
-        cfg({ traderFeeType: TraderFeeType.PERCENTAGE, commissionMax: null })
+        1200,
+        cfg({ traderFeeType: TraderFeeType.PERCENTAGE, commissionRate: 0.08 })
       )
-    ).toBe(DEFAULT_COMMISSION_MAX);
+    ).toBe(25);
   });
 });

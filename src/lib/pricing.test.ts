@@ -99,29 +99,20 @@ describe("success fee by job value", () => {
   });
 });
 
-describe("legacy percentage / fixed fees", () => {
-  it("calculates percentage trader fee", () => {
+describe("legacy percentage / fixed fees ignored", () => {
+  it("still uses job-value bands when PERCENTAGE is set", () => {
     expect(
-      calcTraderSuccessFee(50000, cfg({ traderFeeType: TraderFeeType.PERCENTAGE }))
-    ).toBe(5000);
+      calcTraderSuccessFee(1200, cfg({ traderFeeType: TraderFeeType.PERCENTAGE }))
+    ).toBe(25);
   });
 
-  it("applies trader fee cap", () => {
+  it("still uses job-value bands when FIXED is set", () => {
     expect(
       calcTraderSuccessFee(
-        50000,
-        cfg({ traderFeeType: TraderFeeType.PERCENTAGE, traderFeeCap: 2000 })
-      )
-    ).toBe(2000);
-  });
-
-  it("calculates fixed trader fee", () => {
-    expect(
-      calcTraderSuccessFee(
-        50000,
+        1200,
         cfg({ traderFeeType: TraderFeeType.FIXED, traderFeeRate: 750 })
       )
-    ).toBe(750);
+    ).toBe(25);
   });
 });
 
