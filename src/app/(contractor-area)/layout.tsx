@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import prisma from "@/lib/prisma";
 import { getRoleHome } from "@/lib/role-home";
 import { ContractorSidebar } from "@/components/contractor/contractor-sidebar";
 import { ContractorTopbar } from "@/components/contractor/contractor-topbar";
+import { TraderPostcodeForm } from "@/components/contractor/trader-postcode-form";
 
 export default async function ContractorAreaLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -10,7 +12,17 @@ export default async function ContractorAreaLayout({ children }: { children: Rea
   if (!session?.user) redirect("/login?error=SessionRequired");
   if (session.user.role !== "CONTRACTOR") redirect(getRoleHome(session.user.role));
 
-  const user = { name: session.user.name, email: session.user.email };
+  const dbUser = await prisma.user.findUnique({
+    where: { id: session.user.id! },
+    select: { postcode: true, name: true, email: true },
+  });
+
+  const user = {
+    name: dbUser?.name ?? session.user.name,
+    email: dbUser?.email ?? session.user.email,
+  };
+
+  const needsPostcode = !dbUser?.postcode?.trim();
 
   return (
     <div className="flex h-dvh max-h-dvh overflow-hidden bg-gray-50">
@@ -21,7 +33,7 @@ export default async function ContractorAreaLayout({ children }: { children: Rea
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <ContractorTopbar user={user} />
         <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {children}
+          {needsPostcode ? <TraderPostcodeForm /> : children}
         </main>
       </div>
     </div>

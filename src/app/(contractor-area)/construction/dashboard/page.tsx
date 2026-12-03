@@ -75,6 +75,12 @@ export default async function ContractorDashboardPage() {
   const userId = session?.user?.id ?? "";
   const data = await getContractorData(userId);
   const verification = userId ? await getTraderVerification(userId) : null;
+  const traderPostcode = userId
+    ? await prisma.user.findUnique({
+        where: { id: userId },
+        select: { postcode: true },
+      })
+    : null;
 
   const kpis = [
     { icon: Wrench, label: "Services", value: data?.totalServices ?? 0, color: "orange", href: "/construction/services" },
@@ -118,6 +124,7 @@ export default async function ContractorDashboardPage() {
       </div>
 
       <ContractorOnboardingChecklist
+        hasPostcode={Boolean(traderPostcode?.postcode?.trim())}
         hasService={(data?.totalServices ?? 0) > 0}
         connectDone={Boolean(
           verification?.stripeOnboardingDone && verification?.stripePayoutsEnabled

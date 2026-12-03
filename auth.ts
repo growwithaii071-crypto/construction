@@ -113,13 +113,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       try {
         const intent = await getOAuthIntent();
         const rawOAuthIntent = (await cookies()).get(OAUTH_INTENT_COOKIE)?.value;
+        const wantsTrader =
+          intent === "trader" || rawOAuthIntent === "contractor";
         let dbUser = await prisma.user.findUnique({ where: { email } });
 
-        if (!dbUser) {
-          const role =
-            intent === "trader" || rawOAuthIntent === "contractor"
-              ? UserRole.CONTRACTOR
-              : UserRole.CLIENT;
+        if (dbUser) {
+          // Signup pages: this Gmail is already used — must sign in on /login
+          if (intent === "client" || intent === "trader") {
+            return "/login?error=EmailAlreadyRegistered";
+          }
+
+          if (!dbUser.isActive) return false;
+          if (!dbUser.emailVerified) {
+            dbUser = await prisma.user.update({
+              where: { id: dbUser.id },
+              data: { emailVerified: new Date() },
+            });
+          }
+        } else {
+          // New Google user — role from signup intent; /login defaults to customer
+          const role = wantsTrader ? UserRole.CONTRACTOR : UserRole.CLIENT;
           const displayName = user.name?.trim() || email.split("@")[0] || "User";
 
           dbUser = await prisma.user.create({
@@ -143,16 +156,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               password: null,
               isActive: true,
               quoteCredits: role === UserRole.CONTRACTOR ? 3 : 0,
+              postcode: null,
             },
           });
-        } else {
-          if (!dbUser.isActive) return false;
-          if (!dbUser.emailVerified) {
-            dbUser = await prisma.user.update({
-              where: { id: dbUser.id },
-              data: { emailVerified: new Date() },
-            });
-          }
         }
 
         user.id = dbUser.id;

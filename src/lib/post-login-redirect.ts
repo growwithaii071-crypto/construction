@@ -27,6 +27,8 @@ export function resolvePostLoginRedirect(
       callbackUrl.startsWith("/services?") ||
       callbackUrl === "/trades" ||
       callbackUrl.startsWith("/trades?") ||
+      callbackUrl === "/post-job" ||
+      callbackUrl.startsWith("/post-job?") ||
       callbackUrl.startsWith("/customer/")
     ) {
       return callbackUrl;

@@ -43,7 +43,11 @@ export async function registerAction(formData: unknown): Promise<ActionResult> {
   try {
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
-      return { success: false, message: "An account with this email already exists." };
+      return {
+        success: false,
+        message:
+          "This email is already registered. Please sign in — you cannot use the same Gmail/email again.",
+      };
     }
 
     const hashedPassword = await hash(password, 12);

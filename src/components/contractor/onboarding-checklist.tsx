@@ -3,13 +3,21 @@ import { Check, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function ContractorOnboardingChecklist({
+  hasPostcode,
   hasService,
   connectDone,
 }: {
+  hasPostcode: boolean;
   hasService: boolean;
   connectDone: boolean;
 }) {
   const steps = [
+    {
+      done: hasPostcode,
+      label: "Add your postcode",
+      hint: "Required for local job matching",
+      href: "/construction/profile",
+    },
     {
       done: hasService,
       label: "Add a service",

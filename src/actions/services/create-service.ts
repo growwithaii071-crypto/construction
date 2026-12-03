@@ -18,6 +18,17 @@ const CreateServiceSchema = z.object({
 export async function createServiceAction(formData: unknown) {
   const session = await requireAuth([UserRole.CONTRACTOR]);
 
+  const trader = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { postcode: true },
+  });
+  if (!trader?.postcode?.trim()) {
+    return {
+      success: false,
+      message: "Add your UK postcode on your profile before listing a service.",
+    };
+  }
+
   const parsed = CreateServiceSchema.safeParse(formData);
   if (!parsed.success) {
     return { success: false, message: parsed.error.issues[0]?.message ?? "Invalid input" };

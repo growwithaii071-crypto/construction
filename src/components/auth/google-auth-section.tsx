@@ -4,7 +4,7 @@ import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import type { OAuthIntent } from "@/lib/oauth-intent";
 
 export function GoogleAuthSection({
-  intent = "client",
+  intent = "login",
   callbackUrl = "/login",
   label,
 }: {

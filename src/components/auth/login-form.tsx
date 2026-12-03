@@ -42,8 +42,8 @@ export function LoginForm() {
     if (urlError === "SessionExpired" || urlError === "SessionRequired") {
       return "Please sign in to continue. Your previous session has ended.";
     }
-    if (urlError === "OAuthAccountNotLinked") {
-      return "This email is already registered. Sign in with email/password, or use the same Google account.";
+    if (urlError === "EmailAlreadyRegistered" || urlError === "OAuthAccountNotLinked") {
+      return "This Gmail / email is already registered. Please sign in here — you cannot create another account with the same address.";
     }
     if (urlError === "AccessDenied" || urlError === "OAuthCallback" || urlError === "Configuration") {
       return "Google sign-in failed. Please try again or use email and password.";
@@ -130,7 +130,7 @@ export function LoginForm() {
       </div>
 
       <GoogleAuthSection
-        intent="client"
+        intent="login"
         callbackUrl={callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : "/login"}
         label="Continue with Google"
       />
