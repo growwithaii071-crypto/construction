@@ -274,6 +274,19 @@ model PasswordResetOtp {
   @@map("password_reset_otps")
 }
 
+/// Login OTP — email code sign-in for existing accounts
+model LoginOtp {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String
+  codeHash  String
+  attempts  Int      @default(0)
+  expires   DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@map("login_otps")
+}
+
 model RefreshToken {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   token     String   @unique

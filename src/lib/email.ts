@@ -142,6 +142,24 @@ export async function sendTemplateEmail(
   }
 }
 
+function assertOtpEmailSent(
+  result: { success: boolean; message?: string; logged?: boolean },
+  kind: string
+) {
+  if (!result.success) {
+    throw new Error(
+      result.message
+        ? `Failed to send ${kind} OTP: ${result.message}`
+        : `Failed to send ${kind} OTP email`
+    );
+  }
+  if (result.logged) {
+    throw new Error(
+      "SMTP is not configured. Save email settings in Admin → Settings → Email."
+    );
+  }
+}
+
 export async function sendSignupOtpEmail(email: string, code: string) {
   const result = await sendEmail({
     to: email.trim().toLowerCase(),
@@ -160,14 +178,29 @@ export async function sendSignupOtpEmail(email: string, code: string) {
       <p style="color:#999;font-size:12px;">If you did not request this, you can ignore this email.</p>
     `),
   });
-  if (!result.success) {
-    throw new Error("Failed to send OTP email");
-  }
-  if ("logged" in result && result.logged) {
-    throw new Error(
-      "SMTP is not configured. Save email settings in Admin → Settings → Email."
-    );
-  }
+  assertOtpEmailSent(result, "signup");
+  return result;
+}
+
+export async function sendLoginOtpEmail(email: string, code: string) {
+  const result = await sendEmail({
+    to: email.trim().toLowerCase(),
+    subject: `Your ${appName} login code: ${code}`,
+    html: wrapBase(`
+      <h2 style="color:#1e3a5f;margin:0 0 16px;">Sign in to ${appName}</h2>
+      <p style="color:#555;line-height:1.6;">
+        Enter this 6-digit code to sign in. It expires in
+        <strong>10 minutes</strong>.
+      </p>
+      <div style="text-align:center;margin:28px 0;">
+        <div style="display:inline-block;background:#F3F6FA;border:1px solid #e2e8f0;border-radius:12px;padding:16px 28px;font-size:32px;font-weight:800;letter-spacing:8px;color:#0B2A4A;">
+          ${code}
+        </div>
+      </div>
+      <p style="color:#c00;font-size:13px;">If you did not request this, ignore this email.</p>
+    `),
+  });
+  assertOtpEmailSent(result, "login");
   return result;
 }
 
@@ -223,14 +256,7 @@ export async function sendPasswordResetOtpEmail(email: string, code: string) {
       <p style="color:#c00;font-size:13px;">If you did not request this, ignore this email.</p>
     `),
   });
-  if (!result.success) {
-    throw new Error("Failed to send password reset OTP");
-  }
-  if ("logged" in result && result.logged) {
-    throw new Error(
-      "SMTP is not configured. Save email settings in Admin → Settings → Email."
-    );
-  }
+  assertOtpEmailSent(result, "password reset");
   return result;
 }
 

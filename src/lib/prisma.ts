@@ -14,7 +14,8 @@ function isClientCurrent(client: PrismaClient) {
   // After schema changes, Turbopack can keep an old global PrismaClient.
   return (
     typeof (client as { emailTemplate?: unknown }).emailTemplate !== "undefined" &&
-    typeof (client as { staffRole?: unknown }).staffRole !== "undefined"
+    typeof (client as { staffRole?: unknown }).staffRole !== "undefined" &&
+    typeof (client as { loginOtp?: unknown }).loginOtp !== "undefined"
   );
 }
 

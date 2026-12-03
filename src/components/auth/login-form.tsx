@@ -5,7 +5,16 @@ import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { Eye, EyeOff, Loader2, AlertCircle, LogIn, Mail, Lock, CheckCircle2 } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Loader2,
+  AlertCircle,
+  LogIn,
+  Mail,
+  Lock,
+  CheckCircle2,
+} from "lucide-react";
 import { getSession } from "next-auth/react";
 
 import { Button } from "@/components/ui/button";
@@ -14,11 +23,17 @@ import { Label } from "@/components/ui/label";
 import { LoginSchema, type LoginInput } from "@/schemas/auth";
 import { loginAction } from "@/actions/auth/login";
 import {
+  requestLoginOtpAction,
+  confirmLoginOtpAction,
+  resendLoginOtpAction,
+} from "@/actions/auth/login-otp";
+import {
   resolvePostLoginRedirect,
   rolePortalLabel,
 } from "@/lib/post-login-redirect";
 import { touchActivity } from "@/components/providers/idle-session-watcher";
 import { GoogleAuthSection } from "@/components/auth/google-auth-section";
+import { SignupOtpStep } from "@/components/auth/signup-otp-step";
 import { cn } from "@/lib/utils";
 
 /** NextAuth session can lag briefly after server signIn. */
@@ -32,10 +47,15 @@ async function waitForSessionRole(maxAttempts = 10) {
   return getSession();
 }
 
+type Mode = "otp" | "password";
+
 export function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl");
   const urlError = searchParams.get("error");
+  const [mode, setMode] = useState<Mode>("otp");
+  const [otpEmail, setOtpEmail] = useState<string | null>(null);
+  const [otpDraftEmail, setOtpDraftEmail] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const signedOut = searchParams.get("signedOut");
   const [error, setError] = useState<string | null>(() => {
@@ -46,7 +66,7 @@ export function LoginForm() {
       return "This Gmail / email is already registered. Please sign in here — you cannot create another account with the same address.";
     }
     if (urlError === "AccessDenied" || urlError === "OAuthCallback" || urlError === "Configuration") {
-      return "Google sign-in failed. Please try again or use email and password.";
+      return "Google sign-in failed. Please try again or use email OTP.";
     }
     return null;
   });
@@ -66,7 +86,30 @@ export function LoginForm() {
     defaultValues: { email: "", password: "", rememberMe: false },
   });
 
-  function onSubmit(data: LoginInput) {
+  async function finishLogin(preferredCallback?: string | null) {
+    touchActivity();
+    try {
+      window.sessionStorage.setItem("buildpro_idle_seeded", "1");
+    } catch {
+      /* ignore */
+    }
+
+    const session = await waitForSessionRole();
+    const role = (session?.user as { role?: string } | undefined)?.role;
+
+    if (!role) {
+      setError(
+        "Signed in, but we could not determine your account role. Please try again."
+      );
+      return;
+    }
+
+    const dest = resolvePostLoginRedirect(role, preferredCallback ?? callbackUrl);
+    setRedirectNote(`Signing you into ${rolePortalLabel(role)}…`);
+    window.location.replace(dest);
+  }
+
+  function onPasswordSubmit(data: LoginInput) {
     setError(null);
     setVerifyEmail(null);
     setRedirectNote(null);
@@ -88,30 +131,58 @@ export function LoginForm() {
         return;
       }
 
-      // Reset idle clock so a stale localStorage stamp cannot boot the user out
-      touchActivity();
-      try {
-        window.sessionStorage.setItem("buildpro_idle_seeded", "1");
-      } catch {
-        /* ignore */
-      }
+      await finishLogin(callbackUrl);
+    });
+  }
 
-      const session = await waitForSessionRole();
-      const role = (session?.user as { role?: string } | undefined)?.role;
-
-      if (!role) {
-        setError(
-          "Signed in, but we could not determine your account role. Please try again."
-        );
+  function onRequestOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setRedirectNote(null);
+    startTransition(async () => {
+      const result = await requestLoginOtpAction(otpDraftEmail);
+      if (!result.success) {
+        setError(result.message);
         return;
       }
-
-      const dest = resolvePostLoginRedirect(role, callbackUrl);
-      setRedirectNote(`Signing you into ${rolePortalLabel(role)}…`);
-
-      // Full navigation so middleware + session cookie are applied consistently
-      window.location.replace(dest);
+      setOtpEmail(result.data?.email ?? otpDraftEmail.trim().toLowerCase());
     });
+  }
+
+  if (otpEmail) {
+    return (
+      <div className="space-y-6" data-testid="login-otp-form">
+        <SignupOtpStep
+          email={otpEmail}
+          title="Enter login code"
+          description={
+            <>
+              We sent a 6-digit OTP to{" "}
+              <span className="font-semibold text-gray-800">{otpEmail}</span>. Enter
+              it to sign in.
+            </>
+          }
+          confirmLabel="Verify & sign in"
+          backLabel="← Change email"
+          onConfirm={async (otp) => {
+            const result = await confirmLoginOtpAction(
+              { email: otpEmail, otp },
+              callbackUrl ?? undefined
+            );
+            if (!result.success) {
+              return { success: false, message: result.message };
+            }
+            await finishLogin(callbackUrl);
+            return { success: true, message: result.message };
+          }}
+          onResend={async () => resendLoginOtpAction(otpEmail)}
+          onBack={() => {
+            setOtpEmail(null);
+            setError(null);
+          }}
+        />
+      </div>
+    );
   }
 
   return (
@@ -124,8 +195,7 @@ export function LoginForm() {
           Sign in
         </h1>
         <p className="mt-1.5 text-sm text-slate-500">
-          Use Google or email and password. You will be taken to your role
-          dashboard automatically.
+          Use Google or email OTP. Existing and new accounts both get a login code by email.
         </p>
       </div>
 
@@ -183,108 +253,185 @@ export function LoginForm() {
         </div>
       )}
 
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="space-y-4"
-        data-testid="login-credentials-form"
-        noValidate
-      >
-        <div className="space-y-1.5">
-          <Label htmlFor="email" className="font-semibold text-slate-700">
-            Email address
-          </Label>
-          <div className="relative">
-            <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <Input
-              id="email"
-              type="email"
-              inputMode="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              autoCapitalize="none"
-              spellCheck={false}
-              disabled={isPending}
-              data-testid="login-email"
-              aria-required="true"
-              className={cn(
-                "h-12 rounded-xl border-slate-200 bg-slate-50/80 pl-10 focus-visible:ring-orange-500",
-                errors.email && "border-red-400 focus-visible:ring-red-400"
-              )}
-              {...register("email")}
-            />
-          </div>
-          {errors.email && (
-            <p className="text-xs text-red-500" data-testid="login-email-error">
-              {errors.email.message}
-            </p>
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+        <button
+          type="button"
+          onClick={() => {
+            setMode("otp");
+            setError(null);
+          }}
+          className={cn(
+            "h-9 rounded-lg text-sm font-semibold transition",
+            mode === "otp"
+              ? "bg-white text-[#0B2A4A] shadow-sm"
+              : "text-slate-500 hover:text-slate-700"
           )}
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password" className="font-semibold text-slate-700">
-              Password
-            </Label>
-            <Link
-              href="/forgot-password"
-              className="text-xs font-semibold text-orange-600 hover:text-orange-700"
-              data-testid="login-forgot-password"
-            >
-              Forgot password?
-            </Link>
-          </div>
-          <div className="relative">
-            <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <Input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              disabled={isPending}
-              data-testid="login-password"
-              aria-required="true"
-              className={cn(
-                "h-12 rounded-xl border-slate-200 bg-slate-50/80 pl-10 pr-10 focus-visible:ring-orange-500",
-                errors.password && "border-red-400 focus-visible:ring-red-400"
-              )}
-              {...register("password")}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              data-testid="login-toggle-password"
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-          {errors.password && (
-            <p className="text-xs text-red-500" data-testid="login-password-error">
-              {errors.password.message}
-            </p>
-          )}
-        </div>
-
-        <Button
-          type="submit"
-          disabled={isPending}
-          data-testid="login-submit"
-          className="h-12 w-full rounded-xl bg-orange-500 text-base font-bold text-white shadow-lg shadow-orange-500/25 transition-colors hover:bg-orange-600"
         >
-          {isPending ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Signing in…
-            </>
-          ) : (
-            <>
-              <LogIn className="mr-2 h-4 w-4" />
-              Sign In
-            </>
+          Email OTP
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMode("password");
+            setError(null);
+          }}
+          className={cn(
+            "h-9 rounded-lg text-sm font-semibold transition",
+            mode === "password"
+              ? "bg-white text-[#0B2A4A] shadow-sm"
+              : "text-slate-500 hover:text-slate-700"
           )}
-        </Button>
-      </form>
+        >
+          Password
+        </button>
+      </div>
+
+      {mode === "otp" ? (
+        <form onSubmit={onRequestOtp} className="space-y-4" data-testid="login-otp-request-form">
+          <div className="space-y-1.5">
+            <Label htmlFor="otp-email" className="font-semibold text-slate-700">
+              Email address
+            </Label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input
+                id="otp-email"
+                type="email"
+                inputMode="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                disabled={isPending}
+                required
+                value={otpDraftEmail}
+                onChange={(e) => setOtpDraftEmail(e.target.value)}
+                className="h-12 rounded-xl border-slate-200 bg-slate-50/80 pl-10 focus-visible:ring-orange-500"
+              />
+            </div>
+          </div>
+          <Button
+            type="submit"
+            disabled={isPending || !otpDraftEmail.trim()}
+            className="h-12 w-full rounded-xl bg-orange-500 text-base font-bold text-white shadow-lg shadow-orange-500/25 hover:bg-orange-600"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Sending OTP…
+              </>
+            ) : (
+              <>
+                <Mail className="mr-2 h-4 w-4" />
+                Send login OTP
+              </>
+            )}
+          </Button>
+        </form>
+      ) : (
+        <form
+          onSubmit={handleSubmit(onPasswordSubmit)}
+          className="space-y-4"
+          data-testid="login-credentials-form"
+          noValidate
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="email" className="font-semibold text-slate-700">
+              Email address
+            </Label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input
+                id="email"
+                type="email"
+                inputMode="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                disabled={isPending}
+                data-testid="login-email"
+                aria-required="true"
+                className={cn(
+                  "h-12 rounded-xl border-slate-200 bg-slate-50/80 pl-10 focus-visible:ring-orange-500",
+                  errors.email && "border-red-400 focus-visible:ring-red-400"
+                )}
+                {...register("email")}
+              />
+            </div>
+            {errors.email && (
+              <p className="text-xs text-red-500" data-testid="login-email-error">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="password" className="font-semibold text-slate-700">
+                Password
+              </Label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold text-orange-600 hover:text-orange-700"
+                data-testid="login-forgot-password"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                disabled={isPending}
+                data-testid="login-password"
+                aria-required="true"
+                className={cn(
+                  "h-12 rounded-xl border-slate-200 bg-slate-50/80 pl-10 pr-10 focus-visible:ring-orange-500",
+                  errors.password && "border-red-400 focus-visible:ring-red-400"
+                )}
+                {...register("password")}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                data-testid="login-toggle-password"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            {errors.password && (
+              <p className="text-xs text-red-500" data-testid="login-password-error">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <Button
+            type="submit"
+            disabled={isPending}
+            data-testid="login-submit"
+            className="h-12 w-full rounded-xl bg-orange-500 text-base font-bold text-white shadow-lg shadow-orange-500/25 transition-colors hover:bg-orange-600"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Signing in…
+              </>
+            ) : (
+              <>
+                <LogIn className="mr-2 h-4 w-4" />
+                Sign In
+              </>
+            )}
+          </Button>
+        </form>
+      )}
 
       <div className="relative text-center">
         <div className="absolute inset-x-0 top-1/2 h-px bg-slate-100" />

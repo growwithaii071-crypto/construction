@@ -17,6 +17,7 @@ import { UserRole } from "@/generated/prisma";
 import { cookies } from "next/headers";
 import { OAUTH_INTENT_COOKIE } from "@/lib/oauth-intent";
 import { clearOAuthIntent, getOAuthIntent } from "@/lib/oauth-intent-server";
+import { verifyLoginOtp } from "@/lib/login-otp";
 
 async function refreshAccessToken(token: JWT): Promise<JWT> {
   try {
@@ -86,6 +87,52 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           };
         } catch (err) {
           console.error("[AUTH] authorize error:", err);
+          return null;
+        }
+      },
+    }),
+    Credentials({
+      id: "otp",
+      name: "Email OTP",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        otp: { label: "OTP", type: "text" },
+      },
+      async authorize(credentials) {
+        try {
+          const email = String(credentials?.email ?? "")
+            .trim()
+            .toLowerCase();
+          const otp = String(credentials?.otp ?? "").trim();
+          if (!email || !/^\d{6}$/.test(otp)) return null;
+
+          const verified = await verifyLoginOtp(email, otp);
+          if (!verified.ok) return null;
+
+          let user = await prisma.user.findUnique({
+            where: { email: verified.email },
+          });
+          if (!user || !user.isActive) return null;
+
+          // OTP proves inbox access — mark verified if still pending
+          if (!user.emailVerified) {
+            user = await prisma.user.update({
+              where: { id: user.id },
+              data: { emailVerified: new Date() },
+            });
+          }
+
+          return {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            isActive: user.isActive,
+            emailVerified: user.emailVerified,
+            image: user.avatar,
+          };
+        } catch (err) {
+          console.error("[AUTH] OTP authorize error:", err);
           return null;
         }
       },
