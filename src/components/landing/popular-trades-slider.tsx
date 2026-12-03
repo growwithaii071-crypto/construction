@@ -40,7 +40,7 @@ const TRADES = MAIN_CATEGORIES.map((label) => {
   return {
     label,
     icon: MAIN_ICONS[label] ?? Wrench,
-    href: `/services?search=${encodeURIComponent(group.subs[0] ?? label)}`,
+    href: `/post-job?category=${encodeURIComponent(group.subs[0] ?? label)}`,
     hint: `${group.subs.length} trades`,
   };
 });

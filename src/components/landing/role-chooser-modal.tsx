@@ -106,7 +106,7 @@ export function RoleChooserModal() {
           </Link>
 
           <Link
-            href="/customer/register"
+            href="/post-job"
             onClick={choose}
             className="group flex flex-col rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-orange-300 hover:bg-orange-50"
             data-testid="role-chooser-customer"

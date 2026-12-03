@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, AlertCircle, CheckCircle2, ClipboardList } from "lucide-react";
 import { createJobAction } from "@/actions/marketplace/jobs";
@@ -14,7 +14,48 @@ import { cn } from "@/lib/utils";
 import { TradeCategorySelect } from "@/components/trades/trade-category-select";
 import { TRADE_NAMES } from "@/lib/trades";
 
-export function PostJobForm({ categories }: { categories: string[] }) {
+const DRAFT_KEY = "hc_post_job_draft";
+
+type Draft = {
+  title?: string;
+  category?: string;
+  location?: string;
+  description?: string;
+  budgetMin?: string;
+  budgetMax?: string;
+  photos?: string;
+};
+
+function readDraft(): Draft | null {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as Draft;
+  } catch {
+    return null;
+  }
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function PostJobForm({
+  categories,
+  isLoggedIn = true,
+  initialCategory = "",
+  resume = false,
+}: {
+  categories: string[];
+  /** When false, form is fillable but submit sends guest to login first */
+  isLoggedIn?: boolean;
+  initialCategory?: string;
+  resume?: boolean;
+}) {
   const extra = categories.filter(
     (c) => !TRADE_NAMES.some((t) => t.toLowerCase() === c.toLowerCase())
   );
@@ -23,13 +64,56 @@ export function PostJobForm({ categories }: { categories: string[] }) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [createdJobId, setCreatedJobId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const saved = readDraft();
+    if (saved) setDraft(saved);
+    setHydrated(true);
+  }, []);
+
+  // After login, resume posting from saved draft
+  useEffect(() => {
+    if (!hydrated || !resume || !isLoggedIn) return;
+    const saved = readDraft();
+    if (!saved?.title || !saved.category || !saved.location || !saved.description) return;
+
+    const fd = new FormData();
+    fd.set("title", saved.title);
+    fd.set("category", saved.category);
+    fd.set("location", saved.location);
+    fd.set("description", saved.description);
+    if (saved.budgetMin) fd.set("budgetMin", saved.budgetMin);
+    if (saved.budgetMax) fd.set("budgetMax", saved.budgetMax);
+    if (saved.photos) fd.set("photos", saved.photos);
+
+    startTransition(async () => {
+      const res = await createJobAction(fd);
+      if (!res.success) {
+        setError(res.message);
+        return;
+      }
+      clearDraft();
+      setCreatedJobId(res.jobId);
+      setSuccess(res.message);
+      router.replace(`/customer/jobs/${res.jobId}`);
+      router.refresh();
+    });
+  }, [hydrated, resume, isLoggedIn, router]);
+
+  const categoryDefault =
+    draft?.category ||
+    initialCategory ||
+    "";
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     setSuccess(null);
     setCreatedJobId(null);
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const postcode = String(fd.get("location") || "").trim();
     if (!postcode) {
       setError("UK postcode is required for matching local traders.");
@@ -40,12 +124,34 @@ export function PostJobForm({ categories }: { categories: string[] }) {
       return;
     }
     fd.set("location", postcode.toUpperCase());
+
+    if (!isLoggedIn) {
+      const payload: Draft = {
+        title: String(fd.get("title") || ""),
+        category: String(fd.get("category") || ""),
+        location: String(fd.get("location") || ""),
+        description: String(fd.get("description") || ""),
+        budgetMin: String(fd.get("budgetMin") || ""),
+        budgetMax: String(fd.get("budgetMax") || ""),
+        photos: String(fd.get("photos") || ""),
+      };
+      try {
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+      } catch {
+        /* ignore */
+      }
+      const next = `/post-job?resume=1`;
+      router.push(`/login?callbackUrl=${encodeURIComponent(next)}`);
+      return;
+    }
+
     startTransition(async () => {
       const res = await createJobAction(fd);
       if (!res.success) {
         setError(res.message);
         return;
       }
+      clearDraft();
       setCreatedJobId(res.jobId);
       setSuccess(
         `${res.message} Job ID: ${res.jobId}${
@@ -99,6 +205,8 @@ export function PostJobForm({ categories }: { categories: string[] }) {
           placeholder="e.g. Fix leaking bathroom tap"
           className="h-11 rounded-xl"
           disabled={pending}
+          defaultValue={draft?.title ?? ""}
+          key={hydrated ? `title-${draft?.title ?? ""}` : "title"}
         />
       </div>
 
@@ -112,6 +220,8 @@ export function PostJobForm({ categories }: { categories: string[] }) {
             disabled={pending}
             extra={extra}
             placeholder="Select a trade"
+            defaultValue={categoryDefault}
+            key={hydrated ? `cat-${categoryDefault}` : "cat"}
           />
         </div>
         <div className="space-y-1.5">
@@ -127,6 +237,8 @@ export function PostJobForm({ categories }: { categories: string[] }) {
             data-testid="post-job-postcode"
             className="h-11 rounded-xl uppercase"
             disabled={pending}
+            defaultValue={draft?.location ?? ""}
+            key={hydrated ? `loc-${draft?.location ?? ""}` : "loc"}
           />
         </div>
       </div>
@@ -141,6 +253,8 @@ export function PostJobForm({ categories }: { categories: string[] }) {
           placeholder="What needs doing? Size, materials, access, urgency…"
           className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30"
           disabled={pending}
+          defaultValue={draft?.description ?? ""}
+          key={hydrated ? `desc-${draft?.description ?? ""}` : "desc"}
         />
       </div>
 
@@ -155,6 +269,8 @@ export function PostJobForm({ categories }: { categories: string[] }) {
             placeholder="Optional"
             className="h-11 rounded-xl"
             disabled={pending}
+            defaultValue={draft?.budgetMin ?? ""}
+            key={hydrated ? `bmin-${draft?.budgetMin ?? ""}` : "bmin"}
           />
         </div>
         <div className="space-y-1.5">
@@ -167,12 +283,16 @@ export function PostJobForm({ categories }: { categories: string[] }) {
             placeholder="Optional"
             className="h-11 rounded-xl"
             disabled={pending}
+            defaultValue={draft?.budgetMax ?? ""}
+            key={hydrated ? `bmax-${draft?.budgetMax ?? ""}` : "bmax"}
           />
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <Label>Job photos <span className="font-normal text-slate-400">(optional)</span></Label>
+        <Label>
+          Job photos <span className="font-normal text-slate-400">(optional)</span>
+        </Label>
         <JobPhotoUploader name="photos" />
       </div>
 
@@ -186,15 +306,28 @@ export function PostJobForm({ categories }: { categories: string[] }) {
         {pending ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Finding traders…
+            {resume && isLoggedIn ? "Posting your job…" : "Finding traders…"}
           </>
         ) : (
           <>
             <ClipboardList className="mr-2 h-4 w-4" />
-            Post job &amp; invite 3 traders
+            {isLoggedIn ? "Post job & invite 3 traders" : "Continue — sign in to post"}
           </>
         )}
       </Button>
+
+      {!isLoggedIn && (
+        <p className="text-xs text-slate-500">
+          No account yet? You can{" "}
+          <a
+            href={`/customer/register?callbackUrl=${encodeURIComponent("/post-job?resume=1")}`}
+            className="font-semibold text-orange-600 hover:underline"
+          >
+            create one
+          </a>{" "}
+          after filling the form — we keep your draft.
+        </p>
+      )}
     </form>
   );
 }

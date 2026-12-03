@@ -99,7 +99,7 @@ export default async function ServicesCatalogPage() {
                   Find a trader
                 </Link>
                 <Link
-                  href="/services"
+                  href="/post-job"
                   className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 text-sm font-bold text-white backdrop-blur-sm transition hover:border-orange-300/50 hover:bg-white/15"
                 >
                   Post a job free
@@ -165,15 +165,15 @@ export default async function ServicesCatalogPage() {
                           {group.main}
                         </h2>
                         <p className="text-sm text-slate-500">
-                          {group.subs.length} services · tap to find traders
+                          {group.subs.length} services · tap to post a job
                         </p>
                       </div>
                     </div>
                     <Link
-                      href={`/services?search=${encodeURIComponent(group.subs[0] ?? group.main)}`}
+                      href={`/post-job?category=${encodeURIComponent(group.subs[0] ?? group.main)}`}
                       className="inline-flex items-center gap-1.5 text-sm font-bold text-orange-600 transition hover:text-[#0B2A4A]"
                     >
-                      View traders
+                      Post a job
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
@@ -182,7 +182,7 @@ export default async function ServicesCatalogPage() {
                     {group.subs.map((sub) => (
                       <li key={sub}>
                         <Link
-                          href={`/services?search=${encodeURIComponent(sub)}`}
+                          href={`/post-job?category=${encodeURIComponent(sub)}`}
                           className="group flex h-full items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-4 shadow-[0_1px_0_rgba(11,42,74,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-[0_12px_28px_rgba(11,42,74,0.08)]"
                         >
                           <span className="text-sm font-bold text-[#0B2A4A] group-hover:text-orange-600">
@@ -212,7 +212,7 @@ export default async function ServicesCatalogPage() {
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/services"
+                href="/post-job"
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-orange-500 px-6 text-sm font-bold text-white shadow-md shadow-orange-500/20 transition hover:bg-orange-600"
               >
                 Post a job free
