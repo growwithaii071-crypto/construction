@@ -205,6 +205,35 @@ export async function sendPasswordResetEmail(email: string, token: string, userN
   });
 }
 
+export async function sendPasswordResetOtpEmail(email: string, code: string) {
+  const result = await sendEmail({
+    to: email.trim().toLowerCase(),
+    subject: `Your ${appName} password reset code: ${code}`,
+    html: wrapBase(`
+      <h2 style="color:#1e3a5f;margin:0 0 16px;">Reset your password</h2>
+      <p style="color:#555;line-height:1.6;">
+        Enter this 6-digit code to reset your password. It expires in
+        <strong>10 minutes</strong>.
+      </p>
+      <div style="text-align:center;margin:28px 0;">
+        <div style="display:inline-block;background:#F3F6FA;border:1px solid #e2e8f0;border-radius:12px;padding:16px 28px;font-size:32px;font-weight:800;letter-spacing:8px;color:#0B2A4A;">
+          ${code}
+        </div>
+      </div>
+      <p style="color:#c00;font-size:13px;">If you did not request this, ignore this email.</p>
+    `),
+  });
+  if (!result.success) {
+    throw new Error("Failed to send password reset OTP");
+  }
+  if ("logged" in result && result.logged) {
+    throw new Error(
+      "SMTP is not configured. Save email settings in Admin → Settings → Email."
+    );
+  }
+  return result;
+}
+
 export async function sendWelcomeEmail(name: string, email: string) {
   await sendTemplateEmail("welcome", email, {
     userName: name,

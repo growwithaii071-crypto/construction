@@ -83,7 +83,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
             {error.includes("expired") && (
               <div className="mt-1">
                 <Link href="/forgot-password" className="font-semibold underline">
-                  Request a new link
+                  Request a new OTP
                 </Link>
               </div>
             )}

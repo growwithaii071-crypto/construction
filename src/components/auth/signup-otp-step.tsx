@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { Loader2, Mail, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,9 +12,22 @@ type Props = {
   onConfirm: (otp: string) => Promise<{ success: boolean; message: string }>;
   onResend: () => Promise<{ success: boolean; message: string }>;
   onBack: () => void;
+  title?: string;
+  description?: ReactNode;
+  confirmLabel?: string;
+  backLabel?: string;
 };
 
-export function SignupOtpStep({ email, onConfirm, onResend, onBack }: Props) {
+export function SignupOtpStep({
+  email,
+  onConfirm,
+  onResend,
+  onBack,
+  title = "Enter verification code",
+  description,
+  confirmLabel = "Verify & create account",
+  backLabel = "← Edit details",
+}: Props) {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -46,11 +59,15 @@ export function SignupOtpStep({ email, onConfirm, onResend, onBack }: Props) {
         <Mail className="h-6 w-6" />
       </div>
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">Enter verification code</h2>
+        <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
         <p className="mt-1.5 text-sm text-gray-500">
-          We sent a 6-digit OTP to{" "}
-          <span className="font-semibold text-gray-800">{email}</span>. Your account
-          will be created only after this code is verified.
+          {description ?? (
+            <>
+              We sent a 6-digit OTP to{" "}
+              <span className="font-semibold text-gray-800">{email}</span>. Your
+              account will be created only after this code is verified.
+            </>
+          )}
         </p>
       </div>
 
@@ -97,7 +114,7 @@ export function SignupOtpStep({ email, onConfirm, onResend, onBack }: Props) {
               Verifying…
             </>
           ) : (
-            "Verify & create account"
+            confirmLabel
           )}
         </Button>
       </form>
@@ -109,7 +126,7 @@ export function SignupOtpStep({ email, onConfirm, onResend, onBack }: Props) {
           disabled={pending}
           className="font-semibold text-slate-500 hover:text-[#0B2A4A]"
         >
-          ← Edit details
+          {backLabel}
         </button>
         <button
           type="button"
