@@ -137,7 +137,7 @@ export default async function ServiceRequestPayPage({
       {!traderReady && (
         <BilingualAlert
           tone="warning"
-          en="This contractor still needs to finish Stripe Connect before you can pay."
+          en="This trader still needs to finish Stripe Connect before you can pay."
         />
       )}
 
@@ -172,7 +172,7 @@ export default async function ServiceRequestPayPage({
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              Taken once on the first payment. Later installments go to the contractor with £0
+              Taken once on the first payment. Later installments go to the trader with £0
               platform fee.
             </p>
           </div>

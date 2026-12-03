@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "My Profile — HomeCreww Contractor" };
+export const metadata: Metadata = { title: "My Profile — HomeCreww Trader" };
 
 export default async function ContractorProfilePage() {
   const session = await auth();
@@ -53,7 +53,7 @@ export default async function ContractorProfilePage() {
       .catch(() => 0),
   ]);
 
-  const fullName = dbUser?.name ?? user?.name ?? "Contractor";
+  const fullName = dbUser?.name ?? user?.name ?? "Trader";
   const parts = fullName.split(" — ");
   const personName = parts[0] ?? fullName;
   const companyName = parts[1] ?? null;
@@ -99,7 +99,7 @@ export default async function ContractorProfilePage() {
                 <h1 className="text-2xl font-extrabold tracking-tight">{personName}</h1>
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
                   <HardHat className="h-3.5 w-3.5" />
-                  Contractor
+                  Trader
                 </span>
               </div>
               {companyName && (
@@ -151,7 +151,7 @@ export default async function ContractorProfilePage() {
               { icon: HardHat, label: "Company / Trade", value: companyName ?? "—" },
               { icon: Mail, label: "Email", value: email },
               { icon: Phone, label: "Phone", value: phone },
-              { icon: Shield, label: "Role", value: "Contractor" },
+              { icon: Shield, label: "Role", value: "Trader" },
               { icon: Calendar, label: "Member Since", value: memberSince },
               {
                 icon: BadgeCheck,

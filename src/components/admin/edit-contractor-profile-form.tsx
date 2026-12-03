@@ -40,7 +40,7 @@ export function EditContractorProfileForm({ contractor }: { contractor: Contract
               <HardHat className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Contractor profile</h2>
+              <h2 className="text-sm font-bold text-slate-900">Trader profile</h2>
               <p className="text-xs text-slate-500">Contact and company details</p>
             </div>
           </div>
@@ -155,7 +155,7 @@ export function EditContractorProfileForm({ contractor }: { contractor: Contract
           </button>
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Set a new login password for this contractor.
+          Set a new login password for this trader.
         </p>
 
         {showPwd && (

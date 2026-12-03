@@ -71,7 +71,7 @@ export function ContractorLoginForm() {
       const session = await waitForSessionRole();
       const role = (session?.user as { role?: string } | undefined)?.role;
       if (role && role !== "CONTRACTOR") {
-        setError("This is the contractor sign-in. Please use the customer login for client accounts.");
+        setError("This is the trader sign-in. Please use the customer login for client accounts.");
         return;
       }
 
@@ -86,9 +86,9 @@ export function ContractorLoginForm() {
         <div className="mx-auto mb-4 flex justify-center">
           <BrandLogo size="xl" priority />
         </div>
-        <h2 className="text-2xl font-bold text-gray-900">Contractor sign in</h2>
+        <h2 className="text-2xl font-bold text-gray-900">Trader sign in</h2>
         <p className="mt-1.5 text-sm text-gray-500">
-          Email + password → Contractor Dashboard (`/construction/dashboard`)
+          Email + password → Trader Dashboard (`/construction/dashboard`)
         </p>
       </div>
 
@@ -181,7 +181,7 @@ export function ContractorLoginForm() {
       </form>
 
       <p className="text-center text-sm text-gray-500">
-        New contractor?{" "}
+        New trader?{" "}
         <Link href="/construction/register" className="font-semibold text-orange-600">
           Register company
         </Link>

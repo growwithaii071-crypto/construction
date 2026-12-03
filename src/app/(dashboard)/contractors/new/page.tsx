@@ -14,7 +14,7 @@ export default async function NewContractorPage() {
             <ArrowLeft className="w-4 h-4" />
           </Link>
         </Button>
-        <h1 className="text-2xl font-bold text-gray-900">Add Contractor</h1>
+        <h1 className="text-2xl font-bold text-gray-900">Add Trader</h1>
       </div>
       <ContractorForm />
     </div>

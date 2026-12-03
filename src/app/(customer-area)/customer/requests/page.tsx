@@ -75,7 +75,7 @@ export default async function CustomerRequestsPage() {
           <ClipboardList className="w-12 h-12 text-gray-200 mx-auto mb-4" />
           <h2 className="text-lg font-semibold text-gray-700 mb-1">No requests yet</h2>
           <p className="text-gray-400 text-sm mb-6">
-            Browse available services and send your first request to a contractor.
+            Browse available services and send your first request to a trader.
           </p>
           <Link
             href="/customer/services"

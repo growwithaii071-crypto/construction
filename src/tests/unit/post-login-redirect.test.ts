@@ -43,6 +43,6 @@ describe("resolvePostLoginRedirect", () => {
 
   it("labels portals for UI notes", () => {
     expect(rolePortalLabel("CLIENT")).toBe("Customer Dashboard");
-    expect(rolePortalLabel("CONTRACTOR")).toBe("Contractor Dashboard");
+    expect(rolePortalLabel("CONTRACTOR")).toBe("Trader Dashboard");
   });
 });

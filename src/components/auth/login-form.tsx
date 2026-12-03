@@ -302,7 +302,7 @@ export function LoginForm() {
           data-testid="login-register-contractor"
           className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-[#0B2A4A] transition-colors hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
         >
-          Register as Contractor
+          Register as Trader
         </Link>
       </div>
     </div>

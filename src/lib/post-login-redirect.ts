@@ -63,7 +63,7 @@ export function resolvePostLoginRedirect(
 
 export function rolePortalLabel(role: string | null | undefined): string {
   if (role === "CLIENT") return "Customer Dashboard";
-  if (role === "CONTRACTOR") return "Contractor Dashboard";
+  if (role === "CONTRACTOR") return "Trader Dashboard";
   if (role === "ADMIN" || role === "SUPER_ADMIN") return "Admin Dashboard";
   return "Dashboard";
 }

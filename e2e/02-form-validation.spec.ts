@@ -81,11 +81,11 @@ test.describe("🔐 Unified Login Form", () => {
     await page.goto("/login");
   });
 
-  test("login page loads with Admin / Client / Contractor hint", async ({ page }) => {
+  test("login page loads with Admin / Client / Trader hint", async ({ page }) => {
     await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
     await expect(page.getByText(/admin/i).first()).toBeVisible();
     await expect(page.getByText(/client/i).first()).toBeVisible();
-    await expect(page.getByText(/contractor/i).first()).toBeVisible();
+    await expect(page.getByText(/trader/i).first()).toBeVisible();
     await expect(page.getByPlaceholder(/you@example.com/i)).toBeVisible();
     await expect(page.getByPlaceholder(/enter your password/i)).toBeVisible();
     await expect(page.getByRole("button", { name: /sign in/i })).toBeVisible();
@@ -108,9 +108,9 @@ test.describe("🔐 Unified Login Form", () => {
     await expect(page.getByPlaceholder(/enter your password/i)).toHaveAttribute("type", "password");
   });
 
-  test("has Register as Client and Register as Contractor links", async ({ page }) => {
+  test("has Register as Client and Register as Trader links", async ({ page }) => {
     await expect(page.getByRole("link", { name: /register as client/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /register as contractor/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /register as trader/i })).toBeVisible();
   });
 
   test("page does not have ERR_TOO_MANY_REDIRECTS", async ({ page }) => {

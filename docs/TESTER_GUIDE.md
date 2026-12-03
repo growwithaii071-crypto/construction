@@ -11,7 +11,7 @@ Use this document for staging / production smoke tests and full regression of pr
 | Role | Who | Login | Home after login |
 |------|-----|-------|------------------|
 | **Customer (Client)** | Homeowner / job poster | `/login` | `/customer/dashboard` |
-| **Contractor (Trader)** | Service provider | `/login` | `/construction/dashboard` |
+| **Trader** | Service provider | `/login` | `/construction/dashboard` |
 | **Admin / Super Admin** | Ops & pricing | `/login` | `/dashboard` |
 
 **Register**
@@ -19,7 +19,7 @@ Use this document for staging / production smoke tests and full regression of pr
 | Role | URL |
 |------|-----|
 | Customer | `/customer/register` |
-| Contractor | `/construction/register` |
+| Trader | `/construction/register` |
 
 **Seeded admin (local / after `npm run db:seed`)**
 
@@ -27,7 +27,7 @@ Use this document for staging / production smoke tests and full regression of pr
 |-------|----------|------|
 | `admin@construction.com` | `Admin@123` | Super Admin |
 
-> Seed does **not** create marketplace customer/contractor login users. Register fresh accounts for marketplace tests, or use existing app users with roles `CLIENT` / `CONTRACTOR`.
+> Seed does **not** create marketplace customer/trader login users. Register fresh accounts for marketplace tests, or use existing app users with roles `CLIENT` / `CONTRACTOR`.
 
 ---
 
@@ -88,7 +88,7 @@ stripe listen --forward-to localhost:3000/api/stripe/webhook
 | My requests (chat path) | `/customer/requests` |
 | Messages | `/customer/messages` |
 
-### Contractor
+### Trader
 
 | Page | Path |
 |------|------|
@@ -139,9 +139,9 @@ stripe listen --forward-to localhost:3000/api/stripe/webhook
 
 ## 5. End-to-end happy path (Protected)
 
-Use **two browsers** (or one normal + one incognito): Customer + Contractor. Optionally a third for Admin.
+Use **two browsers** (or one normal + one incognito): Customer + Trader. Optionally a third for Admin.
 
-### A. Prepare contractor (must be “verified”)
+### A. Prepare trader (must be “verified”)
 
 A trader is **verified** only when **all** are true:
 
@@ -151,7 +151,7 @@ A trader is **verified** only when **all** are true:
 
 **Steps**
 
-1. Register contractor → `/construction/register` → login.
+1. Register trader → `/construction/register` → login.
 2. Add at least one **active service** with a clear **category** (e.g. Plumbing) → `/construction/services/new`.
 3. Open `/construction/payouts`:
    - Complete **Stripe Connect** onboarding (test mode).
@@ -168,9 +168,9 @@ A trader is **verified** only when **all** are true:
 4. Submit → lands on job detail `/customer/jobs/[id]`.
 5. Expect status `OPEN` and trader invitations (target up to **3** live invites).
 
-### C. Contractor quotes
+### C. Trader quotes
 
-1. As contractor → `/construction/invitations`.
+1. As trader → `/construction/invitations`.
 2. Open invitation → review job → submit quote (amount + optional scope).
 3. Expect customer job to move toward `QUOTES_RECEIVED`.
 4. Customer sees quote on job detail.
@@ -283,7 +283,7 @@ Save → post a new job / accept a new quote → confirm preview numbers match f
 - [ ] Up to **3** live invitations (or configured count)  
 - [ ] Declined / expired invitation frees a slot for reassignment  
 - [ ] Customer job detail shows invitation ranks + status  
-- [ ] Contractor can decline invitation  
+- [ ] Trader can decline invitation  
 - [ ] Cancel job while `OPEN` / `QUOTES_RECEIVED` works  
 
 ---
@@ -306,11 +306,11 @@ Testers should **label which flow** they used in bug reports.
 Copy into a test run ticket:
 
 - [ ] Customer register + login  
-- [ ] Contractor register + login  
-- [ ] Contractor adds service (category)  
-- [ ] Contractor completes Stripe Connect → verified  
+- [ ] Trader register + login  
+- [ ] Trader adds service (category)  
+- [ ] Trader completes Stripe Connect → verified  
 - [ ] Customer posts job (same category)  
-- [ ] Invitations appear for contractor  
+- [ ] Invitations appear for trader  
 - [ ] Quote submitted  
 - [ ] Accept with **Protected** + price preview looks correct  
 - [ ] Pay with `4242` → `FUNDED` (webhook)  
@@ -339,7 +339,7 @@ Copy into a test run ticket:
 Title: [Role] Short description
 Environment: staging / production / local — URL:
 Commit / deploy: 
-Role & account: Customer / Contractor / Admin — email used:
+Role & account: Customer / Trader / Admin — email used:
 Flow: Marketplace jobs  OR  Services chat
 Steps:
 1.

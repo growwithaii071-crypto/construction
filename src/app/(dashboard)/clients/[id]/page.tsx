@@ -152,7 +152,7 @@ export default async function ClientViewPage({
                       <p className="mt-0.5 text-xs text-slate-500">
                         {req.service.category}
                         {" · "}
-                        Contractor: {req.service.contractor.name.split(" — ")[0]}
+                        Trader: {req.service.contractor.name.split(" — ")[0]}
                       </p>
                       {req.location && (
                         <p className="mt-1 text-xs text-slate-400">Location: {req.location}</p>

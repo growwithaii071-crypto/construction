@@ -105,7 +105,7 @@ describe("ContractorLoginForm", () => {
     expect(screen.getByRole("button", { name: /sign in/i })).toBeDefined();
   });
 
-  it("has a link to contractor registration page", () => {
+  it("has a link to trader registration page", () => {
     render(<ContractorLoginForm />);
     const links = screen.getAllByRole("link");
     const regLink = links.find(

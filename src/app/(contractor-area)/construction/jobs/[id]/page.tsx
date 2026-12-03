@@ -10,7 +10,7 @@ import { FlowBadge } from "@/components/marketplace/flow-badge";
 import { processAutoConfirms } from "@/lib/marketplace-payouts";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Job — HomeCreww Contractor" };
+export const metadata: Metadata = { title: "Job — HomeCreww Trader" };
 
 export default async function ContractorJobDetailPage({
   params,

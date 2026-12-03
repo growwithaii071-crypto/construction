@@ -4,7 +4,7 @@ import { Navbar } from "@/components/landing/navbar";
 import { SiteFooter } from "@/components/landing/site-footer";
 
 export const metadata: Metadata = {
-  title: "Contractor Portal — HomeCreww",
+  title: "Trader Portal — HomeCreww",
   description: "Sign in or register your construction company on HomeCreww",
 };
 

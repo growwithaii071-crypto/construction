@@ -213,7 +213,7 @@ export default async function DashboardPage() {
           value={jobStats.services}
           icon={Wrench}
           color="orange"
-          sub="Contractor listings"
+          sub="Trader listings"
           href="/admin/services"
         />
         <StatsCard
@@ -225,7 +225,7 @@ export default async function DashboardPage() {
           href="/clients"
         />
         <StatsCard
-          title="Contractors"
+          title="Traders"
           value={portalUsers.contractors}
           icon={HardHat}
           color="green"

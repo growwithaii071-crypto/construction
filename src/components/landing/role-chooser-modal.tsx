@@ -100,7 +100,7 @@ export function RoleChooserModal() {
               Get job invitations, quote for work, and grow your business.
             </span>
             <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-orange-600 group-hover:gap-2">
-              Join as contractor
+              Join as trader
               <ArrowRight className="h-4 w-4" />
             </span>
           </Link>

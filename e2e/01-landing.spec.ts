@@ -219,8 +219,8 @@ test.describe("🏠 Landing — CTA Section & Footer", () => {
     await expect(page.getByText(/customers/i).first()).toBeVisible();
   });
 
-  test("footer has 'Contractors' section", async ({ page }) => {
-    await expect(page.getByText(/contractors/i).first()).toBeVisible();
+  test("footer has 'Traders' section", async ({ page }) => {
+    await expect(page.getByText(/^traders$/i).first()).toBeVisible();
   });
 
   test("footer has copyright notice", async ({ page }) => {

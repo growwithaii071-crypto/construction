@@ -15,7 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Contractor Details" };
+export const metadata: Metadata = { title: "Trader Details" };
 
 const STATUS_STYLE: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-700",
@@ -81,7 +81,7 @@ export default async function ContractorViewPage({
               <h1 className="text-2xl font-bold text-slate-900">{person}</h1>
               {company && <p className="text-sm font-medium text-orange-600">{company}</p>}
               <p className="mt-0.5 text-sm text-slate-500">
-                Contractor · Joined {format(new Date(contractor.createdAt), "dd MMM yyyy")}
+                Trader · Joined {format(new Date(contractor.createdAt), "dd MMM yyyy")}
               </p>
             </div>
           </div>
@@ -128,7 +128,7 @@ export default async function ContractorViewPage({
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">Listed services</h2>
-                <p className="text-xs text-slate-500">Services offered by this contractor</p>
+                <p className="text-xs text-slate-500">Services offered by this trader</p>
               </div>
               <Wrench className="h-4 w-4 text-slate-400" />
             </div>

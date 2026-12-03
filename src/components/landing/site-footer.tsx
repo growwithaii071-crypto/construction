@@ -26,7 +26,7 @@ const CUSTOMER_LINKS = [
 const CONTRACTOR_LINKS = [
   { label: "Find Work", href: "/construction/register" },
   { label: "Register Company", href: "/construction/register" },
-  { label: "Contractor Sign In", href: "/login" },
+  { label: "Trader Sign In", href: "/login" },
 ];
 
 const COMPANY_LINKS = [
@@ -166,10 +166,10 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          {/* Contractors */}
+          {/* Traders */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
-              Contractors
+              Traders
             </h4>
             <ul className="mt-5 space-y-3">
               {CONTRACTOR_LINKS.map((l) => (

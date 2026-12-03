@@ -9,7 +9,7 @@ export const DEFAULT_EMAIL_TEMPLATES = [
     variables: ["userName", "userEmail", "appName", "loginUrl"],
     bodyHtml: `
       <h2 style="color:#1e3a5f;margin:0 0 16px;">Welcome, {{userName}}!</h2>
-      <p style="color:#555;line-height:1.6;">Your {{appName}} account is ready. Sign in to browse services, hire contractors, or manage your business.</p>
+      <p style="color:#555;line-height:1.6;">Your {{appName}} account is ready. Sign in to browse services, hire traders, or manage your business.</p>
       <div style="text-align:center;margin:32px 0;">
         <a href="{{loginUrl}}" style="background:#7c3aed;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">Go to Login</a>
       </div>
@@ -32,8 +32,8 @@ export const DEFAULT_EMAIL_TEMPLATES = [
   },
   {
     key: "service_request_created",
-    name: "New Service Request (to Contractor)",
-    description: "Sent to contractor when a client requests their service",
+    name: "New Service Request (to Trader)",
+    description: "Sent to trader when a client requests their service",
     subject: "New job request: {{serviceTitle}}",
     variables: ["contractorName", "clientName", "serviceTitle", "category", "location", "budget", "message", "requestsUrl", "appName"],
     bodyHtml: `
@@ -53,7 +53,7 @@ export const DEFAULT_EMAIL_TEMPLATES = [
   {
     key: "service_request_accepted",
     name: "Request Accepted (to Client)",
-    description: "Sent to client when contractor accepts their request",
+    description: "Sent to client when a trader accepts their request",
     subject: "Your request was accepted — {{serviceTitle}}",
     variables: ["clientName", "contractorName", "serviceTitle", "messagesUrl", "appName"],
     bodyHtml: `
@@ -67,12 +67,12 @@ export const DEFAULT_EMAIL_TEMPLATES = [
   {
     key: "service_request_rejected",
     name: "Request Rejected (to Client)",
-    description: "Sent to client when contractor rejects their request",
+    description: "Sent to client when a trader rejects their request",
     subject: "Update on your request — {{serviceTitle}}",
     variables: ["clientName", "contractorName", "serviceTitle", "servicesUrl", "appName"],
     bodyHtml: `
       <h2 style="color:#1e3a5f;margin:0 0 16px;">Request Update</h2>
-      <p style="color:#555;line-height:1.6;">Hi {{clientName}}, unfortunately <strong>{{contractorName}}</strong> could not take your request for <strong>{{serviceTitle}}</strong>. You can browse other contractors.</p>
+      <p style="color:#555;line-height:1.6;">Hi {{clientName}}, unfortunately <strong>{{contractorName}}</strong> could not take your request for <strong>{{serviceTitle}}</strong>. You can browse other traders.</p>
       <div style="text-align:center;margin:28px 0;">
         <a href="{{servicesUrl}}" style="background:#7c3aed;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">Browse Services</a>
       </div>
@@ -81,21 +81,21 @@ export const DEFAULT_EMAIL_TEMPLATES = [
   {
     key: "service_request_in_progress",
     name: "Work Started (to Client)",
-    description: "Sent when contractor marks job as in progress",
+    description: "Sent when a trader marks job as in progress",
     subject: "Work started — {{serviceTitle}}",
     variables: ["clientName", "contractorName", "serviceTitle", "messagesUrl", "appName"],
     bodyHtml: `
       <h2 style="color:#1e3a5f;margin:0 0 16px;">Work In Progress</h2>
       <p style="color:#555;line-height:1.6;">Hi {{clientName}}, <strong>{{contractorName}}</strong> has started work on <strong>{{serviceTitle}}</strong>.</p>
       <div style="text-align:center;margin:28px 0;">
-        <a href="{{messagesUrl}}" style="background:#7c3aed;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">Message Contractor</a>
+        <a href="{{messagesUrl}}" style="background:#7c3aed;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">Message Trader</a>
       </div>
     `,
   },
   {
     key: "service_request_completed",
     name: "Job Completed (to Client)",
-    description: "Sent when contractor marks job as completed",
+    description: "Sent when a trader marks job as completed",
     subject: "Job completed — {{serviceTitle}}",
     variables: ["clientName", "contractorName", "serviceTitle", "requestsUrl", "appName"],
     bodyHtml: `

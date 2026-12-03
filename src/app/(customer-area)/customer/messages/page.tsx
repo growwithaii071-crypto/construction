@@ -42,7 +42,7 @@ export default async function CustomerMessagesPage() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Messages</h1>
         <p className="mt-1 text-sm text-gray-500">
-          Chat with contractors after they accept your request
+          Chat with traders after they accept your request
         </p>
       </div>
 
@@ -51,7 +51,7 @@ export default async function CustomerMessagesPage() {
           <MessageCircle className="mx-auto mb-4 h-12 w-12 text-gray-200" />
           <h2 className="text-lg font-semibold text-gray-700">No conversations yet</h2>
           <p className="mt-1 text-sm text-gray-400">
-            When a contractor accepts your request, messaging will appear here.
+            When a trader accepts your request, messaging will appear here.
           </p>
           <Link
             href="/customer/requests"

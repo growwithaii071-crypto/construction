@@ -52,7 +52,7 @@ export function ContractorForm({ contractor }: { contractor?: Contractor }) {
                   id="name"
                   name="name"
                   defaultValue={contractor?.name}
-                  placeholder="Contractor name"
+                  placeholder="Trader name"
                   required
                   className="mt-1"
                 />
@@ -182,7 +182,7 @@ export function ContractorForm({ contractor }: { contractor?: Contractor }) {
             className="w-full bg-orange-500 hover:bg-orange-600"
           >
             {isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            {contractor ? "Save Changes" : "Add Contractor"}
+            {contractor ? "Save Changes" : "Add Trader"}
           </Button>
         </div>
       </div>

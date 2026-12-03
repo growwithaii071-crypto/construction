@@ -1,7 +1,8 @@
 export const OAUTH_INTENT_COOKIE = "hc_oauth_intent";
 
-export type OAuthIntent = "client" | "contractor";
+export type OAuthIntent = "client" | "trader";
 
 export function parseOAuthIntent(value?: string | null): OAuthIntent {
-  return value === "contractor" ? "contractor" : "client";
+  if (value === "trader" || value === "contractor") return "trader";
+  return "client";
 }

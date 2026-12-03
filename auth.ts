@@ -14,6 +14,8 @@ import {
 import { authConfig } from "./auth.config";
 import type { JWT } from "next-auth/jwt";
 import { UserRole } from "@/generated/prisma";
+import { cookies } from "next/headers";
+import { OAUTH_INTENT_COOKIE } from "@/lib/oauth-intent";
 import { clearOAuthIntent, getOAuthIntent } from "@/lib/oauth-intent-server";
 
 async function refreshAccessToken(token: JWT): Promise<JWT> {
@@ -110,11 +112,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       try {
         const intent = await getOAuthIntent();
+        const rawOAuthIntent = (await cookies()).get(OAUTH_INTENT_COOKIE)?.value;
         let dbUser = await prisma.user.findUnique({ where: { email } });
 
         if (!dbUser) {
           const role =
-            intent === "contractor" ? UserRole.CONTRACTOR : UserRole.CLIENT;
+            intent === "trader" || rawOAuthIntent === "contractor"
+              ? UserRole.CONTRACTOR
+              : UserRole.CLIENT;
           const displayName = user.name?.trim() || email.split("@")[0] || "User";
 
           dbUser = await prisma.user.create({

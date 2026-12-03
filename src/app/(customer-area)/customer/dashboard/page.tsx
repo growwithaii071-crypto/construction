@@ -211,7 +211,7 @@ export default async function CustomerDashboardPage() {
               <AlertCircle className="w-10 h-10 text-gray-200 mx-auto mb-3" />
               <p className="text-gray-500 font-medium text-sm">No requests yet</p>
               <p className="text-gray-400 text-xs mt-1 mb-5">
-                Browse services and request a contractor to get started.
+                Browse services and request a trader to get started.
               </p>
               <Link
                 href="/customer/services"
@@ -227,7 +227,7 @@ export default async function CustomerDashboardPage() {
                 <thead>
                   <tr className="border-b border-gray-100">
                     <th className="text-left text-xs font-semibold text-gray-400 pb-3 pt-1 px-6">Service</th>
-                    <th className="text-left text-xs font-semibold text-gray-400 pb-3 pt-1 px-2">Contractor</th>
+                    <th className="text-left text-xs font-semibold text-gray-400 pb-3 pt-1 px-2">Trader</th>
                     <th className="text-left text-xs font-semibold text-gray-400 pb-3 pt-1 px-2">Status</th>
                     <th className="text-right text-xs font-semibold text-gray-400 pb-3 pt-1 px-6">Action</th>
                   </tr>
@@ -295,7 +295,7 @@ export default async function CustomerDashboardPage() {
               href: "/customer/services",
               icon: Plus,
               label: "Post a New Job",
-              desc: "Find a contractor quickly",
+              desc: "Find a trader quickly",
               color: "green",
             },
             {
@@ -380,7 +380,7 @@ export default async function CustomerDashboardPage() {
             <h3 className="font-semibold text-gray-800 text-sm">Available Services</h3>
           </div>
           <p className="text-2xl font-extrabold text-orange-600">{data?.availableServices ?? 0}</p>
-          <p className="text-xs text-gray-500 mt-1 mb-3">Active services from contractors</p>
+          <p className="text-xs text-gray-500 mt-1 mb-3">Active services from traders</p>
           <Link href="/customer/services" className="text-xs text-orange-600 hover:text-[#0B2A4A] font-semibold">
             Browse now →
           </Link>

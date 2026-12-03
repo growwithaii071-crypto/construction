@@ -8,7 +8,7 @@ BuildPro is one Next.js app with **four surfaces**:
 |---------|-----|------------|---------|
 | Public site | Anyone | `/`, `/services` | Marketing, search trades, sign up |
 | Customer portal | Homeowner (`CLIENT`) | `/customer/*` | Post jobs, hire traders, message |
-| Contractor portal | Trader (`CONTRACTOR`) | `/construction/*` | Services, quotes, credits, commission |
+| Trader portal | Trader (`CONTRACTOR`) | `/construction/*` | Services, quotes, credits, commission |
 | Staff dashboard | Admin and site staff | `/dashboard`, `/projects`, … | Projects, finance, users, pricing, disputes |
 
 There are **two customer–trader ways of working**. They share users and notifications, and they do not share payment.
@@ -63,14 +63,14 @@ Browser
 | `src/app/(customer-portal)` | `/customer/login`, `/customer/register` |
 | `src/app/(customer-area)` | Logged-in customer |
 | `src/app/(construction-portal)` | `/construction/login`, `/construction/register` |
-| `src/app/(contractor-area)` | Logged-in contractor |
+| `src/app/(contractor-area)` | Logged-in trader |
 | `src/app/(dashboard)` | Staff |
 
 **Guard rails**
 
-- `middleware.ts` + `auth.config.ts` run on every page. Logged-out users go to `/login`. A `CLIENT` cannot open staff or contractor pages. A `CONTRACTOR` cannot open customer or staff pages. Staff cannot open customer or contractor areas. `/admin` needs role `ADMIN` or higher.
+- `middleware.ts` + `auth.config.ts` run on every page. Logged-out users go to `/login`. A `CLIENT` cannot open staff or trader portal pages. A `CONTRACTOR` cannot open customer or staff pages. Staff cannot open customer or trader areas. `/admin` needs role `ADMIN` or higher.
 - Server actions call `requireAuth(roles)` again. The page guard is not the only check.
-- After login, home is chosen in `src/lib/role-home.ts`: customer → `/customer/dashboard`, contractor → `/construction/dashboard`, everyone else → `/dashboard`.
+- After login, home is chosen in `src/lib/role-home.ts`: customer → `/customer/dashboard`, trader → `/construction/dashboard`, everyone else → `/dashboard`.
 
 ---
 
@@ -79,7 +79,7 @@ Browser
 | Role | Portal | Created by |
 |------|--------|------------|
 | `CLIENT` | Customer | `/customer/register` or `/register` |
-| `CONTRACTOR` | Contractor | `/construction/register` |
+| `CONTRACTOR` | Trader | `/construction/register` |
 | `SUPER_ADMIN`, `ADMIN` | Staff | Seed or Users screen |
 | `PROJECT_MANAGER`, `SITE_ENGINEER`, `FOREMAN`, `ACCOUNTANT`, `VIEWER` | Staff | Users screen, optional custom `StaffRole` |
 
@@ -97,7 +97,7 @@ A **trader is verified** when Stripe Connect onboarding is done and payouts are 
   └─ Sign Up        →  /customer/register
 ```
 
-`/services` lists active contractor `Service` records. Requesting one requires a customer login; the form posts `requestServiceAction`.
+`/services` lists active trader `Service` records. Requesting one requires a customer login; the form posts `requestServiceAction`.
 
 `/construction/login` and `/customer/login` redirect into the shared `/login`. Register pages stay separate so the correct role is created.
 
@@ -115,7 +115,7 @@ Customer form                    email + password              JWT in cookie
   welcome email                    reject if !isActive           sign-out revokes refresh tokens
   notify admins                    redirect ROLE_HOME
 
-Contractor form
+Trader register form
   contractorRegisterAction
   User.role = CONTRACTOR
   name stored as "Name — Company"
@@ -124,7 +124,7 @@ Contractor form
 | Step | Page | Backend |
 |------|------|---------|
 | Customer sign up | `/customer/register` | `src/actions/auth/register.ts` |
-| Contractor sign up | `/construction/register` | `src/actions/auth/contractor-register.ts` |
+| Trader sign up | `/construction/register` | `src/actions/auth/contractor-register.ts` |
 | Sign in | `/login` | `src/actions/auth/login.ts` → `auth.ts` |
 | Forgot password | `/forgot-password` | `forgotPasswordAction` writes `PasswordResetToken`, emails link |
 | Reset password | `/reset-password` | `resetPasswordAction` |
@@ -141,7 +141,7 @@ Six-step money path (GBP only). Customer pays the trader **off-platform**. Build
 
 ### Screens
 
-| Step | Customer UI | Contractor UI | Staff UI |
+| Step | Customer UI | Trader UI | Staff UI |
 |------|-------------|---------------|----------|
 | Setup | — | Services + `/construction/billing` (credits/plans). Optional `/construction/payouts` | Pricing `/settings/pricing` |
 | Post | `/customer/jobs/new` | — | — |
@@ -158,7 +158,7 @@ sequenceDiagram
   participant C as Customer browser
   participant S as Server actions
   participant DB as MongoDB
-  participant T as Contractor browser
+  participant T as Trader browser
   participant ST as Stripe
 
   C->>S: createJobAction

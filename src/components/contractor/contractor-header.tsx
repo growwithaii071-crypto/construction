@@ -43,7 +43,7 @@ export function ContractorHeader({ user }: ContractorHeaderProps) {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/construction/dashboard" className="flex items-center">
-            <BrandLogo size="md" caption="Contractor Portal" />
+            <BrandLogo size="md" caption="Trader Portal" />
           </Link>
 
           {/* Desktop nav */}
@@ -85,7 +85,7 @@ export function ContractorHeader({ user }: ContractorHeaderProps) {
                 </div>
                 <div className="hidden sm:block text-left">
                   <p className="text-sm font-semibold text-gray-900 leading-none truncate max-w-28">{user.name}</p>
-                  <p className="text-xs text-orange-500 font-medium leading-none mt-0.5">Contractor</p>
+                  <p className="text-xs text-orange-500 font-medium leading-none mt-0.5">Trader</p>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-gray-400 hidden sm:block" />
               </button>

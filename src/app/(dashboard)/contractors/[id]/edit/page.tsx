@@ -7,7 +7,7 @@ import { EditContractorProfileForm } from "@/components/admin/edit-contractor-pr
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Edit Contractor Profile" };
+export const metadata: Metadata = { title: "Edit Trader Profile" };
 
 function parseContractorMeta(avatar: string | null, fullName: string) {
   const personName = fullName.includes(" — ") ? fullName.split(" — ")[0] : fullName;
@@ -71,7 +71,7 @@ export default async function EditContractorProfilePage({
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Edit contractor profile</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Edit trader profile</h1>
           <p className="text-sm text-slate-500">{user.email}</p>
         </div>
       </div>

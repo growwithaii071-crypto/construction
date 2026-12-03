@@ -235,7 +235,7 @@ export default async function CustomerJobDetailPage({
             <Users className="mx-auto mb-2 h-8 w-8 text-slate-300" />
             <p className="font-semibold text-slate-800">No invitations yet</p>
             <p className="mt-1 text-sm text-slate-500">
-              Matching needs contractors with an <span className="font-medium">active service</span>{" "}
+              Matching needs traders with an <span className="font-medium">active service</span>{" "}
               in <span className="font-medium">{job.category}</span>
               {job.location ? (
                 <>
@@ -246,7 +246,7 @@ export default async function CustomerJobDetailPage({
               .
             </p>
             <ul className="mx-auto mt-3 max-w-sm list-disc space-y-1 pl-5 text-left text-xs text-slate-500">
-              <li>Contractor has published an active service in this trade</li>
+              <li>Trader has published an active service in this trade</li>
               <li>Verified Stripe Connect traders are preferred</li>
               <li>Up to 3 live invitations; expired ones are refilled automatically</li>
             </ul>

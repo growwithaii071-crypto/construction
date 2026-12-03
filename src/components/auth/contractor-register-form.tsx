@@ -132,12 +132,12 @@ export function ContractorRegisterForm() {
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Register Your Company</h2>
         <p className="mt-1.5 text-sm text-gray-500">
-          Join HomeCreww as a contractor and grow your construction business
+          Join HomeCreww as a trader and grow your construction business
         </p>
       </div>
 
       <GoogleAuthSection
-        intent="contractor"
+        intent="trader"
         callbackUrl="/login"
         label="Sign up with Google"
       />

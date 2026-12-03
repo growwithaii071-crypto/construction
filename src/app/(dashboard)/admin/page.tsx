@@ -189,7 +189,7 @@ export default async function AdminPage() {
     {
       href: "/contractors",
       icon: HardHat,
-      label: "Contractors",
+      label: "Traders",
       desc: "Service providers",
       tone: "bg-amber-50 text-amber-600",
     },
@@ -197,7 +197,7 @@ export default async function AdminPage() {
       href: "/admin/services",
       icon: Wrench,
       label: "Services",
-      desc: "Contractor listings",
+      desc: "Trader listings",
       tone: "bg-orange-50 text-orange-600",
     },
     {
@@ -276,7 +276,7 @@ export default async function AdminPage() {
         />
         <StatCard
           icon={HardHat}
-          label="Contractors"
+          label="Traders"
           value={totals.portalContractors}
           sub="service providers"
           href="/contractors"
@@ -298,7 +298,7 @@ export default async function AdminPage() {
           icon={Wrench}
           label="Services"
           value={totals.servicesCount}
-          sub="contractor listings"
+          sub="trader listings"
           href="/admin/services"
         />
         <StatCard
@@ -534,13 +534,13 @@ export default async function AdminPage() {
           href="/login"
           icon={Building2}
           title="Customer login"
-          desc="Clients hire contractors"
+          desc="Clients hire traders"
           tone="cyan"
         />
         <PortalCard
           href="/login"
           icon={HardHat}
-          title="Contractor login"
+          title="Trader login"
           desc="Companies offer services"
           tone="orange"
         />

@@ -26,7 +26,7 @@ export const ROLE_PERMISSIONS = [
   { key: "projects.view", label: "View projects / jobs", module: "Projects" },
   { key: "projects.manage", label: "Manage projects", module: "Projects" },
   { key: "clients.view", label: "View clients", module: "Clients" },
-  { key: "contractors.view", label: "View contractors", module: "Contractors" },
+  { key: "contractors.view", label: "View traders", module: "Traders" },
   { key: "users.view", label: "View team users", module: "Users" },
   { key: "users.manage", label: "Create / edit users", module: "Users" },
   { key: "roles.manage", label: "Manage roles", module: "Roles" },

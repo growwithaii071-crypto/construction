@@ -87,7 +87,7 @@ export default async function ProjectsPage({
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Projects / Jobs</h1>
           <p className="text-sm text-gray-500 mt-0.5">
-            Client ↔ Contractor service requests · {jobs.length} shown
+            Client ↔ Trader service requests · {jobs.length} shown
           </p>
         </div>
         <Link
@@ -103,7 +103,7 @@ export default async function ProjectsPage({
         <AdminSearch
           basePath="/projects"
           initialQuery={q}
-          placeholder="Search jobs, clients, contractors…"
+          placeholder="Search jobs, clients, traders…"
           preserve={{ status: params.status }}
         />
         <CsvExportButton resource="projects" query={q} status={params.status} />
@@ -155,7 +155,7 @@ export default async function ProjectsPage({
           <p className="text-sm text-gray-400 mt-1">
             {q
               ? "Try a different keyword or clear filters"
-              : "When a client requests a contractor service, it will appear here"}
+              : "When a client requests a trader service, it will appear here"}
           </p>
         </div>
       ) : (
@@ -196,7 +196,7 @@ export default async function ProjectsPage({
 
                   <div className="rounded-xl bg-orange-50 border border-orange-100 px-3 py-2">
                     <p className="text-[10px] font-semibold uppercase text-orange-500 mb-0.5">
-                      Contractor
+                      Trader
                     </p>
                     <div className="flex items-center gap-2 text-sm font-semibold text-orange-900">
                       <HardHat className="w-3.5 h-3.5 shrink-0" />

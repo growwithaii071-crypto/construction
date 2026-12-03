@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/landing/site-footer";
 
 export const metadata: Metadata = {
   title: "Sign In — HomeCreww",
-  description: "Sign in as Admin, Client, or Contractor on HomeCreww",
+  description: "Sign in as Admin, Client, or Trader on HomeCreww",
 };
 
 const HIGHLIGHTS = [
@@ -71,7 +71,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             </div>
 
             <p className="text-xs text-white/40">
-              © {new Date().getFullYear()} HomeCreww · Trusted by customers & contractors
+              © {new Date().getFullYear()} HomeCreww · Trusted by customers & traders
             </p>
           </div>
         </aside>

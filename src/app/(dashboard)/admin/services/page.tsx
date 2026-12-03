@@ -57,11 +57,11 @@ export default async function AdminServicesPage({
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Services</h1>
           <p className="mt-0.5 text-sm text-gray-500">
-            All contractor listings · {active} active · {services.length} shown
+            All trader listings · {active} active · {services.length} shown
           </p>
         </div>
         <Link href="/contractors" className="text-sm font-semibold text-orange-600 hover:underline">
-          View contractors →
+          View traders →
         </Link>
       </div>
 
@@ -69,7 +69,7 @@ export default async function AdminServicesPage({
         <AdminSearch
           basePath="/admin/services"
           initialQuery={q}
-          placeholder="Search service, category, contractor…"
+          placeholder="Search service, category, trader…"
         />
         <CsvExportButton resource="services" query={q} />
       </div>
@@ -83,7 +83,7 @@ export default async function AdminServicesPage({
           <p className="mt-1 text-sm text-gray-400">
             {q
               ? "Try a different keyword"
-              : "Services appear when contractors add them from their portal"}
+              : "Services appear when traders add them from their portal"}
           </p>
         </div>
       ) : (
@@ -128,7 +128,7 @@ export default async function AdminServicesPage({
 
                 <div className="mt-4 rounded-xl border border-orange-100 bg-orange-50/70 p-3">
                   <p className="text-[10px] font-semibold uppercase text-orange-500 mb-1">
-                    Contractor
+                    Trader
                   </p>
                   <div className="flex items-center gap-2">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-200 text-xs font-bold text-orange-800">

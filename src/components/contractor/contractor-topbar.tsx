@@ -39,7 +39,7 @@ export function ContractorTopbar({ user }: ContractorTopbarProps) {
           <Menu className="h-5 w-5" />
         </button>
         <div className="min-w-0 text-center">
-          <p className="truncate text-sm font-bold text-[#0B2A4A]">Contractor Portal</p>
+          <p className="truncate text-sm font-bold text-[#0B2A4A]">Trader Portal</p>
           <p className="text-[10px] font-semibold text-orange-500">Trader</p>
         </div>
         <NotificationBell
@@ -49,7 +49,7 @@ export function ContractorTopbar({ user }: ContractorTopbarProps) {
       </header>
 
       <header className="hidden h-14 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white px-6 lg:flex">
-        <p className="font-semibold text-[#0B2A4A]">Contractor Portal</p>
+        <p className="font-semibold text-[#0B2A4A]">Trader Portal</p>
         <NotificationBell
           allHref="/construction/notifications"
           className="text-slate-500 hover:bg-orange-50 hover:text-orange-600"

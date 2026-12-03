@@ -32,7 +32,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   FOREMAN: "Foreman",
   ACCOUNTANT: "Accountant",
   CLIENT: "Client",
-  CONTRACTOR: "Contractor",
+  CONTRACTOR: "Trader",
   VIEWER: "Viewer",
 };
 

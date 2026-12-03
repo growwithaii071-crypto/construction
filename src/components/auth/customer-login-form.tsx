@@ -71,7 +71,7 @@ export function CustomerLoginForm() {
       const session = await waitForSessionRole();
       const role = (session?.user as { role?: string } | undefined)?.role;
       if (role && role !== "CLIENT") {
-        setError("This is the customer sign-in. Please use the contractor login for trade accounts.");
+        setError("This is the customer sign-in. Please use the trader login for trade accounts.");
         return;
       }
 
@@ -187,7 +187,7 @@ export function CustomerLoginForm() {
         </Link>
       </p>
       <p className="text-center text-xs text-gray-400">
-        Contractor?{" "}
+        Trader?{" "}
         <Link href="/login" className="font-semibold text-orange-600">
           Use unified sign in →
         </Link>

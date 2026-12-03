@@ -94,7 +94,7 @@ export default async function CustomerServicesPage({
             name="search"
             defaultValue={searchQuery}
             type="text"
-            placeholder="Search by service, category or contractor..."
+            placeholder="Search by service, category or trader..."
             className="w-full h-11 pl-10 pr-4 border border-gray-200 rounded-xl text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
           />
           {categoryFilter && (
@@ -180,7 +180,7 @@ export default async function CustomerServicesPage({
           <p className="text-gray-400 text-sm mt-1">
             {searchQuery
               ? "Try different keywords or browse all services"
-              : "Contractors haven't listed any services yet. Check back soon!"}
+              : "Traders haven't listed any services yet. Check back soon!"}
           </p>
           {searchQuery && (
             <Link href="/customer/services"
@@ -240,7 +240,7 @@ export default async function CustomerServicesPage({
                           className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-orange-600"
                         >
                           <MessageCircle className="h-3.5 w-3.5" />
-                          Message Contractor
+                          Message Trader
                         </Link>
                       )}
                     </div>

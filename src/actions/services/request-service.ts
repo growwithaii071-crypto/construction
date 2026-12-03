@@ -87,7 +87,7 @@ export async function requestServiceAction(formData: unknown) {
     });
 
     revalidatePath("/customer/services");
-    return { success: true, message: "Request sent to contractor!" };
+    return { success: true, message: "Request sent to trader!" };
   } catch (error) {
     console.error("[REQUEST_SERVICE]", error);
     return { success: false, message: "Something went wrong. Please try again." };

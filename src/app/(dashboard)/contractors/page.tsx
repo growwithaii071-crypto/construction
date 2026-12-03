@@ -11,7 +11,7 @@ import { CsvExportButton } from "@/components/admin/csv-export-button";
 import type { Metadata } from "next";
 import type { Prisma } from "@/generated/prisma";
 
-export const metadata: Metadata = { title: "Contractors" };
+export const metadata: Metadata = { title: "Traders" };
 
 const PAGE_SIZE = 10;
 
@@ -63,9 +63,9 @@ export default async function ContractorsPage({
     <div className="space-y-6 p-4 lg:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Contractors</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Traders</h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Portal contractors · view services, edit profile & password
+            Portal traders · view services, edit profile & password
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -103,12 +103,12 @@ export default async function ContractorsPage({
         <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-20 text-center">
           <HardHat className="mx-auto h-12 w-12 text-slate-200" />
           <p className="mt-4 font-medium text-slate-600">
-            {q ? "No contractors match your search" : "No contractors yet"}
+            {q ? "No traders match your search" : "No traders yet"}
           </p>
           <p className="mt-1 text-sm text-slate-400">
             {q
               ? "Try a different name, email or phone"
-              : "They appear here after contractor registration"}
+              : "They appear here after trader registration"}
           </p>
         </div>
       ) : (
@@ -120,7 +120,7 @@ export default async function ContractorsPage({
             </p>
           )}
           <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_110px_100px_180px] gap-4 border-b border-slate-100 bg-slate-50 px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 lg:grid">
-            <span>Contractor</span>
+            <span>Trader</span>
             <span>Contact</span>
             <span>Services</span>
             <span>Status</span>

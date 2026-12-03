@@ -50,7 +50,7 @@ export function PostJobForm({ categories }: { categories: string[] }) {
       setSuccess(
         `${res.message} Job ID: ${res.jobId}${
           res.invited === 0
-            ? " — Matching needs active contractor services in this category."
+            ? " — Matching needs active trader services in this category."
             : ""
         }`
       );

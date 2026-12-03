@@ -88,7 +88,7 @@ export default async function UsersPage({
               /clients
             </Link>
             {" · "}
-            Contractors →{" "}
+            Traders →{" "}
             <Link href="/contractors" className="text-orange-600 hover:underline">
               /contractors
             </Link>

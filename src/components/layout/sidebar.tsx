@@ -81,7 +81,7 @@ const NAV: NavItem[] = [
       { href: "/admin/services", label: "Services", icon: Wrench },
       { href: "/disputes", label: "Disputes", icon: Scale },
       { href: "/clients", label: "Clients", icon: Building2 },
-      { href: "/contractors", label: "Contractors", icon: HardHat },
+      { href: "/contractors", label: "Traders", icon: HardHat },
     ],
   },
   {

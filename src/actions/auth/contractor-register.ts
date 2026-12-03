@@ -101,8 +101,8 @@ export async function contractorRegisterAction(formData: unknown) {
     });
 
     void notifyAdmins({
-      title: "New contractor registered",
-      message: `${displayName} (${email}) joined as a contractor (pending email verification).`,
+      title: "New trader registered",
+      message: `${displayName} (${email}) joined as a trader (pending email verification).`,
       type: "SUCCESS",
       link: "/contractors",
     });

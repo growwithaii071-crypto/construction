@@ -306,12 +306,12 @@ export function CustomerRegisterForm() {
       </p>
 
       <p className="text-center text-xs text-gray-400">
-        Are you a contractor?{" "}
+        Are you a trader?{" "}
         <Link
           href="/construction/register"
           className="text-orange-600 hover:text-orange-700 font-semibold"
         >
-          Contractor portal →
+          Trader portal →
         </Link>
       </p>
     </div>

@@ -99,7 +99,7 @@ export async function updateContractorProfileAction(
   const user = await prisma.user.findFirst({
     where: { id, role: UserRole.CONTRACTOR },
   });
-  if (!user) return { error: "Contractor not found." };
+  if (!user) return { error: "Trader not found." };
 
   const emailTaken = await prisma.user.findFirst({
     where: { email: parsed.data.email, NOT: { id } },
@@ -141,7 +141,7 @@ export async function updateContractorProfileAction(
     revalidatePath(`/contractors/${id}/edit`);
     redirect("/contractors");
   } catch (e: unknown) {
-    return { error: e instanceof Error ? e.message : "Failed to update contractor" };
+    return { error: e instanceof Error ? e.message : "Failed to update trader" };
   }
 }
 
