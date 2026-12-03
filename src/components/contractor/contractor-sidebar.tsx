@@ -84,9 +84,11 @@ const NAV_SECTIONS = [
 interface ContractorSidebarProps {
   user: { name?: string | null; email?: string | null };
   onClose?: () => void;
+  /** Google traders must set postcode before navigating */
+  locked?: boolean;
 }
 
-export function ContractorSidebar({ user, onClose }: ContractorSidebarProps) {
+export function ContractorSidebar({ user, onClose, locked = false }: ContractorSidebarProps) {
   const pathname = usePathname();
   const [signingOut, startSignOut] = useTransition();
 
@@ -122,8 +124,20 @@ export function ContractorSidebar({ user, onClose }: ContractorSidebarProps) {
         )}
       </div>
 
+      {locked && (
+        <div className="mx-3 mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold leading-snug text-amber-900">
+          Update profile: add your UK postcode to unlock the dashboard.
+        </div>
+      )}
+
       {/* Nav */}
-      <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 space-y-5">
+      <nav
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 space-y-5",
+          locked && "pointer-events-none opacity-40 select-none"
+        )}
+        aria-disabled={locked}
+      >
         {NAV_SECTIONS.map((section) => (
           <div key={section.label}>
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-3 mb-1.5">
@@ -136,8 +150,15 @@ export function ContractorSidebar({ user, onClose }: ContractorSidebarProps) {
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
-                    onClick={onClose}
+                    href={locked ? "#" : item.href}
+                    onClick={(e) => {
+                      if (locked) {
+                        e.preventDefault();
+                        return;
+                      }
+                      onClose?.();
+                    }}
+                    tabIndex={locked ? -1 : undefined}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
                       active

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveTraderPostcodeAction } from "@/actions/auth/save-trader-postcode";
 
-/** Shown instead of trader portal content until UK postcode is saved. */
+/** Shown for Google traders until UK postcode is saved — portal stays locked. */
 export function TraderPostcodeForm() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -36,10 +36,13 @@ export function TraderPostcodeForm() {
         <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
           <MapPin className="h-6 w-6" />
         </div>
-        <h1 className="text-2xl font-extrabold text-[#0B2A4A]">Add your postcode</h1>
+        <p className="mb-1 text-xs font-bold uppercase tracking-widest text-orange-500">
+          Update profile
+        </p>
+        <h1 className="text-2xl font-extrabold text-[#0B2A4A]">Postcode is mandatory</h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-500">
-          We match you to local jobs using your UK postcode. You must add it before listing
-          services or receiving invitations.
+          You signed in with Google. Add your UK postcode to finish your trader profile. Until then,
+          the rest of the dashboard stays locked — we need it to match you with local jobs.
         </p>
 
         {error && (
@@ -75,7 +78,7 @@ export function TraderPostcodeForm() {
                 Saving…
               </>
             ) : (
-              "Save postcode & continue"
+              "Save postcode & unlock dashboard"
             )}
           </Button>
         </form>

@@ -169,7 +169,7 @@ export function ContractorRegisterForm() {
 
       <GoogleAuthSection
         intent="trader"
-        callbackUrl="/login"
+        callbackUrl="/construction/dashboard"
         label="Sign up with Google"
       />
 

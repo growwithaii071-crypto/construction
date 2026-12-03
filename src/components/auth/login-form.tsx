@@ -131,7 +131,11 @@ export function LoginForm() {
 
       <GoogleAuthSection
         intent="login"
-        callbackUrl={callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : "/login"}
+        callbackUrl={
+          callbackUrl && callbackUrl.startsWith("/")
+            ? `/auth/continue?callbackUrl=${encodeURIComponent(callbackUrl)}`
+            : "/auth/continue"
+        }
         label="Continue with Google"
       />
 

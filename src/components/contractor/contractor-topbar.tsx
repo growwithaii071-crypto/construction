@@ -8,9 +8,10 @@ import { cn } from "@/lib/utils";
 
 interface ContractorTopbarProps {
   user: { name?: string | null; email?: string | null };
+  locked?: boolean;
 }
 
-export function ContractorTopbar({ user }: ContractorTopbarProps) {
+export function ContractorTopbar({ user, locked = false }: ContractorTopbarProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -40,20 +41,30 @@ export function ContractorTopbar({ user }: ContractorTopbarProps) {
         </button>
         <div className="min-w-0 text-center">
           <p className="truncate text-sm font-bold text-[#0B2A4A]">Trader Portal</p>
-          <p className="text-[10px] font-semibold text-orange-500">Trader</p>
+          <p className="text-[10px] font-semibold text-orange-500">
+            {locked ? "Update profile" : "Trader"}
+          </p>
         </div>
-        <NotificationBell
-          allHref="/construction/notifications"
-          className="text-slate-500 hover:bg-orange-50 hover:text-orange-600"
-        />
+        {locked ? (
+          <div className="h-10 w-10" aria-hidden />
+        ) : (
+          <NotificationBell
+            allHref="/construction/notifications"
+            className="text-slate-500 hover:bg-orange-50 hover:text-orange-600"
+          />
+        )}
       </header>
 
       <header className="hidden h-14 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white px-6 lg:flex">
-        <p className="font-semibold text-[#0B2A4A]">Trader Portal</p>
-        <NotificationBell
-          allHref="/construction/notifications"
-          className="text-slate-500 hover:bg-orange-50 hover:text-orange-600"
-        />
+        <p className="font-semibold text-[#0B2A4A]">
+          {locked ? "Update profile — postcode required" : "Trader Portal"}
+        </p>
+        {locked ? null : (
+          <NotificationBell
+            allHref="/construction/notifications"
+            className="text-slate-500 hover:bg-orange-50 hover:text-orange-600"
+          />
+        )}
       </header>
 
       <div
@@ -78,7 +89,11 @@ export function ContractorTopbar({ user }: ContractorTopbarProps) {
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           )}
         >
-          <ContractorSidebar user={user} onClose={() => setDrawerOpen(false)} />
+          <ContractorSidebar
+            user={user}
+            locked={locked}
+            onClose={() => setDrawerOpen(false)}
+          />
         </div>
       </div>
     </>

@@ -36,6 +36,16 @@ export async function submitQuoteAction(formData: FormData) {
   const session = await requireAuth([UserRole.CONTRACTOR]);
   const traderId = session.user.id!;
 
+  const { assertTraderPostcodeComplete } = await import("@/lib/trader-postcode-gate");
+  try {
+    await assertTraderPostcodeComplete(traderId);
+  } catch (err) {
+    return {
+      success: false as const,
+      message: err instanceof Error ? err.message : "Postcode required.",
+    };
+  }
+
   const parsed = SubmitQuoteSchema.safeParse({
     invitationId: formData.get("invitationId"),
     amount: formData.get("amount"),
