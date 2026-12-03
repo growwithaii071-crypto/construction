@@ -142,6 +142,35 @@ export async function sendTemplateEmail(
   }
 }
 
+export async function sendSignupOtpEmail(email: string, code: string) {
+  const result = await sendEmail({
+    to: email.trim().toLowerCase(),
+    subject: `Your ${appName} verification code: ${code}`,
+    html: wrapBase(`
+      <h2 style="color:#1e3a5f;margin:0 0 16px;">Verify your email</h2>
+      <p style="color:#555;line-height:1.6;">
+        Enter this 6-digit code to finish creating your account. It expires in
+        <strong>10 minutes</strong>.
+      </p>
+      <div style="text-align:center;margin:28px 0;">
+        <div style="display:inline-block;background:#F3F6FA;border:1px solid #e2e8f0;border-radius:12px;padding:16px 28px;font-size:32px;font-weight:800;letter-spacing:8px;color:#0B2A4A;">
+          ${code}
+        </div>
+      </div>
+      <p style="color:#999;font-size:12px;">If you did not request this, you can ignore this email.</p>
+    `),
+  });
+  if (!result.success) {
+    throw new Error("Failed to send OTP email");
+  }
+  if ("logged" in result && result.logged) {
+    throw new Error(
+      "SMTP is not configured. Save email settings in Admin → Settings → Email."
+    );
+  }
+  return result;
+}
+
 export async function sendVerificationEmail(email: string, token: string) {
   const verifyUrl = `${getAppUrl()}/verify-email?token=${encodeURIComponent(token)}`;
   const result = await sendEmail({

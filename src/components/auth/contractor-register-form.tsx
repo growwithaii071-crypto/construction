@@ -10,11 +10,16 @@ import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, Check, ChevronDown, X 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { contractorRegisterAction } from "@/actions/auth/contractor-register";
+import {
+  contractorRegisterAction,
+  confirmContractorRegisterOtpAction,
+  resendContractorRegisterOtpAction,
+} from "@/actions/auth/contractor-register";
 import { cn } from "@/lib/utils";
 import { ukPostcodeSchema } from "@/lib/uk-postcode";
 import { TRADE_GROUPS, OTHER_TRADE, tradeSpecializations } from "@/lib/trades";
 import { GoogleAuthSection } from "@/components/auth/google-auth-section";
+import { SignupOtpStep } from "@/components/auth/signup-otp-step";
 
 const passwordSchema = z
   .string()
@@ -60,6 +65,7 @@ export function ContractorRegisterForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [otpEmail, setOtpEmail] = useState<string | null>(null);
   const [selectedSpecs, setSelectedSpecs] = useState<string[]>([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -110,20 +116,45 @@ export function ContractorRegisterForm() {
     setSuccess(null);
     startTransition(async () => {
       const result = await contractorRegisterAction(data);
-      if (result.success) {
-        const email = result.data?.email ?? data.email;
-        setSuccess(
-          "Company registered! Check your email to verify, then sign in."
-        );
-        setTimeout(
-          () =>
-            router.push(`/verify-email?email=${encodeURIComponent(email)}`),
-          1500
-        );
+      if (result.success && result.data?.step === "otp") {
+        setOtpEmail(result.data.email);
+        setSuccess(result.message);
+      } else if (result.success) {
+        setSuccess(result.message);
+        router.push("/login");
       } else {
         setError(result.message);
       }
     });
+  }
+
+  if (otpEmail) {
+    return (
+      <SignupOtpStep
+        email={otpEmail}
+        onBack={() => {
+          setOtpEmail(null);
+          setSuccess(null);
+          setError(null);
+        }}
+        onConfirm={async (otp) => {
+          const res = await confirmContractorRegisterOtpAction({
+            email: otpEmail,
+            otp,
+          });
+          if (res.success) {
+            setSuccess(res.message);
+            router.push("/login");
+            return { success: true, message: res.message };
+          }
+          return { success: false, message: res.message };
+        }}
+        onResend={async () => {
+          const res = await resendContractorRegisterOtpAction(otpEmail);
+          return { success: res.success, message: res.message };
+        }}
+      />
+    );
   }
 
   return (
@@ -405,9 +436,9 @@ export function ContractorRegisterForm() {
         <Button type="submit" disabled={isPending}
           className="w-full bg-orange-500 hover:bg-orange-600 text-white h-11 rounded-xl font-semibold mt-1 transition-colors">
           {isPending ? (
-            <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Registering company…</>
+            <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending OTP…</>
           ) : (
-            "Register Construction Company"
+            "Continue — verify email"
           )}
         </Button>
       </form>

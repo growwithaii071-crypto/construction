@@ -84,6 +84,8 @@ export const RATE_LIMITS = {
   loginEmail: { limit: 5, windowMs: 15 * 60_000 }, // 5 / 15m per IP+email
   loginIp: { limit: 25, windowMs: 15 * 60_000 }, // 25 / 15m per IP
   registerIp: { limit: 5, windowMs: 60 * 60_000 }, // 5 / hour per IP
+  signupOtpEmail: { limit: 5, windowMs: 60 * 60_000 }, // 5 OTP sends / hour per email
+  signupOtpIp: { limit: 10, windowMs: 60 * 60_000 }, // 10 OTP sends / hour per IP
   forgotEmail: { limit: 3, windowMs: 60 * 60_000 }, // 3 / hour per email
   forgotIp: { limit: 8, windowMs: 60 * 60_000 }, // 8 / hour per IP
   webhookIp: { limit: 120, windowMs: 60_000 }, // 120 / min (Stripe bursts)

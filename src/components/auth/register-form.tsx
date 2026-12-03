@@ -11,7 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RegisterSchema, type RegisterInput } from "@/schemas/auth";
-import { registerAction } from "@/actions/auth/register";
+import {
+  registerAction,
+  confirmRegisterOtpAction,
+  resendRegisterOtpAction,
+} from "@/actions/auth/register";
+import { SignupOtpStep } from "@/components/auth/signup-otp-step";
 import { cn } from "@/lib/utils";
 
 const PASSWORD_REQUIREMENTS = [
@@ -29,6 +34,7 @@ export function RegisterForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [otpEmail, setOtpEmail] = useState<string | null>(null);
 
   const {
     register,
@@ -54,18 +60,42 @@ export function RegisterForm() {
     setSuccess(null);
     startTransition(async () => {
       const result = await registerAction(data);
-      if (result.success) {
-        const email = result.data?.email ?? data.email;
+      if (result.success && result.data?.step === "otp") {
+        setOtpEmail(result.data.email);
         setSuccess(result.message);
-        setTimeout(
-          () =>
-            router.push(`/verify-email?email=${encodeURIComponent(email)}`),
-          1500
-        );
+      } else if (result.success) {
+        setSuccess(result.message);
+        router.push("/login");
       } else {
         setError(result.message);
       }
     });
+  }
+
+  if (otpEmail) {
+    return (
+      <SignupOtpStep
+        email={otpEmail}
+        onBack={() => {
+          setOtpEmail(null);
+          setSuccess(null);
+          setError(null);
+        }}
+        onConfirm={async (otp) => {
+          const res = await confirmRegisterOtpAction({ email: otpEmail, otp });
+          if (res.success) {
+            setSuccess(res.message);
+            router.push("/login");
+            return { success: true, message: res.message };
+          }
+          return { success: false, message: res.message };
+        }}
+        onResend={async () => {
+          const res = await resendRegisterOtpAction(otpEmail);
+          return { success: res.success, message: res.message };
+        }}
+      />
+    );
   }
 
   return (
@@ -243,7 +273,7 @@ export function RegisterForm() {
           {isPending ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Creating account...
+              Sending OTP...
             </>
           ) : (
             <>

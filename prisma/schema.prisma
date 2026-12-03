@@ -245,6 +245,22 @@ model EmailVerificationToken {
   @@map("email_verification_tokens")
 }
 
+/// Pending signup — OTP must succeed before User row is created
+model SignupOtp {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String
+  /// bcrypt hash of 6-digit OTP
+  codeHash  String
+  /// CLIENT | CONTRACTOR (+ hashed password + profile fields)
+  payload   Json
+  attempts  Int      @default(0)
+  expires   DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@map("signup_otps")
+}
+
 model RefreshToken {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   token     String   @unique
