@@ -223,7 +223,7 @@ export default async function LandingPage() {
             </div>
 
             <Link
-              href={`/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`}
+              href="/services"
               className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border-2 border-orange-500 px-6 text-sm font-bold text-orange-400 transition-colors hover:bg-orange-500 hover:text-white"
             >
               Post a Job Today

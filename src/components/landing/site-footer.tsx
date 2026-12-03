@@ -17,7 +17,7 @@ const CUSTOMER_LINKS = [
   { label: "Browse Services", href: "/trades" },
   {
     label: "Post a Job",
-    href: `/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`,
+    href: "/services",
   },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "Create Account", href: "/customer/register" },
@@ -91,7 +91,7 @@ export function SiteFooter() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link
-              href={`/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`}
+              href="/services"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-orange-500 px-6 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600"
             >
               Post a job

@@ -11,16 +11,17 @@ interface NavbarProps {
   isLoggedIn: boolean;
 }
 
-const POST_JOB_LOGIN = `/login?callbackUrl=${encodeURIComponent("/customer/jobs/new")}`;
+/** Guests search first; login is asked when they contact / submit. */
+const POST_JOB_GUEST = "/services";
 
 function navLinks(isLoggedIn: boolean) {
   return [
     { href: "/", label: "Home" },
     { href: "/services", label: "Find a Trader" },
     {
-      href: isLoggedIn ? "/customer/jobs/new" : POST_JOB_LOGIN,
+      href: isLoggedIn ? "/customer/jobs/new" : POST_JOB_GUEST,
       label: "Post a Job",
-      activePrefix: "/customer/jobs",
+      activePrefix: isLoggedIn ? "/customer/jobs" : undefined,
     },
     { href: "/trades", label: "Services" },
     { href: "/#about", label: "About Us" },
