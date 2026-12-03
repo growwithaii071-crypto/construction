@@ -41,11 +41,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const openStatuses = ["PENDING", "ACCEPTED", "IN_PROGRESS"] as const;
     const existing = await prisma.serviceRequest.findFirst({
       where: {
         serviceId,
         clientId: session.user.id,
-        status: { in: ["PENDING", "ACCEPTED", "IN_PROGRESS"] },
+        status: { in: [...openStatuses] },
       },
     });
     if (existing) {
@@ -56,6 +57,23 @@ export async function POST(req: NextRequest) {
         resumed: true,
         message: "Opening your conversation with this trader.",
       });
+    }
+
+    const openCount = await prisma.serviceRequest.count({
+      where: {
+        clientId: session.user.id,
+        status: { in: [...openStatuses] },
+      },
+    });
+    if (openCount >= 3) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "You already have 3 open requests. Complete or cancel one before contacting another trader.",
+        },
+        { status: 400 }
+      );
     }
 
     const created = await prisma.serviceRequest.create({

@@ -78,6 +78,11 @@ export const authConfig: NextAuthConfig = {
       // ── Auth routes (login/register) are always publicly accessible ──
       // Must check this FIRST — /construction/login also matches isContractorArea
       if (isAuthRoute) {
+        // Always allow email verification links (even if a session exists).
+        // Otherwise clicking the inbox link while logged in never activates the account.
+        if (pathname === "/verify-email" || pathname.startsWith("/verify-email/")) {
+          return true;
+        }
         // But if already logged in, redirect to their dashboard
         if (isLoggedIn) {
           const dest = ROLE_HOME[role] ?? "/dashboard";

@@ -59,8 +59,8 @@ export async function createDealFromAcceptedServiceRequest(opts: {
   }
 
   const config = await getPricingConfig();
-  const commission = calcCommission(agreed, config);
-  const rate = config.commissionRate ?? 0.08;
+  const commission = calcCommission(agreed, config, request.service.category);
+  const rate = agreed > 0 ? commission / agreed : (config.commissionRate ?? 0.08);
   const jobSize = resolveJobSize(agreed, agreed, config);
   const description =
     request.message?.trim() ||

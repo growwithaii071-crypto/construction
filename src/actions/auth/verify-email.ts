@@ -31,7 +31,7 @@ export async function verifyEmailAction(token: string): Promise<ActionResult> {
     }
 
     const user = await prisma.user.findUnique({
-      where: { email: verificationToken.email },
+      where: { email: verificationToken.email.trim().toLowerCase() },
     });
 
     if (!user) {

@@ -34,13 +34,14 @@ export async function deletePasswordResetToken(token: string) {
 // ─── Email Verification Token ──────────────────────────────────────────────
 
 export async function generateEmailVerificationToken(email: string) {
-  await prisma.emailVerificationToken.deleteMany({ where: { email } });
+  const normalized = email.trim().toLowerCase();
+  await prisma.emailVerificationToken.deleteMany({ where: { email: normalized } });
 
   const token = generateToken();
   const expires = new Date(Date.now() + EMAIL_VERIFICATION_EXPIRES_MS);
 
   return prisma.emailVerificationToken.create({
-    data: { email, token, expires },
+    data: { email: normalized, token, expires },
   });
 }
 
@@ -49,7 +50,7 @@ export async function getEmailVerificationToken(token: string) {
 }
 
 export async function deleteEmailVerificationToken(token: string) {
-  return prisma.emailVerificationToken.delete({ where: { token } });
+  return prisma.emailVerificationToken.deleteMany({ where: { token } });
 }
 
 // ─── Refresh Token ─────────────────────────────────────────────────────────

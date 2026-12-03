@@ -17,7 +17,17 @@ export type ConnectSplit = {
   takesCommission: boolean;
 };
 
-type SplitConfig = Pick<PricingConfig, "commissionRate" | "commissionMin" | "commissionMax">;
+type SplitConfig = Pick<
+  PricingConfig,
+  | "commissionRate"
+  | "commissionMin"
+  | "commissionMax"
+  | "traderFeeType"
+  | "traderFeeRate"
+  | "traderFeeCap"
+  | "successFeeTiers"
+  | "categoryOverrides"
+>;
 
 /**
  * Build Connect destination-charge split for a charge amount.
@@ -34,7 +44,6 @@ export function buildConnectSplit(
   }
 ): ConnectSplit {
   const charge = Math.max(0, Number(chargeAmount) || 0);
-  const rate = config.commissionRate ?? 0.08;
   const takeCommission = opts?.takeCommission !== false;
   const dealTotal =
     opts?.dealTotal != null && opts.dealTotal > 0 ? opts.dealTotal : charge;
@@ -48,6 +57,7 @@ export function buildConnectSplit(
 
   const fee = Math.round((applicationFee + Number.EPSILON) * 100) / 100;
   const traderNet = Math.max(0, Math.round((charge - fee) * 100) / 100);
+  const rate = dealTotal > 0 ? fee / dealTotal : (config.commissionRate ?? 0.08);
 
   return {
     chargePence: toStripeAmount(charge),
@@ -60,7 +70,7 @@ export function buildConnectSplit(
     takesCommission: fee > 0,
     label:
       fee > 0
-        ? `${formatMoney(fee)} platform (${(rate * 100).toFixed(0)}%) · ${formatMoney(traderNet)} to trader`
+        ? `${formatMoney(fee)} platform fee · ${formatMoney(traderNet)} to trader`
         : `${formatMoney(charge)} to trader (no platform fee on this installment)`,
   };
 }

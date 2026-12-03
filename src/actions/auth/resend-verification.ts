@@ -14,8 +14,10 @@ export async function resendVerificationAction(email: string): Promise<ActionRes
     return { success: false, message: "Email address is required." };
   }
 
+  const normalized = email.trim().toLowerCase();
+
   try {
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({ where: { email: normalized } });
 
     if (!user) {
       return {
@@ -28,8 +30,8 @@ export async function resendVerificationAction(email: string): Promise<ActionRes
       return { success: false, message: "This email is already verified." };
     }
 
-    const verificationToken = await generateEmailVerificationToken(email);
-    await sendVerificationEmail(email, verificationToken.token);
+    const verificationToken = await generateEmailVerificationToken(normalized);
+    await sendVerificationEmail(normalized, verificationToken.token);
 
     return {
       success: true,
@@ -37,6 +39,10 @@ export async function resendVerificationAction(email: string): Promise<ActionRes
     };
   } catch (error) {
     console.error("[RESEND_VERIFICATION_ACTION]", error);
-    return { success: false, message: "Something went wrong. Please try again." };
+    return {
+      success: false,
+      message:
+        "Could not send verification email. Check SMTP settings in Admin → Settings → Email, then try again.",
+    };
   }
 }

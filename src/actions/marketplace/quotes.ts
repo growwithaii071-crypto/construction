@@ -287,8 +287,9 @@ export async function acceptQuoteAction(formData: FormData) {
       }
 
       const config = await getPricingConfig();
-      const commission = calcCommission(quote.amount, config);
-      const rate = config.commissionRate ?? 0.08;
+      const commission = calcCommission(quote.amount, config, quote.job.category);
+      const rate =
+        quote.amount > 0 ? commission / quote.amount : (config.commissionRate ?? 0.08);
 
       await tx.quote.update({
         where: { id: quote.id },

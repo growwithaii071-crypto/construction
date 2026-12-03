@@ -85,7 +85,8 @@ const DEFAULTS = {
   successFeeTiers: DEFAULT_SUCCESS_FEE_TIERS,
   commissionRate: 0.08,
   commissionMin: 0,
-  commissionMax: null as number | null,
+  /** Safety cap for % commission mode (success-fee table already tops at £250). */
+  commissionMax: 250 as number | null,
   creditPackPrice: 25,
   creditPackSize: 5,
   subscriptionPrice: 49,
@@ -241,6 +242,7 @@ export async function getPricingConfig(): Promise<PricingConfig> {
     largeLeadMax?: number;
     leadCurrency?: string;
     commissionRate?: number;
+    commissionMax?: number | null;
     creditPackPrice?: number;
     creditPackSize?: number;
     subscriptionPrice?: number;
@@ -259,6 +261,12 @@ export async function getPricingConfig(): Promise<PricingConfig> {
     patch.creditPackSize = DEFAULTS.creditPackSize;
     patch.subscriptionPrice = DEFAULTS.subscriptionPrice;
     patch.subscriptionDays = DEFAULTS.subscriptionDays;
+  }
+  if (
+    (existing as { commissionMax?: number | null }).commissionMax == null ||
+    (existing as { commissionMax?: number | null }).commissionMax === 0
+  ) {
+    patch.commissionMax = DEFAULTS.commissionMax ?? 250;
   }
   if (existing.successFeeTiers == null) {
     patch.successFeeTiers = DEFAULT_SUCCESS_FEE_TIERS;

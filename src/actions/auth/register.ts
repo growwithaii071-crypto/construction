@@ -62,10 +62,14 @@ export async function registerAction(formData: unknown): Promise<ActionResult> {
       },
     });
 
-    const verificationToken = await generateEmailVerificationToken(email);
-    await sendVerificationEmail(email, verificationToken.token).catch((err) => {
+    let emailSent = true;
+    try {
+      const verificationToken = await generateEmailVerificationToken(email);
+      await sendVerificationEmail(email, verificationToken.token);
+    } catch (err) {
+      emailSent = false;
       console.error("[REGISTER_ACTION] verify email send failed", err);
-    });
+    }
 
     void notifyAdmins({
       title: "New client registered",
@@ -76,8 +80,9 @@ export async function registerAction(formData: unknown): Promise<ActionResult> {
 
     return {
       success: true,
-      message:
-        "Account created! Check your email for a verification link before signing in.",
+      message: emailSent
+        ? "Account created! Check your email for a verification link before signing in."
+        : "Account created, but we could not send the verification email. Open Verify Email and tap Resend, or ask admin to check SMTP settings.",
       data: { email },
     };
   } catch (error) {

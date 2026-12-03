@@ -19,7 +19,7 @@ const ContractorRegisterSchema = z
   .object({
     name: z.string().min(2),
     companyName: z.string().min(2),
-    email: z.string().email(),
+    email: z.string().trim().email().transform((v) => v.toLowerCase()),
     phone: z.string().min(10),
     postcode: ukPostcodeSchema,
     specialization: z.array(z.string()).min(1, "Select at least one specialization"),
@@ -95,10 +95,14 @@ export async function contractorRegisterAction(formData: unknown) {
       },
     });
 
-    const verificationToken = await generateEmailVerificationToken(email);
-    await sendVerificationEmail(email, verificationToken.token).catch((err) => {
+    let emailSent = true;
+    try {
+      const verificationToken = await generateEmailVerificationToken(email);
+      await sendVerificationEmail(email, verificationToken.token);
+    } catch (err) {
+      emailSent = false;
       console.error("[CONTRACTOR_REGISTER] verify email send failed", err);
-    });
+    }
 
     void notifyAdmins({
       title: "New trader registered",
@@ -109,8 +113,9 @@ export async function contractorRegisterAction(formData: unknown) {
 
     return {
       success: true,
-      message:
-        "Company registered! Check your email for a verification link before signing in.",
+      message: emailSent
+        ? "Company registered! Check your email for a verification link before signing in."
+        : "Company registered, but we could not send the verification email. Open Verify Email and tap Resend, or ask admin to check SMTP settings.",
       data: { email },
     };
   } catch (error) {

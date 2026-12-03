@@ -92,8 +92,16 @@ async function sendEmail({ to, subject, html }: SendOptions) {
     auth: { user: smtp.user, pass: smtp.pass },
   });
 
-  await transporter.sendMail({ from: smtp.from, to, subject, html });
-  return { success: true };
+  try {
+    await transporter.sendMail({ from: smtp.from, to, subject, html });
+    return { success: true };
+  } catch (err) {
+    console.error("[EMAIL] sendMail failed", err);
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : "Failed to send email",
+    };
+  }
 }
 
 /** Send using an admin-managed template key */
@@ -135,9 +143,9 @@ export async function sendTemplateEmail(
 }
 
 export async function sendVerificationEmail(email: string, token: string) {
-  const verifyUrl = `${getAppUrl()}/verify-email?token=${token}`;
-  await sendEmail({
-    to: email,
+  const verifyUrl = `${getAppUrl()}/verify-email?token=${encodeURIComponent(token)}`;
+  const result = await sendEmail({
+    to: email.trim().toLowerCase(),
     subject: `Verify your email — ${appName}`,
     html: wrapBase(`
       <h2 style="color:#1e3a5f;margin:0 0 16px;">Verify Your Email</h2>
@@ -145,8 +153,19 @@ export async function sendVerificationEmail(email: string, token: string) {
       <div style="text-align:center;margin:28px 0;">
         <a href="${verifyUrl}" style="background:#1e3a5f;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">Verify Email</a>
       </div>
+      <p style="color:#999;font-size:12px;word-break:break-all;">Or paste this link: ${verifyUrl}</p>
     `),
   });
+  if (!result.success) {
+    throw new Error("Failed to send verification email");
+  }
+  // SMTP missing → email only printed to server logs (not delivered)
+  if ("logged" in result && result.logged) {
+    throw new Error(
+      "SMTP is not configured. Save email settings in Admin → Settings → Email."
+    );
+  }
+  return result;
 }
 
 export async function sendPasswordResetEmail(email: string, token: string, userName = "there") {
