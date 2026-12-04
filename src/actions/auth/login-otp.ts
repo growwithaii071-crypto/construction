@@ -25,7 +25,7 @@ const EmailSchema = z
   .email("Enter a valid email address")
   .transform((v) => v.toLowerCase());
 
-/** Step 1 — send login OTP (no email enumeration). */
+/** Step 1 — send login OTP only for existing active accounts. */
 export async function requestLoginOtpAction(emailRaw: string): Promise<ActionResult> {
   const parsed = EmailSchema.safeParse(emailRaw);
   if (!parsed.success) {
@@ -61,12 +61,24 @@ export async function requestLoginOtpAction(emailRaw: string): Promise<ActionRes
 
   try {
     const user = await prisma.user.findUnique({ where: { email } });
-    if (user?.isActive) {
-      await createAndSendLoginOtp(email);
+    if (!user) {
+      return {
+        success: false,
+        message:
+          "No account found with this email. Please register first as a Client or Trader.",
+      };
     }
+    if (!user.isActive) {
+      return {
+        success: false,
+        message: "This account is inactive. Please contact support.",
+      };
+    }
+
+    await createAndSendLoginOtp(email);
     return {
       success: true,
-      message: "If an account exists with this email, a 6-digit OTP has been sent.",
+      message: "A 6-digit OTP has been sent to your email.",
       data: { email, step: "otp" },
     };
   } catch (error) {

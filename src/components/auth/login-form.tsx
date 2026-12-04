@@ -141,11 +141,12 @@ export function LoginForm() {
     setRedirectNote(null);
     startTransition(async () => {
       const result = await requestLoginOtpAction(otpDraftEmail);
-      if (!result.success) {
+      if (!result.success || result.data?.step !== "otp") {
         setError(result.message);
+        setOtpEmail(null);
         return;
       }
-      setOtpEmail(result.data?.email ?? otpDraftEmail.trim().toLowerCase());
+      setOtpEmail(result.data.email);
     });
   }
 
