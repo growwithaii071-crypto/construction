@@ -342,18 +342,27 @@ export function SmtpSettingsForm({
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="mb-3 flex items-center gap-2">
             <Info className="h-4 w-4 text-orange-500" />
-            <h3 className="text-sm font-bold text-slate-900">Gmail tip</h3>
+            <h3 className="text-sm font-bold text-slate-900">Avoid Gmail Spam</h3>
           </div>
           <ul className="space-y-2 text-xs leading-relaxed text-slate-500">
             <li>
-              Host: <span className="font-mono text-slate-700">smtp.gmail.com</span>
+              Host: <span className="font-mono text-slate-700">smtp.gmail.com</span> · Port{" "}
+              <span className="font-mono text-slate-700">587</span>
             </li>
             <li>
-              Port: <span className="font-mono text-slate-700">587</span> (SSL off) or{" "}
-              <span className="font-mono text-slate-700">465</span> (SSL on)
+              <strong className="text-slate-700">From email = SMTP username</strong> (same Gmail
+              address). Different From → Spam / reject.
             </li>
-            <li>Use an App Password, not your normal Gmail password</li>
-            <li>After changing values, Save first — then Test connection</li>
+            <li>Use a Google App Password, not your normal password</li>
+            <li>
+              Ask recipients to move one OTP to Inbox and click{" "}
+              <strong className="text-slate-700">Not spam</strong> once
+            </li>
+            <li>
+              For a custom domain (best inbox rate), use a provider with SPF + DKIM (Resend,
+              Brevo, SendGrid, Amazon SES)
+            </li>
+            <li>Save → Test connection → Send test before going live</li>
           </ul>
         </div>
       </aside>

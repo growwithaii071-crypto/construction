@@ -49,6 +49,18 @@ export async function saveSmtpSettingsAction(formData: FormData) {
   }
 
   try {
+    const host = parsed.data.host.trim().toLowerCase();
+    const username = parsed.data.username.trim();
+    let fromEmail = parsed.data.fromEmail.trim().toLowerCase();
+    // Gmail SMTP: From must match login email (or an alias set in Google Account)
+    if (
+      (host === "smtp.gmail.com" || host.endsWith(".gmail.com")) &&
+      username.includes("@") &&
+      fromEmail !== username.toLowerCase()
+    ) {
+      fromEmail = username.toLowerCase();
+    }
+
     const existing = await prisma.smtpSettings.findFirst({ orderBy: { updatedAt: "desc" } });
 
     if (existing) {
@@ -57,12 +69,12 @@ export async function saveSmtpSettingsAction(formData: FormData) {
       await prisma.smtpSettings.update({
         where: { id: existing.id },
         data: {
-          host: parsed.data.host,
+          host: parsed.data.host.trim(),
           port: parsed.data.port,
           secure: parsed.data.secure ?? false,
-          username: parsed.data.username,
+          username,
           password,
-          fromEmail: parsed.data.fromEmail,
+          fromEmail,
           fromName: parsed.data.fromName ?? null,
           isActive: true,
         },
@@ -82,12 +94,12 @@ export async function saveSmtpSettingsAction(formData: FormData) {
       }
       await prisma.smtpSettings.create({
         data: {
-          host: parsed.data.host,
+          host: parsed.data.host.trim(),
           port: parsed.data.port,
           secure: parsed.data.secure ?? false,
-          username: parsed.data.username,
+          username,
           password,
-          fromEmail: parsed.data.fromEmail,
+          fromEmail,
           fromName: parsed.data.fromName ?? "HomeCreww",
           isActive: true,
         },
@@ -95,7 +107,16 @@ export async function saveSmtpSettingsAction(formData: FormData) {
     }
 
     revalidatePath("/settings/email");
-    return { success: true as const, message: "SMTP settings saved to database." };
+    const gmailAligned =
+      (host === "smtp.gmail.com" || host.endsWith(".gmail.com")) &&
+      fromEmail === username.toLowerCase() &&
+      parsed.data.fromEmail.trim().toLowerCase() !== fromEmail;
+    return {
+      success: true as const,
+      message: gmailAligned
+        ? `SMTP saved. From email set to ${fromEmail} (must match Gmail SMTP user to avoid Spam).`
+        : "SMTP settings saved to database.",
+    };
   } catch (err) {
     console.error("[SAVE_SMTP]", err);
     return {
