@@ -59,23 +59,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const openCount = await prisma.serviceRequest.count({
-      where: {
-        clientId: session.user.id,
-        status: { in: [...openStatuses] },
-      },
-    });
-    if (openCount >= 3) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "You already have 3 open requests. Complete or cancel one before contacting another trader.",
-        },
-        { status: 400 }
-      );
-    }
-
     const created = await prisma.serviceRequest.create({
       data: {
         serviceId,
