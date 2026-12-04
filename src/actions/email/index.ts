@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
 import { UserRole } from "@/generated/prisma";
 import { revalidatePath } from "next/cache";
-import { testSmtpConnection, sendTemplateEmail } from "@/lib/email";
+import { isUsableSmtpHost, testSmtpConnection, sendTemplateEmail } from "@/lib/email";
 import { ensureDefaultEmailTemplates } from "@/lib/email-templates";
 import { z } from "zod";
 
@@ -13,7 +13,14 @@ async function requireAdmin() {
 }
 
 const SmtpSchema = z.object({
-  host: z.string().min(1, "Host is required"),
+  host: z
+    .string()
+    .trim()
+    .min(1, "Host is required")
+    .refine(isUsableSmtpHost, {
+      message:
+        "Enter a real SMTP host (e.g. smtp.gmail.com). Placeholders like smtp.example.com are not allowed.",
+    }),
   port: z.coerce.number().int().min(1).max(65535),
   secure: z.boolean().optional(),
   username: z.string().min(1, "Username is required"),

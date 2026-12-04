@@ -43,26 +43,54 @@ function wrapBase(content: string) {
 </html>`;
 }
 
+/** Reject demo/placeholder hosts that only cause DNS errors (e.g. smtp.example.com). */
+export function isUsableSmtpHost(host: string | null | undefined): boolean {
+  const h = (host ?? "").trim().toLowerCase();
+  if (!h) return false;
+  if (
+    h === "smtp.example.com" ||
+    h === "example.com" ||
+    h.endsWith(".example.com") ||
+    h.endsWith(".example.org") ||
+    h === "localhost" ||
+    h === "127.0.0.1"
+  ) {
+    return false;
+  }
+  return true;
+}
+
 async function getSmtpConfig() {
   const db = await prisma.smtpSettings
     .findFirst({ where: { isActive: true }, orderBy: { updatedAt: "desc" } })
     .catch(() => null);
 
   if (db?.host) {
-    return {
-      host: db.host,
-      port: db.port,
-      secure: db.secure || db.port === 465,
-      user: db.username,
-      pass: db.password,
-      from: db.fromName ? `${db.fromName} <${db.fromEmail}>` : db.fromEmail,
-    };
+    if (!isUsableSmtpHost(db.host)) {
+      console.warn(
+        `[EMAIL] Ignoring placeholder SMTP host "${db.host}". Update Admin → Settings → Email.`
+      );
+      // Soft-disable so OTP/login stop hitting a fake host
+      await prisma.smtpSettings
+        .update({ where: { id: db.id }, data: { isActive: false } })
+        .catch(() => null);
+    } else {
+      return {
+        host: db.host.trim(),
+        port: db.port,
+        secure: db.secure || db.port === 465,
+        user: db.username,
+        pass: db.password,
+        from: db.fromName ? `${db.fromName} <${db.fromEmail}>` : db.fromEmail,
+      };
+    }
   }
 
-  if (!process.env.EMAIL_SERVER_HOST) return null;
+  const envHost = process.env.EMAIL_SERVER_HOST?.trim() || "";
+  if (!envHost || !isUsableSmtpHost(envHost)) return null;
 
   return {
-    host: process.env.EMAIL_SERVER_HOST,
+    host: envHost,
     port: Number(process.env.EMAIL_SERVER_PORT ?? 587),
     secure: Number(process.env.EMAIL_SERVER_PORT) === 465,
     user: process.env.EMAIL_SERVER_USER ?? "",
@@ -147,15 +175,21 @@ function assertOtpEmailSent(
   kind: string
 ) {
   if (!result.success) {
+    const detail = result.message ?? "";
+    if (/EBUSY|ENOTFOUND|getaddrinfo|example\.com/i.test(detail)) {
+      throw new Error(
+        `Failed to send ${kind} OTP: SMTP host is invalid or unreachable. Open Admin → Settings → Email and save a real host (e.g. smtp.gmail.com), not smtp.example.com.`
+      );
+    }
     throw new Error(
-      result.message
-        ? `Failed to send ${kind} OTP: ${result.message}`
+      detail
+        ? `Failed to send ${kind} OTP: ${detail}`
         : `Failed to send ${kind} OTP email`
     );
   }
   if (result.logged) {
     throw new Error(
-      "SMTP is not configured. Save email settings in Admin → Settings → Email."
+      "SMTP is not configured. Save a real mail server in Admin → Settings → Email (host like smtp.gmail.com), then try again."
     );
   }
 }

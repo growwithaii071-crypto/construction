@@ -3,6 +3,7 @@ import { UserRole } from "@/generated/prisma";
 import prisma from "@/lib/prisma";
 import Link from "next/link";
 import { SmtpSettingsForm } from "@/components/admin/smtp-settings-form";
+import { isUsableSmtpHost } from "@/lib/email";
 import { ArrowLeft, Mail, Mails } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -106,6 +107,15 @@ export default async function EmailSettingsPage() {
       {loadError && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {loadError}
+        </div>
+      )}
+
+      {smtp && !isUsableSmtpHost(smtp.host) && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Saved host <span className="font-mono font-semibold">{smtp.host}</span> is a
+          placeholder and will not send mail. Replace it with a real SMTP host (e.g.{" "}
+          <span className="font-mono">smtp.gmail.com</span>), save, then use{" "}
+          <strong>Test connection</strong>.
         </div>
       )}
 
