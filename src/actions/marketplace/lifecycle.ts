@@ -40,8 +40,11 @@ export async function startJobAction(jobId: string) {
   const job = await loadJobForTrader(jobId, traderId);
   if (!job) return { success: false as const, message: "Job not found." };
 
-  // Client must approve quote AND pay first → FUNDED, then trader can start.
-  if (job.status !== MarketplaceJobStatus.FUNDED) {
+  const canStartWithoutPay =
+    job.status === MarketplaceJobStatus.AWARDED && job.payOnComplete === true;
+  const canStartFunded = job.status === MarketplaceJobStatus.FUNDED;
+
+  if (!canStartFunded && !canStartWithoutPay) {
     return {
       success: false as const,
       message:

@@ -12,6 +12,7 @@ import { FlowBadge } from "@/components/marketplace/flow-badge";
 import { maintainLiveInvitations } from "@/lib/matching";
 import { CancelJobButton } from "@/components/marketplace/cancel-job-button";
 import { AcceptQuotePanel } from "@/components/marketplace/accept-quote-panel";
+import { RequestQuoteChangesForm } from "@/components/marketplace/request-quote-changes-form";
 import { CustomerJobActions } from "@/components/marketplace/job-lifecycle-actions";
 import {
   RaiseDisputeForm,
@@ -332,12 +333,20 @@ export default async function CustomerJobDetailPage({
                       £{q.amount.toLocaleString("en-GB")}
                     </p>
                     {canAccept && q.status === QuoteStatus.SUBMITTED && (
-                      <Link
-                        href={`/customer/jobs/${job.id}?accept=${q.id}`}
-                        className="mt-1 inline-flex text-xs font-bold text-orange-600 hover:text-orange-700"
-                      >
-                        Review &amp; accept →
-                      </Link>
+                      <div className="mt-1 flex flex-col items-end gap-1">
+                        <Link
+                          href={`/customer/jobs/${job.id}?accept=${q.id}`}
+                          className="inline-flex text-xs font-bold text-orange-600 hover:text-orange-700"
+                        >
+                          Review &amp; accept →
+                        </Link>
+                        <RequestQuoteChangesForm quoteId={q.id} />
+                      </div>
+                    )}
+                    {q.status === QuoteStatus.CHANGES_REQUESTED && (
+                      <p className="mt-1 text-[11px] font-semibold text-amber-700">
+                        Waiting for trader to update quote
+                      </p>
                     )}
                   </div>
                 </div>
@@ -346,12 +355,42 @@ export default async function CustomerJobDetailPage({
           </ul>
         )}
 
-        {(job.status === "AWARDED" || job.status === "AWAITING_PAYMENT") && (
+        {(job.status === "AWARDED" || job.status === "AWAITING_PAYMENT") &&
+          !job.payOnComplete && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-100 bg-orange-50 px-4 py-3 text-sm text-[#0B2A4A]">
             <div>
               <p className="font-bold">Pay via Stripe — full or in parts</p>
               <p className="mt-0.5 text-xs text-[#0B2A4A]/80">
                 Trader success fee is taken on the first payment only. Remaining balance: £
+                {remaining.toLocaleString("en-GB", { minimumFractionDigits: 2 })}
+              </p>
+            </div>
+            <Link
+              href={`/customer/jobs/${job.id}/pay`}
+              className="inline-flex h-10 items-center rounded-xl bg-orange-500 px-4 text-sm font-bold text-white hover:bg-orange-600"
+            >
+              Pay now →
+            </Link>
+          </div>
+        )}
+
+        {job.status === "AWARDED" && job.payOnComplete && (
+          <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+            <p className="font-bold">Pay when work is complete</p>
+            <p className="mt-0.5 text-xs text-emerald-900/80">
+              The trader can start now. You’ll be asked to pay after the job is marked complete.
+            </p>
+          </div>
+        )}
+
+        {(job.status === "COMPLETED" || job.status === "IN_PROGRESS") &&
+          job.payOnComplete &&
+          remaining > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-100 bg-orange-50 px-4 py-3 text-sm text-[#0B2A4A]">
+            <div>
+              <p className="font-bold">Payment due</p>
+              <p className="mt-0.5 text-xs text-[#0B2A4A]/80">
+                Remaining balance: £
                 {remaining.toLocaleString("en-GB", { minimumFractionDigits: 2 })}
               </p>
             </div>

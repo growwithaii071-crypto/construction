@@ -76,6 +76,7 @@ export default async function JobPayPage({
     MarketplaceJobStatus.AWARDED,
     MarketplaceJobStatus.FUNDED,
     MarketplaceJobStatus.IN_PROGRESS,
+    MarketplaceJobStatus.COMPLETED,
   ].includes(job.status as never);
 
   if (!canPay || remaining <= 0) {

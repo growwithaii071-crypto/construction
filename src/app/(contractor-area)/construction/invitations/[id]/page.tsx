@@ -3,11 +3,13 @@ import { UserRole, InvitationStatus, QuoteStatus } from "@/generated/prisma";
 import prisma from "@/lib/prisma";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, BadgeCheck } from "lucide-react";
+import { ArrowLeft, MapPin, BadgeCheck, ShieldAlert } from "lucide-react";
 import { markInvitationViewedAction } from "@/actions/marketplace/jobs";
 import { DeclineInvitationButton } from "@/components/marketplace/decline-invitation-button";
 import { SubmitQuoteForm } from "@/components/marketplace/submit-quote-form";
+import { UpdateQuoteForm } from "@/components/marketplace/update-quote-form";
 import { getTraderQuoteAccess } from "@/lib/trader-billing";
+import { getTraderVerification } from "@/lib/trader-verification";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Invitation — HomeCreww" };
@@ -33,7 +35,14 @@ export default async function InvitationDetailPage({
     where: {
       jobId: inv.jobId,
       traderId: session.user.id,
-      status: { in: [QuoteStatus.SUBMITTED, QuoteStatus.ACCEPTED, QuoteStatus.NOT_SELECTED] },
+      status: {
+        in: [
+          QuoteStatus.SUBMITTED,
+          QuoteStatus.CHANGES_REQUESTED,
+          QuoteStatus.ACCEPTED,
+          QuoteStatus.NOT_SELECTED,
+        ],
+      },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -42,7 +51,11 @@ export default async function InvitationDetailPage({
     inv.status as typeof InvitationStatus.SENT
   );
 
-  const access = await getTraderQuoteAccess(session.user.id!);
+  const [access, verification] = await Promise.all([
+    getTraderQuoteAccess(session.user.id!),
+    getTraderVerification(session.user.id!),
+  ]);
+  const verified = verification?.verified === true;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 p-4 lg:p-6">
@@ -95,19 +108,19 @@ export default async function InvitationDetailPage({
                 : "Credits required to quote"}
           </p>
           <p className="mt-1 text-blue-800/80">
-            Platform commission is due only if the customer accepts your quote.
-            {!access.canQuote && (
-              <>
-                {" "}
-                <Link href="/construction/billing" className="font-bold underline">
-                  Buy credits or subscribe →
-                </Link>
-              </>
-            )}
+            You can review this job now. Quoting requires Stripe verification
+            {access.canQuote ? "" : " and credits/subscription"}.
           </p>
         </div>
 
-        {existingQuote ? (
+        {existingQuote?.status === QuoteStatus.CHANGES_REQUESTED ? (
+          <UpdateQuoteForm
+            quoteId={existingQuote.id}
+            currentAmount={existingQuote.amount}
+            currentScope={existingQuote.scope}
+            changeRequestNote={existingQuote.changeRequestNote}
+          />
+        ) : existingQuote ? (
           <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
             <p className="font-semibold">
               Your quote: £{existingQuote.amount.toLocaleString("en-GB")}
@@ -120,7 +133,24 @@ export default async function InvitationDetailPage({
         ) : (
           isLive && (
             <>
-              {access.canQuote ? (
+              {!verified ? (
+                <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                  <p className="flex items-center gap-2 font-bold">
+                    <ShieldAlert className="h-4 w-4" />
+                    Verify to send a quote
+                  </p>
+                  <p className="mt-1 text-amber-900/90">
+                    You received this job request. Complete Stripe Connect verification (and fee
+                    card) before you can submit a quote.
+                  </p>
+                  <Link
+                    href="/construction/payouts"
+                    className="mt-3 inline-flex h-10 items-center rounded-xl bg-orange-500 px-4 text-sm font-bold text-white hover:bg-orange-600"
+                  >
+                    Verify payouts →
+                  </Link>
+                </div>
+              ) : access.canQuote ? (
                 <SubmitQuoteForm invitationId={inv.id} />
               ) : (
                 <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">

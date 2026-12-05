@@ -46,6 +46,20 @@ export async function submitQuoteAction(formData: FormData) {
     };
   }
 
+  const { assertTraderVerified } = await import("@/lib/trader-verification");
+  try {
+    await assertTraderVerified(traderId);
+  } catch (err) {
+    return {
+      success: false as const,
+      code: "NEED_VERIFY" as const,
+      message:
+        err instanceof Error
+          ? err.message
+          : "Complete Stripe verification before quoting.",
+    };
+  }
+
   const parsed = SubmitQuoteSchema.safeParse({
     invitationId: formData.get("invitationId"),
     amount: formData.get("amount"),
@@ -241,12 +255,15 @@ export async function getQuotePricePreviewAction(quoteId: string) {
 const AcceptSchema = z.object({
   quoteId: z.string().min(1),
   confirmExpired: z.enum(["true", "false"]).optional(),
+  /** pay_now = fund before start; pay_later = work first, pay when complete */
+  paymentTiming: z.enum(["pay_now", "pay_later"]).default("pay_now"),
 });
 
 /**
  * Accept quote:
- * Client accepts → job AWARDED → client pays via Stripe Checkout → FUNDED → trader starts work.
- * Platform commission is taken as application_fee on the client payment (Connect auto-split).
+ * Client accepts → job AWARDED.
+ * pay_now → client pays → FUNDED → trader starts.
+ * pay_later → trader can start from AWARDED; client pays when work is complete.
  */
 export async function acceptQuoteAction(formData: FormData) {
   const session = await requireAuth([UserRole.CLIENT]);
@@ -255,6 +272,7 @@ export async function acceptQuoteAction(formData: FormData) {
   const parsed = AcceptSchema.safeParse({
     quoteId: formData.get("quoteId"),
     confirmExpired: formData.get("confirmExpired") || undefined,
+    paymentTiming: formData.get("paymentTiming") || "pay_now",
   });
 
   if (!parsed.success) {
@@ -262,6 +280,7 @@ export async function acceptQuoteAction(formData: FormData) {
   }
 
   const quoteId = parsed.data.quoteId;
+  const payOnComplete = parsed.data.paymentTiming === "pay_later";
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -274,7 +293,10 @@ export async function acceptQuoteAction(formData: FormData) {
         throw new Error("Quote not found.");
       }
 
-      if (quote.status !== QuoteStatus.SUBMITTED) {
+      if (
+        quote.status !== QuoteStatus.SUBMITTED &&
+        quote.status !== QuoteStatus.CHANGES_REQUESTED
+      ) {
         throw new Error("This quote cannot be accepted.");
       }
 
@@ -310,7 +332,7 @@ export async function acceptQuoteAction(formData: FormData) {
         where: {
           jobId: quote.jobId,
           id: { not: quote.id },
-          status: QuoteStatus.SUBMITTED,
+          status: { in: [QuoteStatus.SUBMITTED, QuoteStatus.CHANGES_REQUESTED] },
         },
         data: { status: QuoteStatus.NOT_SELECTED },
       });
@@ -331,6 +353,7 @@ export async function acceptQuoteAction(formData: FormData) {
           status: MarketplaceJobStatus.AWARDED,
           protectionStatus: ProtectionStatus.UNDECIDED,
           acceptedQuoteId: quote.id,
+          payOnComplete,
         },
       });
 
@@ -396,7 +419,9 @@ export async function acceptQuoteAction(formData: FormData) {
     void createNotification({
       userId: result.traderId,
       title: "Your quote was accepted!",
-      message: `“${result.jobTitle}” — waiting for the client to pay. You can start work after payment.`,
+      message: payOnComplete
+        ? `“${result.jobTitle}” — client will pay when work is complete. You can start work now.`
+        : `“${result.jobTitle}” — waiting for the client to pay. You can start work after payment.`,
       type: "SUCCESS",
       link: `/construction/jobs/${result.jobId}`,
     });
@@ -412,7 +437,10 @@ export async function acceptQuoteAction(formData: FormData) {
       jobId: result.jobId,
       quoteId: result.quoteId,
       commission: result.commission,
-      message: "Quote accepted. Pay now to fund the job — then the trader can start work.",
+      payOnComplete,
+      message: payOnComplete
+        ? "Quote accepted. The trader can start now — you’ll pay when the work is complete."
+        : "Quote accepted. Pay now to fund the job — then the trader can start work.",
     };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Could not accept quote.";
@@ -426,4 +454,148 @@ export async function acceptQuoteAction(formData: FormData) {
     console.error("[ACCEPT_QUOTE]", err);
     return { success: false as const, message: msg };
   }
+}
+
+const RequestChangesSchema = z.object({
+  quoteId: z.string().min(1),
+  note: z
+    .string()
+    .trim()
+    .min(5, "Please explain what you’d like changed (min 5 characters).")
+    .max(2000),
+});
+
+/** Homeowner asks trader to revise a submitted quote. */
+export async function requestQuoteChangesAction(formData: FormData) {
+  const session = await requireAuth([UserRole.CLIENT]);
+  const parsed = RequestChangesSchema.safeParse({
+    quoteId: formData.get("quoteId"),
+    note: formData.get("note"),
+  });
+  if (!parsed.success) {
+    return {
+      success: false as const,
+      message: parsed.error.issues[0]?.message ?? "Invalid input",
+    };
+  }
+
+  const quote = await prisma.quote.findUnique({
+    where: { id: parsed.data.quoteId },
+    include: { job: true, trader: { select: { id: true, name: true } } },
+  });
+  if (!quote || quote.job.clientId !== session.user.id) {
+    return { success: false as const, message: "Quote not found." };
+  }
+  if (
+    quote.status !== QuoteStatus.SUBMITTED &&
+    quote.status !== QuoteStatus.CHANGES_REQUESTED
+  ) {
+    return { success: false as const, message: "This quote cannot be modified." };
+  }
+  if (
+    quote.job.status !== MarketplaceJobStatus.OPEN &&
+    quote.job.status !== MarketplaceJobStatus.QUOTES_RECEIVED
+  ) {
+    return { success: false as const, message: "This job is no longer open for quote changes." };
+  }
+
+  await prisma.quote.update({
+    where: { id: quote.id },
+    data: {
+      status: QuoteStatus.CHANGES_REQUESTED,
+      changeRequestNote: parsed.data.note,
+    },
+  });
+
+  void createNotification({
+    userId: quote.traderId,
+    title: "Quote changes requested",
+    message: `The homeowner asked you to revise your quote for “${quote.job.title}”.`,
+    type: "WARNING",
+    link: `/construction/invitations`,
+  });
+
+  revalidatePath(`/customer/jobs/${quote.jobId}`);
+  revalidatePath("/construction/invitations");
+  revalidatePath(`/construction/jobs/${quote.jobId}`);
+
+  return {
+    success: true as const,
+    message: "Change request sent. The trader can update their quote.",
+  };
+}
+
+const UpdateQuoteSchema = z.object({
+  quoteId: z.string().min(1),
+  amount: z.coerce.number().positive("Quote amount must be greater than 0"),
+  scope: z.string().max(4000).optional(),
+});
+
+/** Trader updates quote after homeowner requested changes. */
+export async function updateQuoteAction(formData: FormData) {
+  const session = await requireAuth([UserRole.CONTRACTOR]);
+  const traderId = session.user.id!;
+
+  const parsed = UpdateQuoteSchema.safeParse({
+    quoteId: formData.get("quoteId"),
+    amount: formData.get("amount"),
+    scope: formData.get("scope") || undefined,
+  });
+  if (!parsed.success) {
+    return {
+      success: false as const,
+      message: parsed.error.issues[0]?.message ?? "Invalid input",
+    };
+  }
+
+  const quote = await prisma.quote.findUnique({
+    where: { id: parsed.data.quoteId },
+    include: { job: true },
+  });
+  if (!quote || quote.traderId !== traderId) {
+    return { success: false as const, message: "Quote not found." };
+  }
+  if (quote.status !== QuoteStatus.CHANGES_REQUESTED) {
+    return {
+      success: false as const,
+      message: "You can only update a quote after the homeowner requests changes.",
+    };
+  }
+
+  const config = await getPricingConfig();
+  const validUntil = new Date();
+  validUntil.setDate(validUntil.getDate() + config.quoteValidDays);
+
+  await prisma.quote.update({
+    where: { id: quote.id },
+    data: {
+      amount: parsed.data.amount,
+      scope: parsed.data.scope || quote.scope,
+      status: QuoteStatus.SUBMITTED,
+      changeRequestNote: null,
+      validUntil,
+    },
+  });
+
+  void notifyUserWithEmail({
+    userId: quote.job.clientId,
+    title: "Updated quote received",
+    message: `The trader updated their quote for “${quote.job.title}” to ${formatMoney(parsed.data.amount)}.`,
+    type: "SUCCESS",
+    link: `/customer/jobs/${quote.jobId}`,
+    emailKey: "marketplace_quote_received",
+    emailVars: {
+      jobTitle: quote.job.title,
+      amount: formatMoney(parsed.data.amount),
+    },
+  });
+
+  revalidatePath(`/customer/jobs/${quote.jobId}`);
+  revalidatePath("/construction/invitations");
+  revalidatePath(`/construction/jobs/${quote.jobId}`);
+
+  return {
+    success: true as const,
+    message: "Updated quote sent to the homeowner.",
+  };
 }

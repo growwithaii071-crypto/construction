@@ -140,8 +140,11 @@ export function PostJobForm({
       } catch {
         /* ignore */
       }
+      // Guest submit → register first; after signup, resume posts the draft job
       const next = `/post-job?resume=1`;
-      router.push(`/login?callbackUrl=${encodeURIComponent(next)}`);
+      router.push(
+        `/customer/register?callbackUrl=${encodeURIComponent(next)}`
+      );
       return;
     }
 

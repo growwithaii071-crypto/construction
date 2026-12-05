@@ -989,6 +989,8 @@ enum InvitationStatus {
 
 enum QuoteStatus {
   SUBMITTED
+  /// Homeowner asked trader to revise amount/scope
+  CHANGES_REQUESTED
   ACCEPTED
   NOT_SELECTED
   WITHDRAWN
@@ -1094,6 +1096,8 @@ model MarketplaceJob {
   serviceId        String?              @db.ObjectId
   /// Total paid so far (supports full or installment payments)
   amountPaid       Float                @default(0)
+  /// true = homeowner pays after work is complete; false = pay before trader starts
+  payOnComplete    Boolean              @default(false)
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 
@@ -1157,6 +1161,8 @@ model Quote {
   startDate   DateTime?
   validUntil  DateTime
   status      QuoteStatus @default(SUBMITTED)
+  /// Homeowner note when requesting a revised quote
+  changeRequestNote String?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 

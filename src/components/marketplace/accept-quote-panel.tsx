@@ -24,6 +24,9 @@ export function AcceptQuotePanel({
   const [pending, startTransition] = useTransition();
   const [confirmExpired, setConfirmExpired] = useState(false);
   const [needsExpiredConfirm, setNeedsExpiredConfirm] = useState(expired);
+  const [paymentTiming, setPaymentTiming] = useState<"pay_now" | "pay_later">(
+    "pay_now"
+  );
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -32,6 +35,7 @@ export function AcceptQuotePanel({
     setSuccess(null);
     const fd = new FormData();
     fd.set("quoteId", quoteId);
+    fd.set("paymentTiming", paymentTiming);
     if (confirmExpired) fd.set("confirmExpired", "true");
 
     startTransition(async () => {
@@ -46,7 +50,11 @@ export function AcceptQuotePanel({
         return;
       }
       setSuccess(res.message);
-      router.push(`/customer/jobs/${res.jobId}/pay`);
+      if (res.payOnComplete) {
+        router.push(`/customer/jobs/${res.jobId}`);
+      } else {
+        router.push(`/customer/jobs/${res.jobId}/pay`);
+      }
       router.refresh();
     });
   }
@@ -62,7 +70,7 @@ export function AcceptQuotePanel({
       <div>
         <h3 className="font-bold text-slate-900">Accept quote from {traderName}</h3>
         <p className="mt-1 text-sm text-slate-500">
-          Review the price preview, accept, then pay via Stripe. The trader can start after payment.
+          Choose when to pay, then approve. The trader is notified immediately.
         </p>
       </div>
 
@@ -102,11 +110,40 @@ export function AcceptQuotePanel({
             <span>{formatMoney(preview.protectionFee)}</span>
           </div>
         )}
-        <p className="pt-1 text-xs text-slate-400">
-          You pay the job value at checkout. The success fee is taken from the trader on the first
-          payment (not an extra charge to you). Terms {preview.termsVersion}
-          {preview.traderFeeLabel ? ` · ${preview.traderFeeLabel}` : ""}
-        </p>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-slate-800">Payment timing</p>
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+          <input
+            type="radio"
+            name="paymentTiming"
+            checked={paymentTiming === "pay_now"}
+            onChange={() => setPaymentTiming("pay_now")}
+            className="mt-1"
+          />
+          <span>
+            <span className="font-semibold text-slate-900">Pay now</span>
+            <span className="mt-0.5 block text-slate-500">
+              Fund the job before the trader starts work.
+            </span>
+          </span>
+        </label>
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+          <input
+            type="radio"
+            name="paymentTiming"
+            checked={paymentTiming === "pay_later"}
+            onChange={() => setPaymentTiming("pay_later")}
+            className="mt-1"
+          />
+          <span>
+            <span className="font-semibold text-slate-900">Pay when work is complete</span>
+            <span className="mt-0.5 block text-slate-500">
+              Trader can start now; you pay after the job is finished.
+            </span>
+          </span>
+        </label>
       </div>
 
       {needsExpiredConfirm && (
