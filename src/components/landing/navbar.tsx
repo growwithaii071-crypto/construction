@@ -22,8 +22,6 @@ function navLinks(isLoggedIn: boolean) {
     },
     { href: "/trades", label: "Services" },
     { href: "/about", label: "About Us" },
-    { href: "/privacy", label: "Privacy" },
-    { href: "/#how-it-works", label: "Help" },
   ];
 }
 
