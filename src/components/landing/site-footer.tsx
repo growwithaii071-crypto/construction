@@ -180,26 +180,6 @@ export function SiteFooter() {
               </div>
             </div>
 
-            <div className="mt-5">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
-                Follow us
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {SOCIAL_LINKS.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`HomeCreww on ${item.label}`}
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 text-sm font-semibold text-white/90 transition hover:border-orange-400/40 hover:bg-orange-500/10 hover:text-orange-300"
-                  >
-                    <span className="text-orange-400">{item.icon}</span>
-                    {item.label}
-                  </a>
-                ))}
-              </div>
-            </div>
           </div>
 
           {/* Link columns — compact, no large empty middle */}
