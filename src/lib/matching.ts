@@ -1,9 +1,10 @@
 import prisma from "@/lib/prisma";
 import { InvitationStatus, MarketplaceJobStatus, UserRole } from "@/generated/prisma";
 import { getPricingConfig } from "@/lib/pricing";
-import { createNotification } from "@/lib/notifications";
+import { notifyUserWithEmail } from "@/lib/marketplace-notify";
 import { computeVerified } from "@/lib/stripe";
 import { postcodesMatch } from "@/lib/uk-postcode";
+import { formatMoney } from "@/lib/money";
 
 export type MatchCandidate = {
   traderId: string;
@@ -190,12 +191,27 @@ export async function inviteTradersToJob(
     });
     created.push(c.traderId);
 
-    void createNotification({
+    const budgetLabel =
+      job.budgetMin != null || job.budgetMax != null
+        ? `${job.budgetMin != null ? formatMoney(job.budgetMin) : "—"} – ${
+            job.budgetMax != null ? formatMoney(job.budgetMax) : "—"
+          }`
+        : "Not specified";
+
+    void notifyUserWithEmail({
       userId: c.traderId,
       title: "New job invitation",
       message: `You’ve been invited to quote on “${job.title}” (${job.category}). Expires in ${config.invitationExpiryHours}h.`,
       type: "INFO",
       link: `/construction/invitations/${inv.id}`,
+      emailKey: "marketplace_job_invitation",
+      emailVars: {
+        jobTitle: job.title,
+        category: job.category,
+        location: job.location?.trim() || "UK",
+        budget: budgetLabel,
+        expiresHours: String(config.invitationExpiryHours),
+      },
     });
   }
 

@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
 import { revalidatePath } from "next/cache";
 import { getRoleHome } from "@/lib/role-home";
+import { filterNotificationsForRole } from "@/lib/notifications";
 
 function notificationsPathForRole(role?: string | null) {
   if (role === "CLIENT") return "/customer/notifications";
@@ -14,15 +15,18 @@ function notificationsPathForRole(role?: string | null) {
 export async function getMyNotificationsAction(limit = 20) {
   const session = await requireAuth();
   const userId = session.user.id;
+  const role = (session.user as { role?: string }).role;
 
-  const [items, unreadCount] = await Promise.all([
+  const [rawItems, unreadCount] = await Promise.all([
     prisma.notification.findMany({
       where: { userId },
       orderBy: { createdAt: "desc" },
-      take: limit,
+      take: Math.max(limit * 2, 40),
     }),
     prisma.notification.count({ where: { userId, isRead: false } }),
   ]);
+
+  const items = filterNotificationsForRole(rawItems, role).slice(0, limit);
 
   return { items, unreadCount };
 }

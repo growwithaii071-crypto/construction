@@ -2,7 +2,10 @@ import { requireAuth } from "@/lib/auth-utils";
 import { UserRole } from "@/generated/prisma";
 import prisma from "@/lib/prisma";
 import { NotificationsList } from "@/components/notifications/notifications-list";
-import { collapseDuplicateNotifications } from "@/lib/notifications";
+import {
+  collapseDuplicateNotifications,
+  filterNotificationsForRole,
+} from "@/lib/notifications";
 import { Bell } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -16,7 +19,9 @@ export default async function ContractorNotificationsPage() {
     orderBy: { createdAt: "desc" },
     take: 100,
   });
-  const items = collapseDuplicateNotifications(raw);
+  const items = collapseDuplicateNotifications(
+    filterNotificationsForRole(raw, UserRole.CONTRACTOR)
+  );
 
   const unread = items.filter((n) => !n.isRead).length;
 

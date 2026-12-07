@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { collapseDuplicateNotifications } from "@/lib/notifications";
+import {
+  collapseDuplicateNotifications,
+  filterNotificationsForRole,
+} from "@/lib/notifications";
 
 describe("collapseDuplicateNotifications (TC-033 / NOT-001)", () => {
   it("keeps one card per eventKey", () => {
@@ -54,5 +57,24 @@ describe("collapseDuplicateNotifications (TC-033 / NOT-001)", () => {
     ];
     const out = collapseDuplicateNotifications(items);
     expect(out.map((i) => i.id)).toEqual(["n1", "n3"]);
+  });
+});
+
+describe("filterNotificationsForRole", () => {
+  const items = [
+    { id: "1", link: "/customer/jobs/1" },
+    { id: "2", link: "/construction/invitations/2" },
+    { id: "3", link: null },
+    { id: "4", link: "/projects" },
+  ];
+
+  it("hides trader/admin links from customers", () => {
+    const out = filterNotificationsForRole(items, "CLIENT");
+    expect(out.map((i) => i.id)).toEqual(["1", "3"]);
+  });
+
+  it("hides customer links from traders", () => {
+    const out = filterNotificationsForRole(items, "CONTRACTOR");
+    expect(out.map((i) => i.id)).toEqual(["2", "3", "4"]);
   });
 });

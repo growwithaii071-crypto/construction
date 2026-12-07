@@ -8,6 +8,10 @@ import { uploadMessageAttachment } from "@/lib/upload";
 import { sendTemplateEmail } from "@/lib/email";
 import { getAppUrl } from "@/lib/app-url";
 import { createNotification } from "@/lib/notifications";
+import {
+  contactDetailsBlockedMessage,
+  containsContactDetails,
+} from "@/lib/chat-contact-guard";
 
 const CHAT_ALLOWED: ServiceRequestStatus[] = [
   ServiceRequestStatus.PENDING,
@@ -63,6 +67,9 @@ export async function sendMessageAction(formData: FormData) {
 
   if (!requestId) return { success: false as const, message: "Missing request." };
   if (text.length > 2000) return { success: false as const, message: "Message is too long." };
+  if (text && containsContactDetails(text)) {
+    return { success: false as const, message: contactDetailsBlockedMessage() };
+  }
 
   const hasFile = file instanceof File && file.size > 0;
   if (!text && !hasFile) {

@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
-import { sendTemplateEmail } from "@/lib/email";
 import { getAppUrl } from "@/lib/app-url";
-import { createNotification, notifyAdmins } from "@/lib/notifications";
+import { notifyAdmins } from "@/lib/notifications";
+import { notifyUserWithEmail } from "@/lib/marketplace-notify";
+import { formatMoney } from "@/lib/money";
+import {
+  contactDetailsBlockedMessage,
+  containsContactDetails,
+} from "@/lib/chat-contact-guard";
 
 export async function POST(req: NextRequest) {
   const session = await auth();
@@ -26,6 +31,14 @@ export async function POST(req: NextRequest) {
 
     if (!serviceId) {
       return NextResponse.json({ success: false, message: "Service ID is required." }, { status: 400 });
+    }
+
+    const firstBody = typeof message === "string" ? message.trim() : "";
+    if (firstBody && containsContactDetails(firstBody)) {
+      return NextResponse.json(
+        { success: false, message: contactDetailsBlockedMessage() },
+        { status: 400 }
+      );
     }
 
     const service = await prisma.service.findUnique({
@@ -71,7 +84,6 @@ export async function POST(req: NextRequest) {
     });
 
     // Seed first chat message so customer can continue the thread immediately
-    const firstBody = typeof message === "string" ? message.trim() : "";
     if (firstBody) {
       await prisma.message.create({
         data: {
@@ -82,25 +94,25 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    void sendTemplateEmail("service_request_created", service.contractor.email, {
-      contractorName: service.contractor.name,
-      clientName: session.user.name ?? "Client",
-      serviceTitle: service.title,
-      category: service.category ?? "—",
-      location: location || "—",
-      budget: budget ? `£${budget}` : "—",
-      message: message || "—",
-      requestsUrl: `${getAppUrl()}/construction/requests`,
-      messagesUrl: `${getAppUrl()}/construction/messages/${created.id}`,
-    }).catch(() => {});
-
     const clientName = session.user.name ?? "Client";
-    void createNotification({
+    void notifyUserWithEmail({
       userId: service.contractor.id,
       title: "New message from a customer",
       message: `${clientName} contacted you about “${service.title}”.`,
       type: "INFO",
       link: `/construction/messages/${created.id}`,
+      emailKey: "service_request_created",
+      emailVars: {
+        contractorName: service.contractor.name.split(" — ")[0] ?? service.contractor.name,
+        clientName,
+        serviceTitle: service.title,
+        category: service.category ?? "—",
+        location: location || "—",
+        budget: budget ? formatMoney(Number(budget)) : "—",
+        message: message || "—",
+        requestsUrl: `${getAppUrl()}/construction/requests`,
+        messagesUrl: `${getAppUrl()}/construction/messages/${created.id}`,
+      },
     });
 
     void notifyAdmins({

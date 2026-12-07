@@ -68,6 +68,16 @@ const TEMPLATE_META: Record<
     accent: "bg-indigo-50 text-indigo-700",
     group: "Chat",
   },
+  marketplace_job_invitation: {
+    icon: ClipboardList,
+    accent: "bg-orange-50 text-orange-700",
+    group: "Marketplace",
+  },
+  marketplace_new_quote: {
+    icon: BadgeCheck,
+    accent: "bg-emerald-50 text-emerald-700",
+    group: "Marketplace",
+  },
 };
 
 function metaFor(key: string) {

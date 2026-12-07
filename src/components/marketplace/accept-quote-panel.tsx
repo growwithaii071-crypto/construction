@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { acceptQuoteAction } from "@/actions/marketplace/quotes";
 import { formatMoney } from "@/lib/money";
-import { formatSuccessFeeBand, type PricePreview } from "@/lib/pricing";
+import type { PricePreview } from "@/lib/pricing";
 
 type Props = {
   quoteId: string;
@@ -59,9 +59,6 @@ export function AcceptQuotePanel({
     });
   }
 
-  const successFee = preview.traderSuccessFee;
-  const traderNet = Math.max(0, preview.quoteAmount - successFee);
-
   return (
     <div
       className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
@@ -87,19 +84,6 @@ export function AcceptQuotePanel({
         <div className="flex justify-between font-semibold text-slate-800">
           <span>Agreed job value</span>
           <span>{formatMoney(preview.quoteAmount)}</span>
-        </div>
-        <div className="flex justify-between text-slate-600">
-          <span>
-            Trader success fee
-            {preview.successFeeTier
-              ? ` · job ${formatSuccessFeeBand(preview.successFeeTier)}`
-              : ""}
-          </span>
-          <span>{formatMoney(successFee)}</span>
-        </div>
-        <div className="flex justify-between text-slate-600">
-          <span>Trader receives (after success fee)</span>
-          <span className="font-medium text-emerald-700">{formatMoney(traderNet)}</span>
         </div>
         {preview.protectionEnabled && (
           <div className="flex justify-between border-t border-slate-200/80 pt-2 text-slate-500">

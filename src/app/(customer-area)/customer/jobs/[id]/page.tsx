@@ -361,7 +361,7 @@ export default async function CustomerJobDetailPage({
             <div>
               <p className="font-bold">Pay via Stripe — full or in parts</p>
               <p className="mt-0.5 text-xs text-[#0B2A4A]/80">
-                Trader success fee is taken on the first payment only. Remaining balance: £
+                Remaining balance: £
                 {remaining.toLocaleString("en-GB", { minimumFractionDigits: 2 })}
               </p>
             </div>

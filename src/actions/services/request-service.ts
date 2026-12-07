@@ -5,9 +5,14 @@ import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
 import { UserRole } from "@/generated/prisma";
 import { revalidatePath } from "next/cache";
-import { sendTemplateEmail } from "@/lib/email";
+import { notifyAdmins } from "@/lib/notifications";
+import { notifyUserWithEmail } from "@/lib/marketplace-notify";
+import { formatMoney } from "@/lib/money";
 import { getAppUrl } from "@/lib/app-url";
-import { createNotification, notifyAdmins } from "@/lib/notifications";
+import {
+  contactDetailsBlockedMessage,
+  containsContactDetails,
+} from "@/lib/chat-contact-guard";
 
 const RequestServiceSchema = z.object({
   serviceId: z.string().min(1),
@@ -24,6 +29,13 @@ export async function requestServiceAction(formData: unknown) {
   const parsed = RequestServiceSchema.safeParse(formData);
   if (!parsed.success) {
     return { success: false, message: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  if (
+    parsed.data.message?.trim() &&
+    containsContactDetails(parsed.data.message)
+  ) {
+    return { success: false, message: contactDetailsBlockedMessage() };
   }
 
   try {
@@ -61,23 +73,24 @@ export async function requestServiceAction(formData: unknown) {
     });
 
     const clientName = session.user.name ?? "Client";
-    void sendTemplateEmail("service_request_created", service.contractor.email, {
-      contractorName: service.contractor.name,
-      clientName,
-      serviceTitle: service.title,
-      category: service.category ?? "—",
-      location: parsed.data.location || "—",
-      budget: parsed.data.budget != null ? `£${parsed.data.budget}` : "—",
-      message: parsed.data.message || "—",
-      requestsUrl: `${getAppUrl()}/construction/requests`,
-    }).catch(() => {});
-
-    void createNotification({
+    void notifyUserWithEmail({
       userId: service.contractor.id,
       title: "New service request",
       message: `${clientName} requested “${service.title}”.`,
       type: "INFO",
       link: "/construction/requests",
+      emailKey: "service_request_created",
+      emailVars: {
+        contractorName: service.contractor.name.split(" — ")[0] ?? service.contractor.name,
+        clientName,
+        serviceTitle: service.title,
+        category: service.category ?? "—",
+        location: parsed.data.location || "—",
+        budget:
+          parsed.data.budget != null ? formatMoney(parsed.data.budget) : "—",
+        message: parsed.data.message || "—",
+        requestsUrl: `${getAppUrl()}/construction/requests`,
+      },
     });
 
     void notifyAdmins({

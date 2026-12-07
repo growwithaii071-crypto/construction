@@ -101,3 +101,34 @@ export function collapseDuplicateNotifications<
   }
   return out;
 }
+
+/**
+ * Drop alerts that clearly belong to another portal (defense in depth).
+ * Notifications are already stored per userId — this only filters cross-link leaks.
+ */
+export function filterNotificationsForRole<
+  T extends { link: string | null },
+>(items: T[], role?: string | null): T[] {
+  if (!role) return items;
+
+  return items.filter((item) => {
+    const link = item.link ?? "";
+    if (!link) return true;
+
+    if (role === UserRole.CLIENT) {
+      if (link.startsWith("/construction")) return false;
+      if (link.startsWith("/dashboard") || link === "/projects" || link.startsWith("/projects/")) {
+        return false;
+      }
+      return true;
+    }
+
+    if (role === UserRole.CONTRACTOR) {
+      if (link.startsWith("/customer")) return false;
+      return true;
+    }
+
+    // Staff / admin: keep all of their own user-scoped alerts
+    return true;
+  });
+}

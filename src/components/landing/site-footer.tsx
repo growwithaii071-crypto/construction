@@ -30,7 +30,7 @@ const CONTRACTOR_LINKS = [
 ];
 
 const COMPANY_LINKS = [
-  { label: "About Us", href: "/#about" },
+  { label: "About Us", href: "/about" },
   { label: "Contact", href: "#contact" },
   { label: "Help", href: "/#how-it-works" },
   { label: "Home", href: "/" },
@@ -128,7 +128,6 @@ export function SiteFooter() {
                   href: "mailto:support@homecreww.com",
                 },
                 { icon: Phone, text: "+44 20 7946 0958", href: "tel:+442079460958" },
-                { icon: MapPin, text: "United Kingdom", href: "#" },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
@@ -144,6 +143,16 @@ export function SiteFooter() {
                   </a>
                 );
               })}
+              <div className="flex items-start gap-3 text-sm text-white/85">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-orange-400">
+                  <MapPin className="h-4 w-4" />
+                </span>
+                <address className="not-italic leading-relaxed">
+                  <span className="font-semibold text-white">Samaarav Ltd</span>
+                  <br />
+                  124 City Road, London, EC1V 2NX
+                </address>
+              </div>
             </div>
           </div>
 
@@ -240,7 +249,10 @@ export function SiteFooter() {
 
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-8 text-xs text-white/60 sm:flex-row">
-          <p>© {new Date().getFullYear()} HomeCreww. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} HomeCreww · Samaarav Ltd, 124 City Road,
+            London, EC1V 2NX
+          </p>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <Link href="#" className="transition hover:text-white">
               Privacy Policy

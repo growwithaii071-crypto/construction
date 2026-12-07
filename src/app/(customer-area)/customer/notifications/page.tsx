@@ -2,7 +2,10 @@ import { requireAuth } from "@/lib/auth-utils";
 import { UserRole } from "@/generated/prisma";
 import prisma from "@/lib/prisma";
 import { NotificationsList } from "@/components/notifications/notifications-list";
-import { collapseDuplicateNotifications } from "@/lib/notifications";
+import {
+  collapseDuplicateNotifications,
+  filterNotificationsForRole,
+} from "@/lib/notifications";
 import { Bell } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -17,7 +20,9 @@ export default async function CustomerNotificationsPage() {
     take: 100,
   });
   // TC-033 / NOT-001: one logical acceptance → one card (collapse legacy duplicates)
-  const items = collapseDuplicateNotifications(raw);
+  const items = collapseDuplicateNotifications(
+    filterNotificationsForRole(raw, UserRole.CLIENT)
+  );
 
   const unread = items.filter((n) => !n.isRead).length;
 

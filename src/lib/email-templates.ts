@@ -122,6 +122,35 @@ export const DEFAULT_EMAIL_TEMPLATES = [
     `,
   },
   {
+    key: "marketplace_job_invitation",
+    name: "New Job Invitation (to Trader)",
+    description: "Sent to trader when a homeowner posts a job they are matched to",
+    subject: "New job to quote: {{jobTitle}}",
+    variables: [
+      "userName",
+      "jobTitle",
+      "category",
+      "location",
+      "budget",
+      "expiresHours",
+      "actionUrl",
+      "appName",
+    ],
+    bodyHtml: `
+      <h2 style="color:#1e3a5f;margin:0 0 16px;">New job invitation</h2>
+      <p style="color:#555;line-height:1.6;">Hi {{userName}}, you’ve been invited to quote on <strong>{{jobTitle}}</strong>.</p>
+      <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;">
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Category</td><td style="padding:8px;border-bottom:1px solid #eee;">{{category}}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Location</td><td style="padding:8px;border-bottom:1px solid #eee;">{{location}}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Budget</td><td style="padding:8px;border-bottom:1px solid #eee;">{{budget}}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Expires</td><td style="padding:8px;border-bottom:1px solid #eee;">in {{expiresHours}} hours</td></tr>
+      </table>
+      <div style="text-align:center;margin:28px 0;">
+        <a href="{{actionUrl}}" style="background:#ea580c;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">View &amp; quote</a>
+      </div>
+    `,
+  },
+  {
     key: "marketplace_new_quote",
     name: "New Marketplace Quote",
     description: "Customer: trader submitted a quote",

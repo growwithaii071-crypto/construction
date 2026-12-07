@@ -21,7 +21,7 @@ function navLinks(isLoggedIn: boolean) {
       activePrefix: isLoggedIn ? "/customer/jobs" : "/post-job",
     },
     { href: "/trades", label: "Services" },
-    { href: "/#about", label: "About Us" },
+    { href: "/about", label: "About Us" },
     { href: "/#how-it-works", label: "Help" },
   ];
 }

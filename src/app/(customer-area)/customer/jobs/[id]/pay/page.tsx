@@ -7,8 +7,6 @@ import { ArrowLeft } from "lucide-react";
 import { HomeownerCheckoutButton } from "@/components/marketplace/homeowner-checkout-button";
 import { BilingualAlert } from "@/components/ui/bilingual-alert";
 import { formatMoney } from "@/lib/money";
-import { getPricingConfig } from "@/lib/pricing";
-import { buildConnectSplit } from "@/lib/connect-split";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Pay for job — HomeCreww" };
@@ -83,17 +81,9 @@ export default async function JobPayPage({
     redirect(`/customer/jobs/${job.id}`);
   }
 
-  const config = await getPricingConfig();
   const firstPayment =
     !(quote?.feeLedger?.status === FeeLedgerStatus.COLLECTED) &&
     !job.payments.some((p) => p.takesCommission);
-  const split =
-    quote != null
-      ? buildConnectSplit(remaining, config, {
-          takeCommission: firstPayment,
-          dealTotal,
-        })
-      : null;
   const traderReady = Boolean(
     quote?.trader.stripeAccountId &&
       quote.trader.stripeOnboardingDone &&
@@ -150,24 +140,6 @@ export default async function JobPayPage({
           </div>
         </div>
       </div>
-
-      {split && firstPayment && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-sm">
-          <h2 className="font-bold text-slate-900">First-payment success fee</h2>
-          <div className="mt-3 space-y-2">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Trader success fee (by job value)</span>
-              <span className="font-semibold text-[#0B2A4A]">
-                {formatMoney(split.applicationFee)}
-              </span>
-            </div>
-            <p className="text-xs text-slate-400">
-              Taken once on the first payment from the trader&apos;s share. Later installments go to
-              the trader with £0 platform fee.
-            </p>
-          </div>
-        </div>
-      )}
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <HomeownerCheckoutButton

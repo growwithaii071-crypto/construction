@@ -4,6 +4,10 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { sendMessageAction } from "@/actions/services/messages";
 import {
+  contactDetailsBlockedMessage,
+  containsContactDetails,
+} from "@/lib/chat-contact-guard";
+import {
   Loader2,
   Send,
   MessageCircle,
@@ -100,6 +104,11 @@ export function ChatThread({
     const body = text.trim();
     if ((!body && !file) || isPending) return;
 
+    if (body && containsContactDetails(body)) {
+      setError(contactDetailsBlockedMessage());
+      return;
+    }
+
     setError(null);
     const fd = new FormData();
     fd.set("requestId", requestId);
@@ -145,7 +154,9 @@ export function ChatThread({
         </div>
         <div>
           <p className="text-sm font-semibold text-gray-900">{otherPartyName}</p>
-          <p className="text-xs text-gray-400">Direct message · attachments up to 5 MB</p>
+          <p className="text-xs text-gray-400">
+            Keep chat on HomeCreww · no mobile or email sharing · attachments up to 5 MB
+          </p>
         </div>
       </div>
 

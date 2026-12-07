@@ -19,7 +19,7 @@ export function SiteHeader() {
           {[
             { href: "/#how-it-works", label: "How it works" },
             { href: "/services", label: "Services" },
-            { href: "/#about", label: "About" },
+            { href: "/about", label: "About" },
           ].map((link) => (
             <Link
               key={link.href}
@@ -62,7 +62,7 @@ export function SiteHeader() {
             {[
               { href: "/#how-it-works", label: "How it works" },
               { href: "/services", label: "Services" },
-              { href: "/#about", label: "About" },
+              { href: "/about", label: "About" },
               { href: "/", label: "Home" },
             ].map((link) => (
               <Link
