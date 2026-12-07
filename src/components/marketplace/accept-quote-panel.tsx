@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Loader2, AlertCircle, CheckCircle2, Shield } from "lucide-react";
 import { acceptQuoteAction } from "@/actions/marketplace/quotes";
 import { formatMoney } from "@/lib/money";
 import type { PricePreview } from "@/lib/pricing";
@@ -27,8 +27,16 @@ export function AcceptQuotePanel({
   const [paymentTiming, setPaymentTiming] = useState<"pay_now" | "pay_later">(
     "pay_now"
   );
+  /** Optional — off by default; customers add it for larger payments if they want cover */
+  const [wantProtection, setWantProtection] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const showProtection = preview.protectionEnabled && preview.protectionFee > 0;
+  const payTotal =
+    showProtection && wantProtection
+      ? preview.customerTotalProtected
+      : preview.quoteAmount;
 
   function onAccept() {
     setError(null);
@@ -36,6 +44,7 @@ export function AcceptQuotePanel({
     const fd = new FormData();
     fd.set("quoteId", quoteId);
     fd.set("paymentTiming", paymentTiming);
+    fd.set("wantProtection", showProtection && wantProtection ? "true" : "false");
     if (confirmExpired) fd.set("confirmExpired", "true");
 
     startTransition(async () => {
@@ -85,16 +94,46 @@ export function AcceptQuotePanel({
           <span>Agreed job value</span>
           <span>{formatMoney(preview.quoteAmount)}</span>
         </div>
-        {preview.protectionEnabled && (
-          <div className="flex justify-between border-t border-slate-200/80 pt-2 text-slate-500">
+        {showProtection && wantProtection && (
+          <div className="flex justify-between text-slate-600">
             <span>
-              Optional protection (
+              Payment protection (
               {(preview.protectionFeeRate * 100).toFixed(0)}%)
             </span>
             <span>{formatMoney(preview.protectionFee)}</span>
           </div>
         )}
+        <div className="flex justify-between border-t border-slate-200/80 pt-2 font-bold text-[#0B2A4A]">
+          <span>You pay</span>
+          <span>{formatMoney(payTotal)}</span>
+        </div>
       </div>
+
+      {showProtection && (
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+          <input
+            type="checkbox"
+            checked={wantProtection}
+            onChange={(e) => setWantProtection(e.target.checked)}
+            className="mt-1"
+            data-testid="accept-quote-protection"
+          />
+          <span>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+              <Shield className="h-3.5 w-3.5 text-orange-500" />
+              Add payment protection
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                Optional
+              </span>
+            </span>
+            <span className="mt-0.5 block text-slate-500">
+              Useful for larger jobs. Adds {formatMoney(preview.protectionFee)} (
+              {(preview.protectionFeeRate * 100).toFixed(0)}%) — skip it if you
+              don&apos;t need the extra cover.
+            </span>
+          </span>
+        </label>
+      )}
 
       <div className="space-y-2">
         <p className="text-sm font-semibold text-slate-800">Payment timing</p>
@@ -174,7 +213,7 @@ export function AcceptQuotePanel({
             Accepting…
           </>
         ) : (
-          `Accept quote · ${formatMoney(preview.quoteAmount)}`
+          `Accept quote · ${formatMoney(payTotal)}`
         )}
       </button>
     </div>

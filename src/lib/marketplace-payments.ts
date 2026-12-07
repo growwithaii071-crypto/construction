@@ -93,7 +93,12 @@ export async function markMarketplacePaymentSucceeded(opts: {
     traderNet = traderNet ?? split.traderNet;
   }
 
-  const nextPaid = Math.round(((payment.job.amountPaid ?? 0) + payment.customerTotal) * 100) / 100;
+  // Job balance only — protection fee is a platform add-on, not part of the agreed job total
+  const jobCredit = Math.max(
+    0,
+    Math.round((payment.customerTotal - (payment.protectionFee || 0)) * 100) / 100
+  );
+  const nextPaid = Math.round(((payment.job.amountPaid ?? 0) + jobCredit) * 100) / 100;
 
   await prisma.$transaction(async (tx) => {
     await tx.marketplacePayment.update({
@@ -323,7 +328,21 @@ export async function ensurePaymentIntent(paymentId: string, clientUserId: strin
   }
 
   const config = await getPricingConfig();
-  const split = buildConnectSplit(quote.amount, config);
+  const jobCharge = quote.amount;
+  const protectionFee =
+    payment.protectionOptedIn && config.protectionFeeEnabled
+      ? Math.max(0, payment.protectionFee || 0)
+      : 0;
+  const customerTotal =
+    Math.round((jobCharge + protectionFee + Number.EPSILON) * 100) / 100;
+  const split = buildConnectSplit(jobCharge, config, {
+    takeCommission: true,
+    dealTotal: jobCharge,
+  });
+  const platformFee =
+    Math.round((split.applicationFee + protectionFee + Number.EPSILON) * 100) / 100;
+  const chargePence = Math.round(customerTotal * 100);
+  const applicationFeePence = Math.round(platformFee * 100);
   const stripe = getStripe();
 
   if (payment.stripePaymentIntentId) {
@@ -337,7 +356,7 @@ export async function ensurePaymentIntent(paymentId: string, clientUserId: strin
     }
     if (
       existing.metadata?.buildproAutoSplit === "1" &&
-      existing.amount === split.chargePence &&
+      existing.amount === chargePence &&
       (existing.status === "requires_payment_method" ||
         existing.status === "requires_confirmation" ||
         existing.status === "requires_action")
@@ -345,7 +364,7 @@ export async function ensurePaymentIntent(paymentId: string, clientUserId: strin
       return {
         clientSecret: existing.client_secret!,
         paymentIntentId: existing.id,
-        amount: split.charge,
+        amount: customerTotal,
         split,
       };
     }
@@ -372,11 +391,11 @@ export async function ensurePaymentIntent(paymentId: string, clientUserId: strin
 
   const intent = await stripe.paymentIntents.create(
     {
-      amount: split.chargePence,
+      amount: chargePence,
       currency: STRIPE_CURRENCY,
       customer: customerId,
       automatic_payment_methods: { enabled: true },
-      application_fee_amount: split.applicationFeePence,
+      application_fee_amount: applicationFeePence > 0 ? applicationFeePence : undefined,
       transfer_data: {
         destination: quote.trader.stripeAccountId,
       },
@@ -387,16 +406,19 @@ export async function ensurePaymentIntent(paymentId: string, clientUserId: strin
         buildproJobId: payment.jobId,
         buildproQuoteId: payment.quoteId,
         buildproFeeLedgerId: quote.feeLedger?.id ?? "",
-        buildproApplicationFee: String(split.applicationFee),
+        buildproApplicationFee: String(platformFee),
         buildproTraderNet: String(split.traderNet),
         buildproCommissionRate: String(split.rate),
-        protectionOptedIn: String(payment.protectionOptedIn),
+        buildproProtectionFee: String(protectionFee),
+        protectionOptedIn: String(protectionFee > 0),
         termsVersion: payment.termsVersion,
       },
-      description: `HomeCreww job: ${payment.job.title} · ${split.label}`,
+      description: `HomeCreww job: ${payment.job.title} · ${split.label}${
+        protectionFee > 0 ? ` · protection ${formatMoney(protectionFee)}` : ""
+      }`,
     },
     {
-      idempotencyKey: `mpay_split_${payment.id}_${split.chargePence}_${split.applicationFeePence}`,
+      idempotencyKey: `mpay_split_${payment.id}_${chargePence}_${applicationFeePence}`,
     }
   );
 
@@ -404,7 +426,9 @@ export async function ensurePaymentIntent(paymentId: string, clientUserId: strin
     where: { id: payment.id },
     data: {
       stripePaymentIntentId: intent.id,
-      customerTotal: split.charge,
+      customerTotal,
+      protectionOptedIn: protectionFee > 0,
+      protectionFee,
       status: MarketplacePaymentStatus.REQUIRES_ACTION,
     },
   });
@@ -417,8 +441,10 @@ export async function ensurePaymentIntent(paymentId: string, clientUserId: strin
       actorId: clientUserId,
       after: {
         paymentIntentId: intent.id,
-        amount: split.charge,
-        applicationFee: split.applicationFee,
+        amount: customerTotal,
+        jobCharge,
+        protectionFee,
+        applicationFee: platformFee,
         traderNet: split.traderNet,
         destination: quote.trader.stripeAccountId,
       },
@@ -428,7 +454,7 @@ export async function ensurePaymentIntent(paymentId: string, clientUserId: strin
   return {
     clientSecret: intent.client_secret!,
     paymentIntentId: intent.id,
-    amount: split.charge,
+    amount: customerTotal,
     split,
   };
 }

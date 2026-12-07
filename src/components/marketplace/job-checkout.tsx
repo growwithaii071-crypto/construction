@@ -174,13 +174,13 @@ export function JobCheckout({
           {boot.protectionOptedIn ? (
             <div className="flex justify-between text-slate-600">
               <span className="inline-flex items-center gap-1">
-                <Shield className="h-3.5 w-3.5 text-orange-500" /> Protection fee
+                <Shield className="h-3.5 w-3.5 text-orange-500" /> Payment protection
               </span>
               <span>£{boot.protectionFee.toLocaleString("en-GB")}</span>
             </div>
           ) : (
             <p className="text-xs text-slate-400">
-              Unprotected — report-a-problem only, no refund guarantee.
+              No payment protection added — optional cover was skipped for this job.
             </p>
           )}
           <div className="flex justify-between border-t border-slate-100 pt-2 font-bold text-[#0B2A4A]">
@@ -188,7 +188,7 @@ export function JobCheckout({
             <span>£{boot.amount.toLocaleString("en-GB")}</span>
           </div>
           <p className="text-[11px] text-slate-400">
-            Protection choice locked · Terms {boot.termsVersion}
+            Protection is optional · Terms {boot.termsVersion}
           </p>
         </div>
       </div>

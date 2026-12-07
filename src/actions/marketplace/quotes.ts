@@ -257,6 +257,8 @@ const AcceptSchema = z.object({
   confirmExpired: z.enum(["true", "false"]).optional(),
   /** pay_now = fund before start; pay_later = work first, pay when complete */
   paymentTiming: z.enum(["pay_now", "pay_later"]).default("pay_now"),
+  /** Optional customer payment protection — off unless explicitly opted in */
+  wantProtection: z.enum(["true", "false"]).default("false"),
 });
 
 /**
@@ -273,6 +275,7 @@ export async function acceptQuoteAction(formData: FormData) {
     quoteId: formData.get("quoteId"),
     confirmExpired: formData.get("confirmExpired") || undefined,
     paymentTiming: formData.get("paymentTiming") || "pay_now",
+    wantProtection: formData.get("wantProtection") || "false",
   });
 
   if (!parsed.success) {
@@ -281,6 +284,7 @@ export async function acceptQuoteAction(formData: FormData) {
 
   const quoteId = parsed.data.quoteId;
   const payOnComplete = parsed.data.paymentTiming === "pay_later";
+  const wantProtection = parsed.data.wantProtection === "true";
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -347,11 +351,14 @@ export async function acceptQuoteAction(formData: FormData) {
         },
       });
 
+      const configForProtection = config.protectionFeeEnabled && wantProtection;
       await tx.marketplaceJob.update({
         where: { id: quote.jobId },
         data: {
           status: MarketplaceJobStatus.AWARDED,
-          protectionStatus: ProtectionStatus.UNDECIDED,
+          protectionStatus: configForProtection
+            ? ProtectionStatus.PROTECTED
+            : ProtectionStatus.UNPROTECTED,
           acceptedQuoteId: quote.id,
           payOnComplete,
         },

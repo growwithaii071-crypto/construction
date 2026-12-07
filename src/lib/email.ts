@@ -279,6 +279,7 @@ export async function sendTemplateEmail(
       appUrl: base,
       loginUrl: `${base}/login`,
       servicesUrl: `${base}/services`,
+      privacyUrl: `${base}/privacy`,
       ...vars,
     };
 
@@ -395,10 +396,12 @@ export async function sendPasswordResetOtpEmail(email: string, code: string) {
 }
 
 export async function sendWelcomeEmail(name: string, email: string) {
+  const base = getAppUrl();
   await sendTemplateEmail("welcome", email, {
     userName: name,
     userEmail: email,
-    loginUrl: `${getAppUrl()}/login`,
+    loginUrl: `${base}/login`,
+    privacyUrl: `${base}/privacy`,
   });
 }
 

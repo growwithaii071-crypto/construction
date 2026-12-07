@@ -13,6 +13,7 @@ import { ArrowLeft } from "lucide-react";
 import { HomeownerCheckoutButton } from "@/components/marketplace/homeowner-checkout-button";
 import { BilingualAlert } from "@/components/ui/bilingual-alert";
 import { formatMoney } from "@/lib/money";
+import { calcProtectionFee, getPricingConfig } from "@/lib/pricing";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Pay for request — HomeCreww" };
@@ -95,6 +96,12 @@ export default async function ServiceRequestPayPage({
       quote.trader.stripePayoutsEnabled
   );
 
+  const config = await getPricingConfig();
+  const protectionFee =
+    dealTotal > 0 ? calcProtectionFee(dealTotal, config, request.service.title) : 0;
+  const protectionAvailable = config.protectionFeeEnabled && protectionFee > 0;
+  const protectionOptedIn = job.protectionStatus === "PROTECTED";
+
   const returnPath = `/customer/requests/${request.id}/pay`;
 
   return (
@@ -109,8 +116,8 @@ export default async function ServiceRequestPayPage({
         </Link>
         <h1 className="mt-2 text-2xl font-bold text-slate-900">Secure checkout</h1>
         <p className="mt-1 text-sm text-slate-500">
-          {request.service.title} — pay in full or in parts. The trader success fee is taken on the
-          first payment only.
+          {request.service.title} — pay in full or in parts via Stripe. Optional payment
+          protection is available on the first payment.
         </p>
       </div>
 
@@ -143,9 +150,15 @@ export default async function ServiceRequestPayPage({
             <span className="font-semibold text-emerald-700">{formatMoney(amountPaid)}</span>
           </div>
           <div className="flex justify-between border-t border-slate-100 pt-2">
-            <span className="text-slate-500">Remaining</span>
+            <span className="text-slate-500">Job remaining</span>
             <span className="font-extrabold text-[#0B2A4A]">{formatMoney(remaining)}</span>
           </div>
+          {protectionAvailable && firstPayment && (
+            <div className="flex justify-between text-slate-500">
+              <span>Optional protection ({(config.protectionFeeRate * 100).toFixed(0)}%)</span>
+              <span>{protectionOptedIn ? formatMoney(protectionFee) : "Off"}</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -158,6 +171,10 @@ export default async function ServiceRequestPayPage({
           disabled={!traderReady}
           returnPath={returnPath}
           alreadyPaidPath="/customer/requests?paid=1"
+          protectionAvailable={protectionAvailable}
+          protectionOptedIn={protectionOptedIn}
+          protectionFee={protectionFee}
+          protectionRatePct={config.protectionFeeRate * 100}
         />
       </div>
     </div>

@@ -2,12 +2,13 @@ import prisma from "@/lib/prisma";
 import {
   MarketplaceJobStatus,
   MarketplacePaymentStatus,
+  ProtectionStatus,
   QuoteStatus,
   FeeLedgerStatus,
 } from "@/generated/prisma";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import { getAppUrl, withVercelProtectionBypass } from "@/lib/app-url";
-import { getPricingConfig } from "@/lib/pricing";
+import { calcProtectionFee, getPricingConfig } from "@/lib/pricing";
 import { STRIPE_CURRENCY, formatMoney } from "@/lib/money";
 import { markMarketplacePaymentSucceeded } from "@/lib/marketplace-payments";
 import { buildConnectSplit } from "@/lib/connect-split";
@@ -133,27 +134,42 @@ export async function createHomeownerCheckoutSession(
   const takeCommission = !commissionAlreadyTaken;
 
   const config = await getPricingConfig();
-  const split = buildConnectSplit(charge, config, {
+  const protectionOptedIn =
+    job.protectionStatus === ProtectionStatus.PROTECTED &&
+    config.protectionFeeEnabled &&
+    succeededCount === 0;
+  const protectionFee = protectionOptedIn
+    ? calcProtectionFee(dealTotal, config, job.category)
+    : 0;
+  /** Job value installment to Connect; protection fee stays with the platform */
+  const jobCharge = charge;
+  const customerTotal = round2(jobCharge + protectionFee);
+
+  const split = buildConnectSplit(jobCharge, config, {
     takeCommission,
     dealTotal,
   });
 
-  if (takeCommission && split.applicationFee > 0 && charge <= split.applicationFee) {
+  if (takeCommission && split.applicationFee > 0 && jobCharge <= split.applicationFee) {
     throw new Error(
       `First payment must be greater than the platform commission (${formatMoney(split.applicationFee)}). Pay at least ${formatMoney(round2(split.applicationFee + 1))}.`
     );
   }
 
   const sequence = succeededCount + 1;
+  const chargePence = Math.round(customerTotal * 100);
+  const applicationFeePence = Math.round(
+    (split.applicationFee + protectionFee) * 100
+  );
 
   const payment = await prisma.marketplacePayment.create({
     data: {
       jobId: job.id,
       quoteId: quote.id,
       quoteAmount: dealTotal,
-      customerTotal: split.charge,
-      protectionOptedIn: false,
-      protectionFee: 0,
+      customerTotal,
+      protectionOptedIn,
+      protectionFee,
       termsVersion: config.termsVersion,
       status: MarketplacePaymentStatus.PENDING,
       sequence,
@@ -202,9 +218,12 @@ export async function createHomeownerCheckoutSession(
   const base = getAppUrl();
   const feeLedgerId = quote.feeLedger?.id ?? "";
   const installmentLabel =
-    charge < remaining || amountPaid > 0
-      ? `Payment ${sequence} · ${formatMoney(charge)} of ${formatMoney(dealTotal)}`
-      : `Full payment · ${formatMoney(charge)}`;
+    jobCharge < remaining || amountPaid > 0
+      ? `Payment ${sequence} · ${formatMoney(jobCharge)} of ${formatMoney(dealTotal)}`
+      : `Full payment · ${formatMoney(jobCharge)}`;
+  const protectionNote =
+    protectionFee > 0 ? ` · protection ${formatMoney(protectionFee)}` : "";
+  const platformFeeTotal = round2(split.applicationFee + protectionFee);
 
   const safeReturn =
     returnPath &&
@@ -228,10 +247,10 @@ export async function createHomeownerCheckoutSession(
           quantity: 1,
           price_data: {
             currency: STRIPE_CURRENCY,
-            unit_amount: split.chargePence,
+            unit_amount: chargePence,
             product_data: {
               name: job.serviceRequest ? `Service: ${job.title}` : `Job: ${job.title}`,
-              description: `${installmentLabel} · ${split.label}`,
+              description: `${installmentLabel}${protectionNote} · ${split.label}`,
             },
           },
         },
@@ -247,14 +266,15 @@ export async function createHomeownerCheckoutSession(
         buildproJobId: job.id,
         buildproQuoteId: quote.id,
         buildproFeeLedgerId: feeLedgerId,
-        buildproApplicationFee: String(split.applicationFee),
+        buildproApplicationFee: String(platformFeeTotal),
         buildproTraderNet: String(split.traderNet),
         buildproCommissionRate: String(split.rate),
         buildproTakesCommission: split.takesCommission ? "1" : "0",
         buildproSequence: String(sequence),
+        buildproProtectionFee: String(protectionFee),
       },
       payment_intent_data: {
-        application_fee_amount: split.applicationFeePence > 0 ? split.applicationFeePence : undefined,
+        application_fee_amount: applicationFeePence > 0 ? applicationFeePence : undefined,
         transfer_data: {
           destination: trader.stripeAccountId,
         },
@@ -265,17 +285,18 @@ export async function createHomeownerCheckoutSession(
           buildproJobId: job.id,
           buildproQuoteId: quote.id,
           buildproFeeLedgerId: feeLedgerId,
-          buildproApplicationFee: String(split.applicationFee),
+          buildproApplicationFee: String(platformFeeTotal),
           buildproTraderNet: String(split.traderNet),
           buildproCommissionRate: String(split.rate),
           buildproTakesCommission: split.takesCommission ? "1" : "0",
           buildproSequence: String(sequence),
+          buildproProtectionFee: String(protectionFee),
         },
-        description: `HomeCreww job: ${job.title} · ${split.label}`,
+        description: `HomeCreww job: ${job.title} · ${split.label}${protectionNote}`,
       },
     },
     {
-      idempotencyKey: `checkout_split_${payment.id}_${split.chargePence}_${split.applicationFeePence}_${trader.stripeAccountId}`,
+      idempotencyKey: `checkout_split_${payment.id}_${chargePence}_${applicationFeePence}_${trader.stripeAccountId}`,
     }
   );
 
@@ -283,7 +304,7 @@ export async function createHomeownerCheckoutSession(
     where: { id: payment.id },
     data: {
       stripeCheckoutSessionId: session.id,
-      customerTotal: split.charge,
+      customerTotal,
       status: MarketplacePaymentStatus.REQUIRES_ACTION,
     },
   });
@@ -296,8 +317,10 @@ export async function createHomeownerCheckoutSession(
       actorId: clientUserId,
       after: {
         sessionId: session.id,
-        amount: split.charge,
-        applicationFee: split.applicationFee,
+        amount: customerTotal,
+        jobCharge,
+        protectionFee,
+        applicationFee: platformFeeTotal,
         traderNet: split.traderNet,
         rate: split.rate,
         sequence,
@@ -315,8 +338,8 @@ export async function createHomeownerCheckoutSession(
     alreadyPaid: false as const,
     url: session.url,
     sessionId: session.id,
-    amount: split.charge,
-    remaining: round2(remaining - split.charge),
+    amount: customerTotal,
+    remaining: round2(remaining - jobCharge),
     split,
   };
 }

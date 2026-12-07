@@ -31,6 +31,7 @@ const CONTRACTOR_LINKS = [
 
 const COMPANY_LINKS = [
   { label: "About Us", href: "/about" },
+  { label: "Privacy Notice", href: "/privacy" },
   { label: "Contact", href: "#contact" },
   { label: "Help", href: "/#how-it-works" },
   { label: "Home", href: "/" },
@@ -51,6 +52,27 @@ const TRUST = [
   { icon: BadgeCheck, label: "Secure messaging" },
   { icon: Clock3, label: "Quick quotes" },
 ];
+
+const SOCIAL_LINKS = [
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/homecreww24/",
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
+        <path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9Zm9.75 1.75a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.5Zm0 2A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5Z" />
+      </svg>
+    ),
+  },
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/profile.php?id=61597057294275",
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
+        <path d="M14 9h3V6h-3c-1.9 0-3.5 1.6-3.5 3.5V12H8v3h2.5v7h3v-7H16l.5-3H13.5v-1.5c0-.6.4-1 1-1Z" />
+      </svg>
+    ),
+  },
+] as const;
 
 export function SiteFooter() {
   return (
@@ -115,7 +137,10 @@ export function SiteFooter() {
             <div className="inline-flex rounded-xl bg-white px-2.5 py-2 shadow-sm">
               <BrandLogo size="md" />
             </div>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/75">
+            <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-orange-400">
+              Part of Samaarav Ltd
+            </p>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
               The UK platform connecting customers with trusted construction professionals —
               from plumbing and electrical to kitchens, roofing and more.
             </p>
@@ -152,6 +177,27 @@ export function SiteFooter() {
                   <br />
                   124 City Road, London, EC1V 2NX
                 </address>
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
+                Follow us
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {SOCIAL_LINKS.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`HomeCreww on ${item.label}`}
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 text-sm font-semibold text-white/90 transition hover:border-orange-400/40 hover:bg-orange-500/10 hover:text-orange-300"
+                  >
+                    <span className="text-orange-400">{item.icon}</span>
+                    {item.label}
+                  </a>
+                ))}
               </div>
             </div>
           </div>
@@ -250,18 +296,29 @@ export function SiteFooter() {
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-8 text-xs text-white/60 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} HomeCreww · Samaarav Ltd, 124 City Road,
-            London, EC1V 2NX
+            © {new Date().getFullYear()} HomeCreww · Part of Samaarav Ltd · 124 City
+            Road, London, EC1V 2NX
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            <Link href="#" className="transition hover:text-white">
-              Privacy Policy
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            {SOCIAL_LINKS.map((item) => (
+              <a
+                key={`bottom-${item.label}`}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-semibold text-white/70 transition hover:text-orange-400"
+              >
+                <span className="text-orange-400">{item.icon}</span>
+                {item.label}
+              </a>
+            ))}
+            <span className="hidden text-white/30 sm:inline">·</span>
+            <Link href="/privacy" className="transition hover:text-white">
+              Privacy Notice
             </Link>
             <Link href="#" className="transition hover:text-white">
               Terms of Service
             </Link>
-            <span className="hidden text-white/30 sm:inline">·</span>
-            <span className="text-white/55">Built for UK homes &amp; sites</span>
           </div>
         </div>
       </div>

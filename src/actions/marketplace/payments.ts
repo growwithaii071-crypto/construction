@@ -2,11 +2,89 @@
 
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-utils";
-import { UserRole, MarketplaceJobStatus, MarketplacePaymentStatus } from "@/generated/prisma";
+import {
+  UserRole,
+  MarketplaceJobStatus,
+  MarketplacePaymentStatus,
+  ProtectionStatus,
+} from "@/generated/prisma";
 import { ensurePaymentIntent } from "@/lib/marketplace-payments";
 import { createHomeownerCheckoutSession } from "@/lib/marketplace-checkout";
 import { isStripeConfigured } from "@/lib/stripe";
+import { getPricingConfig } from "@/lib/pricing";
 import { revalidatePath } from "next/cache";
+
+/**
+ * Customer can still toggle optional payment protection before the first successful payment.
+ * Stripe Checkout will include the protection fee when status is PROTECTED.
+ */
+export async function setJobProtectionAction(jobId: string, wantProtection: boolean) {
+  const session = await requireAuth([UserRole.CLIENT]);
+  const clientId = session.user.id!;
+
+  const job = await prisma.marketplaceJob.findUnique({
+    where: { id: jobId },
+    include: {
+      payments: {
+        where: { status: MarketplacePaymentStatus.SUCCEEDED },
+        take: 1,
+        select: { id: true },
+      },
+    },
+  });
+
+  if (!job || job.clientId !== clientId) {
+    return { success: false as const, message: "Job not found." };
+  }
+
+  if (job.payments.length > 0) {
+    return {
+      success: false as const,
+      message: "Protection can’t be changed after a payment has been made.",
+    };
+  }
+
+  const allowed = [
+    MarketplaceJobStatus.AWARDED,
+    MarketplaceJobStatus.AWAITING_PAYMENT,
+  ];
+  if (!allowed.includes(job.status as (typeof allowed)[number])) {
+    return { success: false as const, message: "This job can’t change protection now." };
+  }
+
+  const config = await getPricingConfig();
+  if (!config.protectionFeeEnabled) {
+    return { success: false as const, message: "Payment protection is not available." };
+  }
+
+  const protectionStatus = wantProtection
+    ? ProtectionStatus.PROTECTED
+    : ProtectionStatus.UNPROTECTED;
+
+  await prisma.marketplaceJob.update({
+    where: { id: jobId },
+    data: { protectionStatus },
+  });
+
+  const linked = await prisma.serviceRequest.findFirst({
+    where: { marketplaceJobId: jobId },
+    select: { id: true },
+  });
+
+  revalidatePath(`/customer/jobs/${jobId}`);
+  revalidatePath(`/customer/jobs/${jobId}/pay`);
+  if (linked?.id) {
+    revalidatePath(`/customer/requests/${linked.id}/pay`);
+  }
+
+  return {
+    success: true as const,
+    protectionStatus,
+    message: wantProtection
+      ? "Payment protection added. It will be included on your Stripe checkout."
+      : "Payment protection removed.",
+  };
+}
 
 /** Preferred: Stripe Checkout Session (hosted). Secret key never leaves the server. */
 export async function startHomeownerCheckoutAction(

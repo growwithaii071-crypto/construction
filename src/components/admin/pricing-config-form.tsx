@@ -168,7 +168,8 @@ export function PricingConfigForm({ initial }: { initial: PricingFormInitial }) 
             required
           />
           <p className="text-xs text-slate-400">
-            How many traders get invited to each job (shown on every band above).
+            How many traders get invited to each job. The next job in the same trade
+            rotates to other traders (round-robin), then cycles back.
           </p>
         </div>
         {/* Always charge by job-value success fee table */}

@@ -6,13 +6,18 @@ export const DEFAULT_EMAIL_TEMPLATES = [
     name: "Welcome Email",
     description: "Sent after a user registers successfully",
     subject: "Welcome to {{appName}}, {{userName}}!",
-    variables: ["userName", "userEmail", "appName", "loginUrl"],
+    variables: ["userName", "userEmail", "appName", "loginUrl", "privacyUrl"],
     bodyHtml: `
       <h2 style="color:#1e3a5f;margin:0 0 16px;">Welcome, {{userName}}!</h2>
       <p style="color:#555;line-height:1.6;">Your {{appName}} account is ready. Sign in to browse services, hire traders, or manage your business.</p>
       <div style="text-align:center;margin:32px 0;">
-        <a href="{{loginUrl}}" style="background:#7c3aed;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">Go to Login</a>
+        <a href="{{loginUrl}}" style="background:#ea580c;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">Go to Login</a>
       </div>
+      <p style="color:#666;font-size:13px;line-height:1.6;margin:24px 0 0;">
+        Please read our
+        <a href="{{privacyUrl}}" style="color:#ea580c;font-weight:600;">Privacy Notice</a>
+        — it explains what data we hold, why, our legitimate interests, where we got it, and how you can object or ask for deletion.
+      </p>
     `,
   },
   {
@@ -231,6 +236,7 @@ export async function ensureDefaultEmailTemplates() {
   }
 
   for (const t of DEFAULT_EMAIL_TEMPLATES) {
+    const isWelcome = t.key === "welcome";
     await prisma.emailTemplate.upsert({
       where: { key: t.key },
       create: {
@@ -242,7 +248,14 @@ export async function ensureDefaultEmailTemplates() {
         variables: [...t.variables],
         isActive: true,
       },
-      update: {},
+      // Keep welcome in sync so the first message always includes the privacy notice link
+      update: isWelcome
+        ? {
+            bodyHtml: t.bodyHtml.trim(),
+            variables: [...t.variables],
+            description: t.description,
+          }
+        : {},
     });
   }
 }

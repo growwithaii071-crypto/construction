@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
-  Handshake,
   HeartHandshake,
   Shield,
   Sparkles,
@@ -17,7 +16,7 @@ import { SiteFooter } from "@/components/landing/site-footer";
 export const metadata: Metadata = {
   title: "About Us — HomeCreww",
   description:
-    "HomeCreww connects homeowners with trusted local professionals — plumbers, electricians, painters, cleaners, handymen, gardeners and more.",
+    "HomeCreww is a marketplace that connects homeowners with trusted local professionals — plumbers, electricians, painters, cleaners, handymen, gardeners and more.",
 };
 
 const STEPS = [
@@ -42,7 +41,18 @@ const VALUES = [
   {
     icon: Shield,
     title: "Trust first",
-    body: "Every professional on HomeCreww is verified and reviewed before they can take on jobs.",
+    body: (
+      <>
+        Every professional on HomeCreww is{" "}
+        <Link
+          href="/services"
+          className="font-semibold text-orange-600 underline-offset-2 hover:underline"
+        >
+          verified and reviewed
+        </Link>{" "}
+        before they can take on jobs.
+      </>
+    ),
   },
   {
     icon: Sparkles,
@@ -70,7 +80,7 @@ export default async function AboutPage() {
       <Navbar isLoggedIn={isLoggedIn} />
 
       <main className="flex-1">
-        {/* Hero */}
+        {/* About HomeCreww */}
         <section className="relative overflow-hidden">
           <div className="absolute inset-0">
             <Image
@@ -81,15 +91,18 @@ export default async function AboutPage() {
               className="object-cover object-center"
               sizes="100vw"
             />
-            <div className="absolute inset-0 bg-[#0B2A4A]/78" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B2A4A] via-[#0B2A4A]/40 to-transparent" />
+            <div className="absolute inset-0 bg-[#0B2A4A]/80" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B2A4A] via-[#0B2A4A]/45 to-transparent" />
           </div>
 
           <div className="relative mx-auto max-w-4xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-400">
               About HomeCreww
             </p>
-            <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <p className="mt-2 text-xs font-semibold text-white/60">
+              Part of Samaarav Ltd
+            </p>
+            <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.25rem] lg:leading-tight">
               Great homes are built by great people.
               <span className="mt-2 block text-orange-400">We help you find them.</span>
             </h1>
@@ -119,16 +132,11 @@ export default async function AboutPage() {
 
         {/* Why we started */}
         <section className="px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-500">
-                Why we started
-              </p>
-              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B2A4A] sm:text-4xl">
-                Reliable help shouldn&apos;t be hard to find.
-              </h2>
-            </div>
-            <p className="text-base leading-relaxed text-slate-600 sm:text-lg">
+          <div className="mx-auto max-w-3xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-500">
+              Why we started
+            </p>
+            <p className="mt-5 text-base leading-relaxed text-slate-700 sm:text-lg">
               Finding someone reliable for a home job shouldn&apos;t mean endless phone
               calls, unanswered messages and quotes that don&apos;t add up. Good
               tradespeople also deserve a simple way to reach customers who value their
@@ -143,17 +151,14 @@ export default async function AboutPage() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-500">
               How it works
             </p>
-            <h2 className="mt-3 max-w-xl text-3xl font-extrabold tracking-tight text-[#0B2A4A]">
-              From brief to booking in three steps.
-            </h2>
-            <ol className="mt-10 grid gap-6 md:grid-cols-3">
+            <ol className="mt-8 grid gap-6 md:grid-cols-3">
               {STEPS.map((step) => (
                 <li
                   key={step.n}
-                  className="relative rounded-3xl border border-slate-100 bg-[#F8FAFC] p-6"
+                  className="rounded-3xl border border-slate-100 bg-[#F8FAFC] p-6"
                 >
                   <span className="text-sm font-bold text-orange-500">{step.n}</span>
-                  <h3 className="mt-3 text-lg font-bold text-[#0B2A4A]">{step.title}</h3>
+                  <h2 className="mt-3 text-lg font-bold text-[#0B2A4A]">{step.title}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.body}</p>
                 </li>
               ))}
@@ -167,10 +172,7 @@ export default async function AboutPage() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-500">
               What we stand for
             </p>
-            <h2 className="mt-3 max-w-xl text-3xl font-extrabold tracking-tight text-[#0B2A4A]">
-              Built around trust, clarity and local craft.
-            </h2>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2">
+            <div className="mt-8 grid gap-5 sm:grid-cols-2">
               {VALUES.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -182,22 +184,9 @@ export default async function AboutPage() {
                       <Icon className="h-5 w-5" strokeWidth={2.25} />
                     </span>
                     <div>
-                      <h3 className="font-bold text-[#0B2A4A]">{item.title}</h3>
+                      <h2 className="font-bold text-[#0B2A4A]">{item.title}</h2>
                       <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                        {item.title === "Trust first" ? (
-                          <>
-                            Every professional on HomeCreww is{" "}
-                            <Link
-                              href="/services"
-                              className="font-semibold text-orange-600 underline-offset-2 hover:underline"
-                            >
-                              verified and reviewed
-                            </Link>{" "}
-                            before they can take on jobs.
-                          </>
-                        ) : (
-                          item.body
-                        )}
+                        {item.body}
                       </p>
                     </div>
                   </div>
@@ -207,7 +196,7 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* Promise + CTA */}
+        {/* Our promise */}
         <section className="px-4 pb-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-[#0B2A4A] px-6 py-12 text-white sm:px-10 sm:py-14">
             <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -225,8 +214,7 @@ export default async function AboutPage() {
                   If something doesn&apos;t go to plan, our team is here to help put it
                   right.
                 </p>
-                <p className="mt-6 flex items-start gap-2 text-sm text-white/70">
-                  <Handshake className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" />
+                <p className="mt-6 text-sm font-semibold text-white/80">
                   Ready to get started?
                 </p>
               </div>

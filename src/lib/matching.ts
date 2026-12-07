@@ -12,12 +12,41 @@ export type MatchCandidate = {
   score: number;
   verified: boolean;
   categoryMatch: boolean;
+  /** How many invites this trader got recently in this category (lower = next in cycle) */
+  categoryInviteCount: number;
+  lastCategoryInviteAt: Date | null;
 };
 
+function categoryTokens(category: string): string[] {
+  return category
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 3);
+}
+
+function categoriesAlign(jobCategory: string, serviceCategory: string, serviceTitle: string): {
+  hard: boolean;
+  soft: boolean;
+} {
+  const job = jobCategory.trim().toLowerCase();
+  const svc = serviceCategory.trim().toLowerCase();
+  const title = serviceTitle.trim().toLowerCase();
+  const hard = svc === job;
+  if (hard) return { hard: true, soft: true };
+
+  const tokens = categoryTokens(jobCategory);
+  const soft = tokens.some(
+    (t) => svc.includes(t) || title.includes(t) || job.includes(svc.split(" ")[0] ?? "")
+  );
+  return { hard: false, soft };
+}
+
 /**
- * Rank traders for a job.
- * Score = category match + request volume (proxy rating) − recent invite load (fairness).
- * Verified Connect traders are always preferred.
+ * Rank traders for a job with round-robin fairness by trade.
+ *
+ * Cycle rule: for the same category (e.g. Plumbing), the next job prefers traders
+ * who have NOT been invited recently for that category. After everyone has had a turn,
+ * it wraps back to the earliest-invited traders.
  */
 export async function findMatchingTraders(opts: {
   category: string;
@@ -26,9 +55,12 @@ export async function findMatchingTraders(opts: {
   limit: number;
 }): Promise<MatchCandidate[]> {
   const exclude = new Set(opts.excludeTraderIds ?? []);
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
   const category = opts.category.trim();
   const location = opts.location?.trim() ?? "";
+  const categoryLower = category.toLowerCase();
+
+  // Look back far enough that a full rotation of traders can complete before recycling
+  const rotationWindowStart = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
 
   const contractors = await prisma.user.findMany({
     where: {
@@ -53,8 +85,13 @@ export async function findMatchingTraders(opts: {
         },
       },
       jobInvitations: {
-        where: { sentAt: { gte: thirtyDaysAgo } },
-        select: { id: true },
+        where: { sentAt: { gte: rotationWindowStart } },
+        select: {
+          id: true,
+          sentAt: true,
+          job: { select: { category: true } },
+        },
+        orderBy: { sentAt: "desc" },
       },
     },
   });
@@ -62,23 +99,35 @@ export async function findMatchingTraders(opts: {
   const ranked: MatchCandidate[] = [];
 
   for (const c of contractors) {
+    if (c.contractorServices.length === 0) continue;
+
+    let hardMatch = false;
+    let softMatch = false;
+    for (const s of c.contractorServices) {
+      const align = categoriesAlign(category, s.category, s.title);
+      if (align.hard) hardMatch = true;
+      if (align.soft) softMatch = true;
+    }
+    const categoryMatch = hardMatch || softMatch;
+    if (!categoryMatch) continue;
+
     const verified = computeVerified({
       onboardingDone: c.stripeOnboardingDone,
       payoutsEnabled: c.stripePayoutsEnabled,
       feePaymentMethodId: c.feePaymentMethodId,
     });
 
-    const categoryMatch = c.contractorServices.some(
-      (s) => s.category.toLowerCase() === category.toLowerCase()
-    );
-    const softCategory = c.contractorServices.some(
-      (s) =>
-        s.category.toLowerCase().includes(category.toLowerCase().split(" ")[0] ?? "") ||
-        s.title.toLowerCase().includes(category.toLowerCase().split(" ")[0] ?? "")
-    );
+    const categoryInvites = c.jobInvitations.filter((inv) => {
+      const jobCat = inv.job.category.trim().toLowerCase();
+      if (jobCat === categoryLower) return true;
+      // Soft category rotation: same trade family shares the cycle
+      const tokens = categoryTokens(category);
+      return tokens.some((t) => jobCat.includes(t));
+    });
+    const categoryInviteCount = categoryInvites.length;
+    const lastCategoryInviteAt = categoryInvites[0]?.sentAt ?? null;
 
     const requestVolume = c.contractorServices.reduce((n, s) => n + s._count.requests, 0);
-    const recentInvites = c.jobInvitations.length;
 
     let locationBoost = 0;
     if (location) {
@@ -93,38 +142,45 @@ export async function findMatchingTraders(opts: {
       }
     }
 
-    // Prefer verified; unverified only used as backfill when not enough verified
+    // Quality score (secondary to rotation)
     let score = 0;
     if (verified) score += 100;
-    if (categoryMatch) score += 40;
-    else if (softCategory) score += 15;
+    if (hardMatch) score += 40;
+    else if (softMatch) score += 15;
     score += Math.min(requestVolume, 30);
     score += locationBoost;
-    score -= recentInvites * 5; // fairness rotation
-
-    // Skip traders with no services at all
-    if (c.contractorServices.length === 0) continue;
 
     ranked.push({
       traderId: c.id,
       name: c.name,
       score,
       verified,
-      categoryMatch: categoryMatch || softCategory,
+      categoryMatch: true,
+      categoryInviteCount,
+      lastCategoryInviteAt,
     });
   }
 
-  ranked.sort((a, b) => b.score - a.score);
+  /**
+   * Round-robin sort:
+   * 1) Fewest category invites first (never invited → first)
+   * 2) Oldest last invite first (so after a full cycle, earlier batch returns)
+   * 3) Higher quality score
+   * 4) Verified preferred when still tied
+   */
+  ranked.sort((a, b) => {
+    if (a.categoryInviteCount !== b.categoryInviteCount) {
+      return a.categoryInviteCount - b.categoryInviteCount;
+    }
+    const aTime = a.lastCategoryInviteAt?.getTime() ?? 0;
+    const bTime = b.lastCategoryInviteAt?.getTime() ?? 0;
+    if (aTime !== bTime) return aTime - bTime;
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.verified !== b.verified) return a.verified ? -1 : 1;
+    return 0;
+  });
 
-  // Prefer category-aligned traders (TC-007/008 matching prerequisites)
-  const categoryAligned = ranked.filter((r) => r.categoryMatch);
-  const base = categoryAligned.length > 0 ? categoryAligned : ranked;
-
-  const verified = base.filter((r) => r.verified);
-  const unverified = base.filter((r) => !r.verified);
-  // Fill with verified first, then unverified backfill so invites still go out in test/low-supply markets
-  const pool = [...verified, ...unverified];
-  return pool.slice(0, opts.limit);
+  return ranked.slice(0, opts.limit);
 }
 
 function addHours(date: Date, hours: number) {
@@ -220,7 +276,7 @@ export async function inviteTradersToJob(
       entity: "marketplace_job",
       entityId: jobId,
       action: "invitations_sent",
-      after: { traderIds: created, count: created.length },
+      after: { traderIds: created, count: created.length, cycle: true },
     },
   });
 
@@ -289,4 +345,26 @@ export async function maintainLiveInvitations(jobId: string) {
   }
 
   return { expired: expiredResult.count, invited };
+}
+
+/** Pure helper for tests — sorts candidates into round-robin order. */
+export function sortTradersForCycle<
+  T extends {
+    categoryInviteCount: number;
+    lastCategoryInviteAt: Date | null;
+    score: number;
+    verified: boolean;
+  },
+>(items: T[]): T[] {
+  return [...items].sort((a, b) => {
+    if (a.categoryInviteCount !== b.categoryInviteCount) {
+      return a.categoryInviteCount - b.categoryInviteCount;
+    }
+    const aTime = a.lastCategoryInviteAt?.getTime() ?? 0;
+    const bTime = b.lastCategoryInviteAt?.getTime() ?? 0;
+    if (aTime !== bTime) return aTime - bTime;
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.verified !== b.verified) return a.verified ? -1 : 1;
+    return 0;
+  });
 }

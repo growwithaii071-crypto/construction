@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { HomeownerCheckoutButton } from "@/components/marketplace/homeowner-checkout-button";
 import { BilingualAlert } from "@/components/ui/bilingual-alert";
 import { formatMoney } from "@/lib/money";
+import { calcProtectionFee, getPricingConfig } from "@/lib/pricing";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Pay for job — HomeCreww" };
@@ -90,6 +91,12 @@ export default async function JobPayPage({
       quote.trader.stripePayoutsEnabled
   );
 
+  const config = await getPricingConfig();
+  const protectionFee =
+    quote != null ? calcProtectionFee(dealTotal, config, job.category) : 0;
+  const protectionAvailable = config.protectionFeeEnabled && protectionFee > 0;
+  const protectionOptedIn = job.protectionStatus === "PROTECTED";
+
   return (
     <div className="mx-auto max-w-lg space-y-6 p-4 lg:p-6">
       <div>
@@ -102,7 +109,8 @@ export default async function JobPayPage({
         </Link>
         <h1 className="mt-2 text-2xl font-bold text-slate-900">Secure checkout</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Pay in full or in parts. The trader success fee is taken on the first payment only.
+          Pay in full or in parts via Stripe. Optional payment protection is available on the
+          first payment if you want extra cover.
         </p>
       </div>
 
@@ -135,9 +143,17 @@ export default async function JobPayPage({
             <span className="font-semibold text-emerald-700">{formatMoney(amountPaid)}</span>
           </div>
           <div className="flex justify-between border-t border-slate-100 pt-2">
-            <span className="text-slate-500">Remaining</span>
+            <span className="text-slate-500">Job remaining</span>
             <span className="font-extrabold text-[#0B2A4A]">{formatMoney(remaining)}</span>
           </div>
+          {protectionAvailable && firstPayment && (
+            <div className="flex justify-between text-slate-500">
+              <span>Optional protection ({(config.protectionFeeRate * 100).toFixed(0)}%)</span>
+              <span>
+                {protectionOptedIn ? formatMoney(protectionFee) : "Off"}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -148,6 +164,10 @@ export default async function JobPayPage({
           dealTotal={dealTotal}
           firstPayment={firstPayment}
           disabled={!traderReady}
+          protectionAvailable={protectionAvailable}
+          protectionOptedIn={protectionOptedIn}
+          protectionFee={protectionFee}
+          protectionRatePct={config.protectionFeeRate * 100}
         />
       </div>
     </div>
