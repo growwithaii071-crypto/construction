@@ -35,7 +35,7 @@ export default async function ContractorRequestsPage() {
       orderBy: { createdAt: "desc" },
       include: {
         service: { select: { title: true, category: true } },
-        client: { select: { name: true, email: true, phone: true } },
+        client: { select: { name: true } },
         marketplaceJob: { select: { id: true, status: true, amountPaid: true } },
       },
     })
@@ -77,11 +77,11 @@ export default async function ContractorRequestsPage() {
                   </div>
                   <h3 className="font-semibold text-gray-900">{req.service.title}</h3>
 
-                  {/* Customer info */}
-                  <div className="mt-2 space-y-0.5">
-                    <p className="text-sm text-gray-600 font-medium">{req.client.name}</p>
-                    <p className="text-xs text-gray-400">{req.client.email}</p>
-                    {req.client.phone && <p className="text-xs text-gray-400">{req.client.phone}</p>}
+                  {/* Customer info — name only (no email/phone on trader side) */}
+                  <div className="mt-2">
+                    <p className="text-sm text-gray-600 font-medium">
+                      {req.client.name?.split(" — ")[0] ?? "Customer"}
+                    </p>
                   </div>
 
                   {req.message && (
