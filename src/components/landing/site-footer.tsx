@@ -130,8 +130,8 @@ export function SiteFooter() {
       </div>
 
       {/* Main columns */}
-      <div className="relative mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
+      <div className="relative mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-[minmax(240px,0.95fr)_minmax(0,1.35fr)] lg:items-start lg:gap-10">
           {/* Brand */}
           <div>
             <div className="inline-flex rounded-xl bg-white px-2.5 py-2 shadow-sm">
@@ -140,12 +140,12 @@ export function SiteFooter() {
             <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-orange-400">
               Part of Samaarav Ltd
             </p>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75">
               The UK platform connecting customers with trusted construction professionals —
               from plumbing and electrical to kitchens, roofing and more.
             </p>
 
-            <div className="mt-6 space-y-3">
+            <div className="mt-5 space-y-2.5">
               {[
                 {
                   icon: Mail,
@@ -180,11 +180,11 @@ export function SiteFooter() {
               </div>
             </div>
 
-            <div className="mt-6">
+            <div className="mt-5">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
                 Follow us
               </p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 {SOCIAL_LINKS.map((item) => (
                   <a
                     key={item.label}
@@ -202,81 +202,85 @@ export function SiteFooter() {
             </div>
           </div>
 
-          {/* Customers */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
-              Customers
-            </h4>
-            <ul className="mt-5 space-y-3">
-              {CUSTOMER_LINKS.map((l) => (
-                <li key={l.label}>
-                  <Link
-                    href={l.href}
-                    className="text-sm font-medium text-white/80 transition-colors hover:text-white"
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Link columns — compact, no large empty middle */}
+          <div className="space-y-8">
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-5">
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
+                  Customers
+                </h4>
+                <ul className="mt-4 space-y-2.5">
+                  {CUSTOMER_LINKS.map((l) => (
+                    <li key={l.label}>
+                      <Link
+                        href={l.href}
+                        className="text-sm font-medium text-white/80 transition-colors hover:text-white"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-          {/* Traders */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
-              Traders
-            </h4>
-            <ul className="mt-5 space-y-3">
-              {CONTRACTOR_LINKS.map((l) => (
-                <li key={l.label}>
-                  <Link
-                    href={l.href}
-                    className="text-sm font-medium text-white/80 transition-colors hover:text-white"
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
+                  Traders
+                </h4>
+                <ul className="mt-4 space-y-2.5">
+                  {CONTRACTOR_LINKS.map((l) => (
+                    <li key={l.label}>
+                      <Link
+                        href={l.href}
+                        className="text-sm font-medium text-white/80 transition-colors hover:text-white"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-          {/* Company + popular */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
-              Company
-            </h4>
-            <ul className="mt-5 space-y-3">
-              {COMPANY_LINKS.map((l) => (
-                <li key={l.label}>
-                  <Link
-                    href={l.href}
-                    className="text-sm font-medium text-white/80 transition-colors hover:text-white"
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+              <div className="col-span-2 sm:col-span-1">
+                <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
+                  Company
+                </h4>
+                <ul className="mt-4 space-y-2.5">
+                  {COMPANY_LINKS.map((l) => (
+                    <li key={l.label}>
+                      <Link
+                        href={l.href}
+                        className="text-sm font-medium text-white/80 transition-colors hover:text-white"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
 
-            <h4 className="mt-8 text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
-              Popular trades
-            </h4>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {POPULAR_TRADES.map((trade) => (
-                <Link
-                  key={trade}
-                  href={`/services?search=${encodeURIComponent(trade)}`}
-                  className="rounded-full border border-white/12 bg-white/5 px-3 py-1 text-xs font-semibold text-white/80 transition hover:border-orange-400/40 hover:bg-orange-500/10 hover:text-orange-300"
-                >
-                  {trade}
-                </Link>
-              ))}
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-orange-400">
+                Popular trades
+              </h4>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {POPULAR_TRADES.map((trade) => (
+                  <Link
+                    key={trade}
+                    href={`/services?search=${encodeURIComponent(trade)}`}
+                    className="rounded-full border border-white/12 bg-white/5 px-3 py-1 text-xs font-semibold text-white/80 transition hover:border-orange-400/40 hover:bg-orange-500/10 hover:text-orange-300"
+                  >
+                    {trade}
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Trust strip */}
-        <div className="mt-14 grid gap-3 border-t border-white/10 py-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-3 border-t border-white/10 py-7 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST.map((item) => {
             const Icon = item.icon;
             return (
