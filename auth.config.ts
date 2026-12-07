@@ -7,7 +7,15 @@ import { ROLE_HOME } from "@/lib/role-home";
  */
 
 // Routes that anyone can visit without logging in
-const PUBLIC_ROUTES = ["/", "/unauthorized", "/services", "/trades", "/post-job"];
+const PUBLIC_ROUTES = [
+  "/",
+  "/unauthorized",
+  "/services",
+  "/trades",
+  "/post-job",
+  "/about",
+  "/privacy",
+];
 
 // Routes that only non-logged-in users should see (login/register pages)
 const AUTH_ROUTES = [

@@ -315,7 +315,7 @@ export default async function LandingPage() {
       </section>
 
       {/* ── Why Choose ── */}
-      <section id="about" className="bg-white px-4 pb-16 pt-4 sm:px-6 lg:px-8">
+      <section id="why-homecreww" className="bg-white px-4 pb-16 pt-4 sm:px-6 lg:px-8">
         <div className="relative mx-auto grid max-w-7xl overflow-hidden rounded-3xl bg-[#0B2A4A] lg:grid-cols-2">
           <div className="relative z-10 flex flex-col justify-center px-8 py-12 text-white sm:px-12 sm:py-14 lg:pr-8">
             <p className="text-sm font-semibold text-orange-400">Why choose HomeCreww?</p>
@@ -324,14 +324,15 @@ export default async function LandingPage() {
             </h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
               Transparent pricing, verified professionals, and secure messaging — so you can hire
-              with confidence and get the job done right.
+              with confidence and get the job done right. Payment protection is optional for larger
+              jobs — add it only if you want extra cover.
             </p>
             <ul className="mt-8 grid gap-3 sm:grid-cols-2">
               {[
                 { icon: Shield, label: "Verified professionals" },
                 { icon: Star, label: "Real customer reviews" },
                 { icon: MessageSquare, label: "Secure messaging" },
-                { icon: BadgePoundSterling, label: "Clear, fair pricing" },
+                { icon: BadgePoundSterling, label: "Optional payment protection" },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
@@ -347,7 +348,11 @@ export default async function LandingPage() {
                 );
               })}
             </ul>
-            <div className="mt-8">
+            <p className="mt-4 text-xs leading-relaxed text-white/55">
+              For bigger payments, you can opt into protection when you accept a quote. Skip it for
+              smaller jobs if you don&apos;t need it.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/services"
                 className="inline-flex h-11 items-center gap-2 rounded-full bg-orange-500 px-5 text-sm font-bold text-white transition hover:bg-orange-600"
@@ -355,13 +360,19 @@ export default async function LandingPage() {
                 Find a trader
                 <ArrowRight className="h-4 w-4" />
               </Link>
+              <Link
+                href="/about"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/15"
+              >
+                About Us
+              </Link>
             </div>
           </div>
 
           <div className="relative min-h-[260px] sm:min-h-[320px] lg:min-h-full">
             <Image
-              src="/images/hero-tradie-bright.jpg"
-              alt="Trusted UK tradesperson on site"
+              src="/images/why-homecreww.jpg"
+              alt="HomeCreww professional finishing a UK home job"
               fill
               className="object-cover object-center"
               sizes="(max-width: 1024px) 100vw, 50vw"
