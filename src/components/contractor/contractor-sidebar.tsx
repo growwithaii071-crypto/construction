@@ -55,7 +55,7 @@ const NAV_SECTIONS = [
   {
     label: "Finance",
     items: [
-      { href: "/construction/billing", label: "Credits & Plans", icon: FileText },
+      { href: "/construction/billing", label: "Billing & Invoices", icon: FileText },
       { href: "/construction/payouts", label: "Payouts & Verify", icon: Landmark },
       { href: "/construction/earnings", label: "Earnings", icon: DollarSign },
     ],

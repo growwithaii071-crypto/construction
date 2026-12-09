@@ -40,28 +40,16 @@ export async function getTraderQuoteAccess(traderId: string) {
     credits,
     subscribed,
     subscriptionEndsAt: sub?.endsAt ?? null,
-    canQuote: subscribed || credits > 0,
+    canQuote: true,
   };
 }
 
-/** Consume 1 credit unless subscribed. Returns false if blocked. */
-export async function consumeQuoteCreditOrPass(traderId: string) {
-  const access = await getTraderQuoteAccess(traderId);
-  if (access.subscribed) {
-    return { ok: true as const, via: "subscription" as const };
-  }
-  if (access.credits < 1) {
-    return { ok: false as const, reason: "No quote credits. Buy a pack or subscribe." };
-  }
-
-  const updated = await prisma.user.updateMany({
-    where: { id: traderId, quoteCredits: { gte: 1 } },
-    data: { quoteCredits: { decrement: 1 } },
-  });
-  if (updated.count === 0) {
-    return { ok: false as const, reason: "No quote credits. Buy a pack or subscribe." };
-  }
-  return { ok: true as const, via: "credit" as const };
+/** Quoting is free — no credits or subscription required. */
+export async function consumeQuoteCreditOrPass(
+  _traderId: string
+): Promise<{ ok: true; via: "free" } | { ok: false; reason: string }> {
+  void _traderId;
+  return { ok: true, via: "free" };
 }
 
 /**

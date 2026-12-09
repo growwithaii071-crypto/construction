@@ -101,15 +101,11 @@ export default async function InvitationDetailPage({
         <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900">
           <p className="flex items-center gap-2 font-semibold">
             <BadgeCheck className="h-4 w-4" />
-            {access.subscribed
-              ? "Subscription active — quotes included"
-              : access.credits > 0
-                ? `${access.credits} credit${access.credits === 1 ? "" : "s"} left`
-                : "Credits required to quote"}
+            Free to quote
           </p>
           <p className="mt-1 text-blue-800/80">
-            You can review this job now. Quoting requires Stripe verification
-            {access.canQuote ? "" : " and credits/subscription"}.
+            You can review this job now. Quoting requires Stripe verification — a platform success
+            fee only applies if the customer accepts your quote.
           </p>
         </div>
 

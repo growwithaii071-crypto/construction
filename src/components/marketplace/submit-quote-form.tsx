@@ -36,7 +36,7 @@ export function SubmitQuoteForm({ invitationId }: { invitationId: string }) {
     <form onSubmit={onSubmit} className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
       <h3 className="font-bold text-slate-900">Submit your quote</h3>
       <p className="text-xs text-slate-500">
-        Uses 1 credit (or free with subscription). Commission is only due if the customer accepts.
+        Free to submit. A platform success fee is only due if the customer accepts your quote.
       </p>
 
       {error && (

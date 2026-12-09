@@ -1,18 +1,14 @@
 import { requireAuth } from "@/lib/auth-utils";
 import { UserRole } from "@/generated/prisma";
 import { getBillingStatusAction } from "@/actions/marketplace/billing";
-import { getStripePublishableKey } from "@/lib/stripe";
-import { BillingPanel } from "@/components/contractor/billing-panel";
-import { FlowBadge } from "@/components/marketplace/flow-badge";
 import { formatMoney } from "@/lib/money";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Credits & plans — HomeCreww" };
+export const metadata: Metadata = { title: "Billing & Invoices — HomeCreww" };
 
 export default async function ContractorBillingPage() {
   await requireAuth([UserRole.CONTRACTOR]);
   const status = await getBillingStatusAction();
-  const publishableKey = getStripePublishableKey();
 
   if (!status.success) {
     return <p className="p-6 text-sm text-red-600">Could not load billing.</p>;
@@ -21,25 +17,12 @@ export default async function ContractorBillingPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 lg:p-6">
       <div>
-        <FlowBadge flow="marketplace" className="mb-2" />
-        <h1 className="text-2xl font-bold text-slate-900">Credits & plans</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Billing &amp; Invoices</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Buy credits or subscribe to submit quotes. When a customer accepts, pay platform
-          commission — we issue an invoice.
+          Submitting quotes is free. A platform success fee only applies when a customer accepts
+          your quote — invoices are listed below.
         </p>
       </div>
-
-      <BillingPanel
-        publishableKey={publishableKey}
-        credits={status.access.credits}
-        subscribed={status.access.subscribed}
-        subscriptionEndsAt={status.access.subscriptionEndsAt?.toISOString() ?? null}
-        packPrice={status.packs.price}
-        packSize={status.packs.size}
-        subPrice={status.subscription.price}
-        subDays={status.subscription.days}
-        commissionRate={status.commissionRate}
-      />
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="font-bold text-slate-900">Invoices</h2>
