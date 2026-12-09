@@ -15,7 +15,7 @@ interface ContractorHeaderProps {
 const NAV = [
   { href: "/construction/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/construction/services", label: "My Services", icon: Wrench },
-  { href: "/construction/requests", label: "Requests", icon: ClipboardList },
+  { href: "/construction/invitations", label: "Job Invitations", icon: ClipboardList },
 ];
 
 export function ContractorHeader({ user }: ContractorHeaderProps) {

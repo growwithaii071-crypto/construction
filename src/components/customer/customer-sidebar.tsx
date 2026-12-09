@@ -29,17 +29,11 @@ const NAV_SECTIONS = [
     ],
   },
   {
-    label: "Marketplace (Escrow)",
-    items: [
-      { href: "/customer/jobs", label: "My Jobs", icon: Briefcase },
-      { href: "/customer/jobs/new", label: "Post a Job", icon: ClipboardList },
-    ],
-  },
-  {
-    label: "Services (Chat)",
+    label: "Jobs & Services",
     items: [
       { href: "/customer/services", label: "Browse Services", icon: Wrench },
-      { href: "/customer/requests", label: "My Requests", icon: ClipboardList },
+      { href: "/customer/jobs/new", label: "Post a Job", icon: ClipboardList },
+      { href: "/customer/jobs", label: "My Jobs", icon: Briefcase },
       { href: "/customer/messages", label: "Messages", icon: MessageCircle },
     ],
   },
