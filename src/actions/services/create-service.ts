@@ -7,9 +7,10 @@ import { UserRole } from "@/generated/prisma";
 import { revalidatePath } from "next/cache";
 
 const CreateServiceSchema = z.object({
-  title: z.string().min(3, "Title must be at least 3 characters"),
-  description: z.string().min(10, "Description must be at least 10 characters"),
-  category: z.string().min(1, "Please select a category"),
+  title: z.string().trim().optional().default(""),
+  description: z.string().trim().min(10, "Description must be at least 10 characters"),
+  category: z.string().trim().optional(),
+  categories: z.array(z.string().trim().min(1)).optional(),
   priceFrom: z.coerce.number().min(0).optional(),
   priceTo: z.coerce.number().min(0).optional(),
   priceUnit: z.string().optional(),
@@ -34,16 +35,49 @@ export async function createServiceAction(formData: unknown) {
     return { success: false, message: parsed.error.issues[0]?.message ?? "Invalid input" };
   }
 
+  const rawCategories = [
+    ...(parsed.data.categories ?? []),
+    ...(parsed.data.category ? [parsed.data.category] : []),
+  ];
+  const categories = [...new Set(rawCategories.map((c) => c.trim()).filter(Boolean))];
+
+  if (categories.length === 0) {
+    return { success: false, message: "Please select at least one service category." };
+  }
+
+  const baseTitle = parsed.data.title.trim();
+  if (categories.length === 1 && baseTitle.length < 3) {
+    return { success: false, message: "Title must be at least 3 characters." };
+  }
+
   try {
-    await prisma.service.create({
-      data: {
-        ...parsed.data,
-        contractorId: session.user.id,
-      },
-    });
+    const records = categories.map((category) => ({
+      title:
+        categories.length === 1
+          ? baseTitle
+          : baseTitle
+            ? `${category} — ${baseTitle}`
+            : category,
+      description: parsed.data.description,
+      category,
+      priceFrom: parsed.data.priceFrom,
+      priceTo: parsed.data.priceTo,
+      priceUnit: parsed.data.priceUnit || undefined,
+      contractorId: session.user.id,
+    }));
+
+    await prisma.service.createMany({ data: records });
 
     revalidatePath("/construction/services");
-    return { success: true, message: "Service added successfully!" };
+    revalidatePath("/services");
+    return {
+      success: true,
+      count: records.length,
+      message:
+        records.length === 1
+          ? "Service added successfully!"
+          : `${records.length} services added successfully!`,
+    };
   } catch (error) {
     console.error("[CREATE_SERVICE]", error);
     return { success: false, message: "Something went wrong. Please try again." };
