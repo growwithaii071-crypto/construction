@@ -277,6 +277,21 @@ export const DEFAULT_EMAIL_TEMPLATES = [
     `,
   },
   {
+    key: "marketplace_review_reminder",
+    name: "Review Reminder (to Homeowner)",
+    description: "Sent up to 3 times after job completion until homeowner submits a review",
+    subject: "Leave a review for {{jobTitle}} (Reminder {{reminderNumber}} of 3)",
+    variables: ["userName", "jobTitle", "reminderNumber", "message", "actionUrl", "appName"],
+    bodyHtml: `
+      <h2 style="color:#1e3a5f;margin:0 0 16px;">How did your job go?</h2>
+      <p style="color:#555;line-height:1.6;">Hi {{userName}},</p>
+      <p style="color:#555;line-height:1.6;">{{message}}</p>
+      <div style="text-align:center;margin:28px 0;">
+        <a href="{{actionUrl}}" style="background:#ea580c;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">Leave a review</a>
+      </div>
+    `,
+  },
+  {
     key: "marketplace_dispute",
     name: "Marketplace Dispute",
     description: "Trader/admin: dispute raised",

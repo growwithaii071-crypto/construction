@@ -6,6 +6,7 @@ import {
 } from "@/generated/prisma";
 import { maintainLiveInvitations } from "@/lib/matching";
 import { processAutoConfirms } from "@/lib/marketplace-payouts";
+import { processReviewReminders } from "@/lib/review-reminders";
 
 /** Expire SENT/VIEWED invitations past expiresAt. */
 export async function expireStaleInvitations() {
@@ -54,10 +55,11 @@ export async function expireStaleQuotes() {
 
 /** Full marketplace maintenance tick (cron). */
 export async function runMarketplaceMaintenance() {
-  const [invites, quotes, autoConfirm] = await Promise.all([
+  const [invites, quotes, autoConfirm, reviewReminders] = await Promise.all([
     expireStaleInvitations(),
     expireStaleQuotes(),
     processAutoConfirms(40),
+    processReviewReminders(50),
   ]);
 
   return {
@@ -68,6 +70,7 @@ export async function runMarketplaceMaintenance() {
       released: autoConfirm.filter((r) => r.released).length,
       jobIds: autoConfirm.map((r) => r.jobId),
     },
+    reviewReminders,
     ranAt: new Date().toISOString(),
   };
 }

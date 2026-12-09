@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import prisma from "@/lib/prisma";
+import { MarketplaceJobStatus, QuoteStatus } from "@/generated/prisma";
 import { getRoleHome } from "@/lib/role-home";
 import { CustomerSidebar } from "@/components/customer/customer-sidebar";
 import { CustomerTopbar } from "@/components/customer/customer-topbar";
+import { ReviewPromptModal } from "@/components/marketplace/review-prompt-modal";
 
 export default async function CustomerAreaLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -11,6 +14,33 @@ export default async function CustomerAreaLayout({ children }: { children: React
   if (session.user.role !== "CLIENT") redirect(getRoleHome(session.user.role));
 
   const user = { name: session.user.name, email: session.user.email };
+
+  const pendingReviewJob = await prisma.marketplaceJob.findFirst({
+    where: {
+      clientId: session.user.id,
+      status: { in: [MarketplaceJobStatus.COMPLETED, MarketplaceJobStatus.PAID_OUT] },
+      review: { is: null },
+    },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      title: true,
+      quotes: {
+        where: { status: QuoteStatus.ACCEPTED },
+        take: 1,
+        select: { trader: { select: { name: true } } },
+      },
+    },
+  });
+
+  const modalJob = pendingReviewJob
+    ? {
+        id: pendingReviewJob.id,
+        title: pendingReviewJob.title,
+        traderName:
+          pendingReviewJob.quotes[0]?.trader.name.split(" — ")[0] ?? "your trader",
+      }
+    : null;
 
   return (
     <div className="flex h-dvh max-h-dvh overflow-hidden bg-gray-50">
@@ -24,6 +54,8 @@ export default async function CustomerAreaLayout({ children }: { children: React
           {children}
         </main>
       </div>
+
+      {modalJob && <ReviewPromptModal job={modalJob} />}
     </div>
   );
 }

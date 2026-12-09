@@ -11,6 +11,7 @@ import {
 } from "@/generated/prisma";
 import { revalidatePath } from "next/cache";
 import { notifyUserWithEmail } from "@/lib/marketplace-notify";
+import { sendReviewReminderStep } from "@/lib/review-reminders";
 import {
   releaseJobPayout,
   voidFeeIfPending,
@@ -145,6 +146,9 @@ export async function completeJobAction(jobId: string) {
     emailKey: "marketplace_job_completed",
     emailVars: { jobTitle: job.title },
   });
+
+  // Reminder 1 of 3 to leave a review (deduped by eventKey)
+  void sendReviewReminderStep(jobId, 1);
 
   revalidatePath(`/customer/jobs/${jobId}`);
   revalidatePath(`/construction/jobs/${jobId}`);
