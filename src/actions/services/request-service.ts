@@ -7,6 +7,7 @@ import { UserRole } from "@/generated/prisma";
 import { revalidatePath } from "next/cache";
 import { notifyAdmins } from "@/lib/notifications";
 import { notifyUserWithEmail } from "@/lib/marketplace-notify";
+import { createDirectJobForServiceRequest } from "@/lib/direct-request-job";
 import { formatMoney } from "@/lib/money";
 import { getAppUrl } from "@/lib/app-url";
 import {
@@ -62,7 +63,7 @@ export async function requestServiceAction(formData: unknown) {
       return { success: false, message: "Service not found or inactive." };
     }
 
-    await prisma.serviceRequest.create({
+    const created = await prisma.serviceRequest.create({
       data: {
         serviceId: parsed.data.serviceId,
         clientId: session.user.id,
@@ -72,13 +73,24 @@ export async function requestServiceAction(formData: unknown) {
       },
     });
 
+    await createDirectJobForServiceRequest({
+      serviceRequestId: created.id,
+      clientId: session.user.id,
+      traderId: service.contractor.id,
+      title: service.title,
+      category: service.category,
+      description: parsed.data.message,
+      location: parsed.data.location || null,
+      budget: parsed.data.budget,
+    });
+
     const clientName = session.user.name ?? "Client";
     void notifyUserWithEmail({
       userId: service.contractor.id,
-      title: "New service request",
-      message: `${clientName} requested “${service.title}”.`,
+      title: "New job invitation",
+      message: `${clientName} requested a quote for “${service.title}”.`,
       type: "INFO",
-      link: "/construction/requests",
+      link: "/construction/invitations",
       emailKey: "service_request_created",
       emailVars: {
         contractorName: service.contractor.name.split(" — ")[0] ?? service.contractor.name,
@@ -89,7 +101,7 @@ export async function requestServiceAction(formData: unknown) {
         budget:
           parsed.data.budget != null ? formatMoney(parsed.data.budget) : "—",
         message: parsed.data.message || "—",
-        requestsUrl: `${getAppUrl()}/construction/requests`,
+        requestsUrl: `${getAppUrl()}/construction/invitations`,
       },
     });
 

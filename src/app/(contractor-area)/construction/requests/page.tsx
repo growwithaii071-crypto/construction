@@ -100,68 +100,67 @@ export default async function ContractorRequestsPage() {
 
                 {/* Actions */}
                 <div className="flex sm:flex-col gap-2 shrink-0">
-                  {req.status === "PENDING" && (
-                    <>
-                      <AcceptRequestForm
-                        requestId={req.id}
-                        defaultAmount={req.budget}
-                      />
-                      <form
-                        action={updateRequestStatusAction.bind(
-                          null,
-                          req.id,
-                          ServiceRequestStatus.REJECTED
-                        )}
-                      >
-                        <button
-                          type="submit"
-                          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-500 transition-colors hover:bg-red-50"
-                        >
-                          <XCircle className="h-3.5 w-3.5" /> Reject
-                        </button>
-                      </form>
-                    </>
-                  )}
-                  {req.status === "ACCEPTED" &&
-                    req.marketplaceJobId &&
-                    req.marketplaceJob &&
-                    !["FUNDED", "IN_PROGRESS", "COMPLETED", "PAID_OUT"].includes(
-                      req.marketplaceJob.status
-                    ) && (
+                  {req.marketplaceJob ? (
                     <Link
-                      href={`/construction/jobs/${req.marketplaceJobId}`}
-                      className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-xs font-semibold text-white hover:bg-orange-600"
+                      href={
+                        req.marketplaceJob.status === "OPEN"
+                          ? "/construction/invitations"
+                          : `/construction/jobs/${req.marketplaceJob.id}`
+                      }
+                      className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-600"
                     >
-                      Waiting for client pay →
+                      {req.marketplaceJob.status === "OPEN"
+                        ? "Submit Quote →"
+                        : "Manage Job →"}
                     </Link>
-                  )}
-                  {req.status === "ACCEPTED" &&
-                    (!req.marketplaceJobId ||
-                      (req.marketplaceJob &&
-                        ["FUNDED", "IN_PROGRESS", "COMPLETED", "PAID_OUT"].includes(
-                          req.marketplaceJob.status
-                        ))) && (
-                    <form
-                      action={updateRequestStatusAction.bind(
-                        null,
-                        req.id,
-                        ServiceRequestStatus.IN_PROGRESS
+                  ) : (
+                    <>
+                      {req.status === "PENDING" && (
+                        <>
+                          <AcceptRequestForm
+                            requestId={req.id}
+                            defaultAmount={req.budget}
+                          />
+                          <form
+                            action={updateRequestStatusAction.bind(
+                              null,
+                              req.id,
+                              ServiceRequestStatus.REJECTED
+                            )}
+                          >
+                            <button
+                              type="submit"
+                              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-500 transition-colors hover:bg-red-50"
+                            >
+                              <XCircle className="h-3.5 w-3.5" /> Reject
+                            </button>
+                          </form>
+                        </>
                       )}
-                    >
-                      <button
-                        type="submit"
-                        className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-purple-500 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-purple-600"
-                      >
-                        <PlayCircle className="h-3.5 w-3.5" /> Start Work
-                      </button>
-                    </form>
-                  )}
-                  {req.status === "IN_PROGRESS" && (
-                    <form action={updateRequestStatusAction.bind(null, req.id, ServiceRequestStatus.COMPLETED)}>
-                      <button type="submit" className="flex items-center gap-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors w-full justify-center">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Mark Complete
-                      </button>
-                    </form>
+                      {req.status === "ACCEPTED" && (
+                        <form
+                          action={updateRequestStatusAction.bind(
+                            null,
+                            req.id,
+                            ServiceRequestStatus.IN_PROGRESS
+                          )}
+                        >
+                          <button
+                            type="submit"
+                            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-purple-500 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-purple-600"
+                          >
+                            <PlayCircle className="h-3.5 w-3.5" /> Start Work
+                          </button>
+                        </form>
+                      )}
+                      {req.status === "IN_PROGRESS" && (
+                        <form action={updateRequestStatusAction.bind(null, req.id, ServiceRequestStatus.COMPLETED)}>
+                          <button type="submit" className="flex items-center gap-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors w-full justify-center">
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Mark Complete
+                          </button>
+                        </form>
+                      )}
+                    </>
                   )}
                   {(req.status === "PENDING" ||
                     req.status === "ACCEPTED" ||

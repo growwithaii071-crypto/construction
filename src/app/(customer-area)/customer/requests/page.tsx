@@ -180,13 +180,12 @@ export default async function CustomerRequestsPage() {
                       {STATUS_LABELS[req.status]}
                     </p>
                   </div>
-                  {req.marketplaceJobId &&
-                    (req.status === "ACCEPTED" || req.status === "IN_PROGRESS") && (
+                  {req.marketplaceJobId && (
                     <Link
-                      href={`/customer/requests/${req.id}/pay`}
+                      href={`/customer/jobs/${req.marketplaceJobId}`}
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-xs font-semibold text-white hover:bg-orange-600"
                     >
-                      Pay now →
+                      View Job &amp; Quotes →
                     </Link>
                   )}
                   {(req.status === "PENDING" ||

@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { getAppUrl } from "@/lib/app-url";
 import { notifyAdmins } from "@/lib/notifications";
 import { notifyUserWithEmail } from "@/lib/marketplace-notify";
+import { createDirectJobForServiceRequest } from "@/lib/direct-request-job";
 import { formatMoney } from "@/lib/money";
 import {
   contactDetailsBlockedMessage,
@@ -81,6 +82,17 @@ export async function POST(req: NextRequest) {
         budget: budget ? Number(budget) : null,
         status: "PENDING",
       },
+    });
+
+    await createDirectJobForServiceRequest({
+      serviceRequestId: created.id,
+      clientId: session.user.id,
+      traderId: service.contractor.id,
+      title: service.title,
+      category: service.category,
+      description: message ?? null,
+      location: location || null,
+      budget: budget ? Number(budget) : null,
     });
 
     // Seed first chat message so customer can continue the thread immediately
