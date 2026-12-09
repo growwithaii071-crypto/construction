@@ -123,4 +123,39 @@ describe("round-robin invite cycle", () => {
     ]);
     expect(ordered[0]?.id).toBe("fresh");
   });
+
+  it("prioritizes traders whose previous quotes were NOT accepted over winners", () => {
+    const t = new Date("2026-04-01T10:00:00Z");
+    const ordered = sortTradersForCycle([
+      {
+        id: "winner",
+        categoryInviteCount: 1,
+        categoryWonCount: 1,
+        lastCategoryInviteAt: t,
+        score: 200,
+        verified: true,
+      },
+      {
+        id: "unsuccessful-1",
+        categoryInviteCount: 1,
+        categoryWonCount: 0,
+        lastCategoryInviteAt: t,
+        score: 100,
+        verified: true,
+      },
+      {
+        id: "unsuccessful-2",
+        categoryInviteCount: 1,
+        categoryWonCount: 0,
+        lastCategoryInviteAt: t,
+        score: 90,
+        verified: true,
+      },
+    ]);
+    expect(ordered.map((x) => x.id)).toEqual([
+      "unsuccessful-1",
+      "unsuccessful-2",
+      "winner",
+    ]);
+  });
 });
