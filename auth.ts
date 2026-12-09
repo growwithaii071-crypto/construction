@@ -18,6 +18,7 @@ import { cookies } from "next/headers";
 import { OAUTH_INTENT_COOKIE } from "@/lib/oauth-intent";
 import { clearOAuthIntent, getOAuthIntent } from "@/lib/oauth-intent-server";
 import { verifyLoginOtp } from "@/lib/login-otp";
+import { sendWelcomeEmail } from "@/lib/email";
 
 async function refreshAccessToken(token: JWT): Promise<JWT> {
   try {
@@ -206,6 +207,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               postcode: null,
             },
           });
+
+          void sendWelcomeEmail(displayName, email).catch(() => {});
         }
 
         user.id = dbUser.id;

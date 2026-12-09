@@ -13,6 +13,7 @@ import {
 } from "@/lib/rate-limit";
 import { ukPostcodeSchema } from "@/lib/uk-postcode";
 import { createAndSendSignupOtp, verifySignupOtp } from "@/lib/signup-otp";
+import { sendWelcomeEmail } from "@/lib/email";
 
 const ContractorRegisterSchema = z
   .object({
@@ -186,6 +187,8 @@ export async function confirmContractorRegisterOtpAction(
         }),
       },
     });
+
+    void sendWelcomeEmail(payload.name, payload.email).catch(() => {});
 
     void notifyAdmins({
       title: "New trader registered",

@@ -212,6 +212,71 @@ export const DEFAULT_EMAIL_TEMPLATES = [
     `,
   },
   {
+    key: "marketplace_job_posted",
+    name: "Job Posted Confirmation (to Homeowner)",
+    description: "Sent to homeowner when they post a new job",
+    subject: "Your job is live — {{jobTitle}}",
+    variables: ["userName", "jobTitle", "category", "location", "invitedCount", "actionUrl", "appName"],
+    bodyHtml: `
+      <h2 style="color:#1e3a5f;margin:0 0 16px;">Your job has been posted</h2>
+      <p style="color:#555;line-height:1.6;">Hi {{userName}}, your job <strong>{{jobTitle}}</strong> is now live on {{appName}}.</p>
+      <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;">
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Category</td><td style="padding:8px;border-bottom:1px solid #eee;">{{category}}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Location</td><td style="padding:8px;border-bottom:1px solid #eee;">{{location}}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Traders invited</td><td style="padding:8px;border-bottom:1px solid #eee;">{{invitedCount}}</td></tr>
+      </table>
+      <p style="color:#555;line-height:1.6;">We’ll email you as soon as traders send quotes or updates.</p>
+      <div style="text-align:center;margin:28px 0;">
+        <a href="{{actionUrl}}" style="background:#ea580c;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">View your job</a>
+      </div>
+    `,
+  },
+  {
+    key: "marketplace_quote_accepted",
+    name: "Quote Accepted (to Trader)",
+    description: "Sent to trader when a homeowner accepts their quote",
+    subject: "Your quote was accepted — {{jobTitle}}",
+    variables: ["userName", "jobTitle", "note", "actionUrl", "appName"],
+    bodyHtml: `
+      <h2 style="color:#1e3a5f;margin:0 0 16px;">Your quote was accepted!</h2>
+      <p style="color:#555;line-height:1.6;">Hi {{userName}}, the customer accepted your quote for <strong>{{jobTitle}}</strong>.</p>
+      <p style="color:#555;line-height:1.6;">{{note}}</p>
+      <div style="text-align:center;margin:28px 0;">
+        <a href="{{actionUrl}}" style="background:#16a34a;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">View job</a>
+      </div>
+    `,
+  },
+  {
+    key: "marketplace_quote_changes_requested",
+    name: "Quote Changes Requested (to Trader)",
+    description: "Sent to trader when a homeowner asks to revise a quote",
+    subject: "Quote revision requested — {{jobTitle}}",
+    variables: ["userName", "jobTitle", "note", "actionUrl", "appName"],
+    bodyHtml: `
+      <h2 style="color:#1e3a5f;margin:0 0 16px;">Quote changes requested</h2>
+      <p style="color:#555;line-height:1.6;">Hi {{userName}}, the homeowner asked you to revise your quote for <strong>{{jobTitle}}</strong>:</p>
+      <blockquote style="background:#fff7ed;border-left:4px solid #ea580c;margin:16px 0;padding:12px 16px;color:#444;">{{note}}</blockquote>
+      <div style="text-align:center;margin:28px 0;">
+        <a href="{{actionUrl}}" style="background:#ea580c;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">Update quote</a>
+      </div>
+    `,
+  },
+  {
+    key: "marketplace_activity_update",
+    name: "Marketplace Activity Update",
+    description: "General notification email for job/quote/review updates",
+    subject: "{{title}} — {{appName}}",
+    variables: ["userName", "title", "message", "actionUrl", "appName"],
+    bodyHtml: `
+      <h2 style="color:#1e3a5f;margin:0 0 16px;">{{title}}</h2>
+      <p style="color:#555;line-height:1.6;">Hi {{userName}},</p>
+      <p style="color:#555;line-height:1.6;">{{message}}</p>
+      <div style="text-align:center;margin:28px 0;">
+        <a href="{{actionUrl}}" style="background:#0B2A4A;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">Open on {{appName}}</a>
+      </div>
+    `,
+  },
+  {
     key: "marketplace_dispute",
     name: "Marketplace Dispute",
     description: "Trader/admin: dispute raised",

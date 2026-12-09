@@ -12,6 +12,7 @@ import {
   RATE_LIMITS,
 } from "@/lib/rate-limit";
 import { createAndSendSignupOtp, verifySignupOtp } from "@/lib/signup-otp";
+import { sendWelcomeEmail } from "@/lib/email";
 import { z } from "zod";
 
 interface ActionResult {
@@ -145,6 +146,8 @@ export async function confirmRegisterOtpAction(
         emailVerified: new Date(),
       },
     });
+
+    void sendWelcomeEmail(payload.name, payload.email).catch(() => {});
 
     void notifyAdmins({
       title: "New client registered",

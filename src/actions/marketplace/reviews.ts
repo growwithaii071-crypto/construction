@@ -5,7 +5,7 @@ import { requireAuth } from "@/lib/auth-utils";
 import { UserRole, QuoteStatus } from "@/generated/prisma";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createNotification } from "@/lib/notifications";
+import { notifyUserWithEmail } from "@/lib/marketplace-notify";
 
 const Schema = z.object({
   jobId: z.string().min(1),
@@ -59,12 +59,18 @@ export async function submitJobReviewAction(formData: FormData) {
     },
   });
 
-  void createNotification({
+  const reviewMsg = `You got ${parsed.data.rating}★ on “${job.title}”.`;
+  void notifyUserWithEmail({
     userId: quote.traderId,
     title: "New review received",
-    message: `You got ${parsed.data.rating}★ on “${job.title}”.`,
+    message: reviewMsg,
     type: "SUCCESS",
     link: "/construction/reviews",
+    emailKey: "marketplace_activity_update",
+    emailVars: {
+      title: "New review received",
+      message: reviewMsg,
+    },
   });
 
   revalidatePath(`/customer/jobs/${job.id}`);

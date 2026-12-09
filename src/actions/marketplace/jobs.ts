@@ -10,7 +10,7 @@ import {
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { inviteTradersToJob, maintainLiveInvitations } from "@/lib/matching";
-import { createNotification } from "@/lib/notifications";
+import { notifyUserWithEmail } from "@/lib/marketplace-notify";
 import { getPricingConfig, resolveJobSize } from "@/lib/pricing";
 import { isValidUkPostcode, normalizeUkPostcode } from "@/lib/uk-postcode";
 import { defaultTradeCategories, TRADE_NAMES } from "@/lib/trades";
@@ -91,6 +91,24 @@ export async function createJobAction(formData: FormData) {
 
     const match = await inviteTradersToJob(job.id);
 
+    void notifyUserWithEmail({
+      userId: session.user.id!,
+      title: "Your job is live",
+      message:
+        match.invited > 0
+          ? `“${job.title}” is posted. ${match.invited} trader${match.invited === 1 ? "" : "s"} invited to quote.`
+          : `“${job.title}” is posted. We’ll invite matching traders as they become available.`,
+      type: "SUCCESS",
+      link: `/customer/jobs/${job.id}`,
+      emailKey: "marketplace_job_posted",
+      emailVars: {
+        jobTitle: job.title,
+        category: job.category,
+        location: job.location?.trim() || "UK",
+        invitedCount: String(match.invited),
+      },
+    });
+
     revalidatePath("/customer/jobs");
     revalidatePath("/construction/invitations");
 
@@ -144,12 +162,17 @@ export async function declineInvitationAction(invitationId: string) {
     },
   });
 
-  void createNotification({
+  void notifyUserWithEmail({
     userId: inv.job.clientId,
     title: "A trader declined your job",
     message: `A trader declined “${inv.job.title}”. We’re inviting the next best match.`,
     type: "INFO",
     link: `/customer/jobs/${inv.job.id}`,
+    emailKey: "marketplace_activity_update",
+    emailVars: {
+      title: "A trader declined your job",
+      message: `A trader declined “${inv.job.title}”. We’re inviting the next best match.`,
+    },
   });
 
   // Keep 3 live invitations

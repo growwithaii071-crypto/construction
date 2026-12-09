@@ -21,7 +21,6 @@ import {
   calcCommission,
   createCommissionInvoice,
 } from "@/lib/trader-billing";
-import { createNotification } from "@/lib/notifications";
 import { notifyUserWithEmail } from "@/lib/marketplace-notify";
 import { formatMoney } from "@/lib/money";
 
@@ -414,23 +413,35 @@ export async function acceptQuoteAction(formData: FormData) {
     });
 
     for (const o of others) {
-      void createNotification({
+      void notifyUserWithEmail({
         userId: o.traderId,
         title: "Quote not selected",
         message: `The customer chose another quote for “${result.jobTitle}”.`,
         type: "INFO",
         link: "/construction/invitations",
+        emailKey: "marketplace_activity_update",
+        emailVars: {
+          title: "Quote not selected",
+          message: `The customer chose another quote for “${result.jobTitle}”.`,
+        },
       });
     }
 
-    void createNotification({
+    const traderAcceptNote = payOnComplete
+      ? `“${result.jobTitle}” — client will pay when work is complete. You can start work now.`
+      : `“${result.jobTitle}” — waiting for the client to pay. You can start work after payment.`;
+
+    void notifyUserWithEmail({
       userId: result.traderId,
       title: "Your quote was accepted!",
-      message: payOnComplete
-        ? `“${result.jobTitle}” — client will pay when work is complete. You can start work now.`
-        : `“${result.jobTitle}” — waiting for the client to pay. You can start work after payment.`,
+      message: traderAcceptNote,
       type: "SUCCESS",
       link: `/construction/jobs/${result.jobId}`,
+      emailKey: "marketplace_quote_accepted",
+      emailVars: {
+        jobTitle: result.jobTitle,
+        note: traderAcceptNote,
+      },
     });
 
     revalidatePath(`/customer/jobs/${result.jobId}`);
@@ -514,12 +525,17 @@ export async function requestQuoteChangesAction(formData: FormData) {
     },
   });
 
-  void createNotification({
+  void notifyUserWithEmail({
     userId: quote.traderId,
     title: "Quote changes requested",
     message: `The homeowner asked you to revise your quote for “${quote.job.title}”.`,
     type: "WARNING",
     link: `/construction/invitations`,
+    emailKey: "marketplace_quote_changes_requested",
+    emailVars: {
+      jobTitle: quote.job.title,
+      note: parsed.data.note,
+    },
   });
 
   revalidatePath(`/customer/jobs/${quote.jobId}`);
