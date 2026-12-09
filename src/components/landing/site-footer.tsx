@@ -149,10 +149,10 @@ export function SiteFooter() {
               {[
                 {
                   icon: Mail,
-                  text: "support@homecreww.com",
-                  href: "mailto:support@homecreww.com",
+                  text: "Support@homecreww.com",
+                  href: "mailto:Support@homecreww.com",
                 },
-                { icon: Phone, text: "+44 20 7946 0958", href: "tel:+442079460958" },
+                { icon: Phone, text: "+44 7550051466", href: "tel:+447550051466" },
               ].map((item) => {
                 const Icon = item.icon;
                 return (

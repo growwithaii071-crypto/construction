@@ -39,10 +39,10 @@ export default async function PrivacyPage() {
                 HomeCreww is operated by <strong>Samaarav Ltd</strong>, 124 City Road,
                 London, EC1V 2NX. If you have questions about this notice, email{" "}
                 <a
-                  href="mailto:support@homecreww.com"
+                  href="mailto:Support@homecreww.com"
                   className="font-semibold text-orange-600 underline-offset-2 hover:underline"
                 >
-                  support@homecreww.com
+                  Support@homecreww.com
                 </a>
                 .
               </p>
@@ -112,10 +112,10 @@ export default async function PrivacyPage() {
               <p className="mt-3">
                 Email{" "}
                 <a
-                  href="mailto:support@homecreww.com"
+                  href="mailto:Support@homecreww.com"
                   className="font-semibold text-orange-600 underline-offset-2 hover:underline"
                 >
-                  support@homecreww.com
+                  Support@homecreww.com
                 </a>{" "}
                 with the subject line <strong>“Privacy request”</strong>. Tell us whether you want
                 to object, access, correct or delete your data. We will respond without undue delay

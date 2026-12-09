@@ -221,11 +221,11 @@ export default async function ContractorProfilePage() {
               <strong>{stats.completed}</strong> job{stats.completed === 1 ? "" : "s"}.
             </p>
             <div className="mt-4 space-y-2 text-sm text-orange-900">
-              <a href="mailto:support@buildpro.in" className="flex items-center gap-2 font-medium hover:underline">
-                <Mail className="h-4 w-4" /> support@buildpro.in
+              <a href="mailto:Support@homecreww.com" className="flex items-center gap-2 font-medium hover:underline">
+                <Mail className="h-4 w-4" /> Support@homecreww.com
               </a>
-              <a href="tel:+919876543210" className="flex items-center gap-2 font-medium hover:underline">
-                <Phone className="h-4 w-4" /> +91 98765 43210
+              <a href="tel:+447550051466" className="flex items-center gap-2 font-medium hover:underline">
+                <Phone className="h-4 w-4" /> +44 7550051466
               </a>
               <p className="flex items-center gap-2 text-orange-700/80">
                 <MapPin className="h-4 w-4" /> United Kingdom

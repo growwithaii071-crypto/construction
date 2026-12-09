@@ -411,14 +411,14 @@ export default async function CustomerDashboardPage() {
             Our support team is available Mon–Sat, 9AM–6PM IST.
           </p>
           <div className="space-y-1.5 text-xs text-gray-500">
-            <div className="flex items-center gap-1.5">
+            <a href="mailto:Support@homecreww.com" className="flex items-center gap-1.5 hover:underline">
               <Mail className="w-3 h-3 text-amber-500 shrink-0" />
-              support@buildpro.in
-            </div>
-            <div className="flex items-center gap-1.5">
+              Support@homecreww.com
+            </a>
+            <a href="tel:+447550051466" className="flex items-center gap-1.5 hover:underline">
               <Phone className="w-3 h-3 text-amber-500 shrink-0" />
-              +91 98765 43210
-            </div>
+              +44 7550051466
+            </a>
           </div>
         </div>
       </div>
