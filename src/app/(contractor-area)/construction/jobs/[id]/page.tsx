@@ -40,7 +40,8 @@ export default async function ContractorJobDetailPage({
   });
 
   const job = quote.job;
-  const waitingForClientPay = job.status === "AWARDED";
+  const waitingForClientPay = job.status === "AWARDED" && !job.payOnComplete;
+  const readyPayOnComplete = job.status === "AWARDED" && job.payOnComplete;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 p-4 lg:p-6">
@@ -144,13 +145,27 @@ export default async function ContractorJobDetailPage({
           </div>
         )}
 
+        {readyPayOnComplete && (
+          <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+            <p className="font-bold">Ready to start work</p>
+            <p className="mt-1 text-emerald-800/90">
+              The client accepted your quote and chose to pay after work finishes. You can mark
+              work started now.
+            </p>
+          </div>
+        )}
+
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <TraderJobActions jobId={job.id} status={job.status} />
+          <TraderJobActions
+            jobId={job.id}
+            status={job.status}
+            payOnComplete={job.payOnComplete}
+          />
           <Link
             href="/construction/billing"
             className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
           >
-            Credits &amp; invoices
+            Credits &amp; plans
           </Link>
         </div>
 

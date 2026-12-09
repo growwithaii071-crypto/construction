@@ -13,9 +13,11 @@ import {
 export function TraderJobActions({
   jobId,
   status,
+  payOnComplete = false,
 }: {
   jobId: string;
   status: string;
+  payOnComplete?: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -28,9 +30,11 @@ export function TraderJobActions({
     });
   }
 
+  const canStart = status === "FUNDED" || (status === "AWARDED" && payOnComplete);
+
   return (
     <div className="flex flex-wrap gap-2">
-      {status === "FUNDED" && (
+      {canStart && (
         <button
           type="button"
           disabled={pending}
@@ -41,7 +45,7 @@ export function TraderJobActions({
           Mark started
         </button>
       )}
-      {status === "AWARDED" && (
+      {status === "AWARDED" && !payOnComplete && (
         <p className="text-sm text-slate-500">
           Waiting for the client to pay — then you can start work.
         </p>
