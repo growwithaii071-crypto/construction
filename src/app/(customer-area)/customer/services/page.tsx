@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { ServiceRequestForm } from "@/components/customer/service-request-form";
-import { Wrench, Search, X, MessageCircle } from "lucide-react";
+import { Wrench, Search, X, MessageCircle, Star } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -40,7 +40,12 @@ export default async function CustomerServicesPage({
         where: { isActive: true },
         orderBy: { createdAt: "desc" },
         include: {
-          contractor: { select: { name: true } },
+          contractor: {
+            select: {
+              name: true,
+              reviewsReceived: { select: { rating: true } },
+            },
+          },
           _count: { select: { requests: true } },
         },
       })
@@ -48,7 +53,18 @@ export default async function CustomerServicesPage({
     prisma.serviceRequest
       .findMany({
         where: { clientId: session?.user?.id ?? "" },
-        select: { id: true, serviceId: true, status: true },
+        select: {
+          id: true,
+          serviceId: true,
+          status: true,
+          marketplaceJobId: true,
+          marketplaceJob: {
+            select: {
+              status: true,
+              review: { select: { id: true } },
+            },
+          },
+        },
       })
       .catch(() => []),
   ]);
@@ -68,7 +84,16 @@ export default async function CustomerServicesPage({
   });
 
   const myRequestMap = new Map(
-    myRequests.map((r) => [r.serviceId, { id: r.id, status: r.status }])
+    myRequests.map((r) => [
+      r.serviceId,
+      {
+        id: r.id,
+        status: r.status,
+        marketplaceJobId: r.marketplaceJobId,
+        jobStatus: r.marketplaceJob?.status ?? null,
+        hasReview: Boolean(r.marketplaceJob?.review),
+      },
+    ])
   );
 
   // Get unique categories for filter pills
@@ -191,6 +216,16 @@ export default async function CustomerServicesPage({
         <div className="flex flex-col gap-4">
           {services.map((service) => {
             const myRequest = myRequestMap.get(service.id);
+            const traderReviews = service.contractor.reviewsReceived ?? [];
+            const reviewCount = traderReviews.length;
+            const avgRating =
+              reviewCount > 0
+                ? traderReviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount
+                : null;
+            const canLeaveReview =
+              Boolean(myRequest?.marketplaceJobId) &&
+              (myRequest?.jobStatus === "COMPLETED" || myRequest?.jobStatus === "PAID_OUT") &&
+              !myRequest?.hasReview;
             return (
               <div
                 key={service.id}
@@ -201,9 +236,20 @@ export default async function CustomerServicesPage({
                     <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${CATEGORY_COLORS[service.category] ?? "bg-gray-100 text-gray-600"}`}>
                       {service.category}
                     </span>
-                    <span className="text-xs text-gray-400">
-                      by {service.contractor.name.split(" — ")[0]}
+                    <span className="text-xs text-gray-500">
+                      by <span className="font-medium text-gray-700">{service.contractor.name.split(" — ")[0]}</span>
                     </span>
+                    {avgRating !== null ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200/70">
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        {avgRating.toFixed(1)}
+                        <span className="font-normal text-amber-700">
+                          ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="text-xs text-gray-400">No reviews yet</span>
+                    )}
                   </div>
                   <h3 className="text-base font-semibold text-gray-900 leading-snug">
                     {service.title}
@@ -241,6 +287,15 @@ export default async function CustomerServicesPage({
                              myRequest.status === "COMPLETED" ? "✓ Completed" : "✗ Rejected"}
                           </span>
                         </div>
+                        {canLeaveReview && myRequest.marketplaceJobId && (
+                          <Link
+                            href={`/customer/jobs/${myRequest.marketplaceJobId}`}
+                            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-amber-600"
+                          >
+                            <Star className="h-3.5 w-3.5 fill-white text-white" />
+                            Leave a Review
+                          </Link>
+                        )}
                         {(myRequest.status === "PENDING" ||
                           myRequest.status === "ACCEPTED" ||
                           myRequest.status === "IN_PROGRESS" ||
