@@ -86,15 +86,31 @@ export async function startJobAction(jobId: string) {
       : `Payout pending: ${release.reason}`;
   }
 
-  void notifyUserWithEmail({
-    userId: job.clientId,
-    title: "Work started",
-    message: `The trader started work on “${job.title}”.`,
-    type: "INFO",
-    link: `/customer/jobs/${jobId}`,
-    emailKey: "marketplace_job_started",
-    emailVars: { jobTitle: job.title },
-  });
+  await Promise.allSettled([
+    notifyUserWithEmail({
+      userId: job.clientId,
+      title: "Work started",
+      message: `The trader started work on “${job.title}”.`,
+      type: "INFO",
+      link: `/customer/jobs/${jobId}`,
+      emailKey: "marketplace_job_started",
+      emailVars: { jobTitle: job.title },
+    }),
+    notifyUserWithEmail({
+      userId: traderId,
+      title: "Job in progress",
+      message: `You marked “${job.title}” as started. The client has been notified.`,
+      type: "INFO",
+      link: `/construction/jobs/${jobId}`,
+      emailKey: "marketplace_activity_update",
+      emailVars: {
+        subject: `Work started: ${job.title}`,
+        headline: "Job marked as started",
+        message: `You marked “${job.title}” as in progress. The client has been notified.`,
+        ctaLabel: "Open job",
+      },
+    }),
+  ]);
 
   revalidatePath(`/customer/jobs/${jobId}`);
   revalidatePath(`/construction/jobs/${jobId}`);
@@ -137,18 +153,33 @@ export async function completeJobAction(jobId: string) {
     },
   });
 
-  void notifyUserWithEmail({
-    userId: job.clientId,
-    title: "Work marked complete",
-    message: `Please confirm “${job.title}” is finished.`,
-    type: "SUCCESS",
-    link: `/customer/jobs/${jobId}`,
-    emailKey: "marketplace_job_completed",
-    emailVars: { jobTitle: job.title },
-  });
-
-  // Reminder 1 of 3 to leave a review (deduped by eventKey)
-  void sendReviewReminderStep(jobId, 1);
+  await Promise.allSettled([
+    notifyUserWithEmail({
+      userId: job.clientId,
+      title: "Work marked complete",
+      message: `Please confirm “${job.title}” is finished.`,
+      type: "SUCCESS",
+      link: `/customer/jobs/${jobId}`,
+      emailKey: "marketplace_job_completed",
+      emailVars: { jobTitle: job.title },
+    }),
+    notifyUserWithEmail({
+      userId: traderId,
+      title: "Job marked complete",
+      message: `You marked “${job.title}” as complete. Waiting for client confirmation.`,
+      type: "SUCCESS",
+      link: `/construction/jobs/${jobId}`,
+      emailKey: "marketplace_activity_update",
+      emailVars: {
+        subject: `Marked complete: ${job.title}`,
+        headline: "Job marked as complete",
+        message: `You marked “${job.title}” as complete. The client has been notified to confirm and leave a review.`,
+        ctaLabel: "Open job",
+      },
+    }),
+    // Reminder 1 of 3 to leave a review (deduped by eventKey)
+    sendReviewReminderStep(jobId, 1),
+  ]);
 
   revalidatePath(`/customer/jobs/${jobId}`);
   revalidatePath(`/construction/jobs/${jobId}`);
@@ -244,6 +275,46 @@ export async function confirmJobAction(jobId: string) {
       });
     }
   }
+
+  const acceptedQuote = await prisma.quote.findFirst({
+    where: { jobId, status: QuoteStatus.ACCEPTED },
+    select: { traderId: true },
+  });
+
+  await Promise.allSettled([
+    notifyUserWithEmail({
+      userId: clientId,
+      title: "Job confirmed complete",
+      message: `You confirmed “${job.title}” is complete. Don’t forget to leave a review!`,
+      type: "SUCCESS",
+      link: `/customer/jobs/${jobId}`,
+      emailKey: "marketplace_activity_update",
+      emailVars: {
+        subject: `Job confirmed: ${job.title}`,
+        headline: "Job confirmed complete",
+        message: `Thanks for confirming “${job.title}” is complete. Please leave a quick review for your trader.`,
+        ctaLabel: "View job & review",
+      },
+    }),
+    ...(acceptedQuote
+      ? [
+          notifyUserWithEmail({
+            userId: acceptedQuote.traderId,
+            title: "Client confirmed job complete",
+            message: `The client confirmed “${job.title}” is complete.`,
+            type: "SUCCESS",
+            link: `/construction/jobs/${jobId}`,
+            emailKey: "marketplace_activity_update",
+            emailVars: {
+              subject: `Client confirmed completion: ${job.title}`,
+              headline: "Client confirmed job complete",
+              message: `Great work! The client confirmed “${job.title}” is complete.`,
+              ctaLabel: "View job",
+            },
+          }),
+        ]
+      : []),
+  ]);
 
   revalidatePath(`/customer/jobs/${jobId}`);
   revalidatePath(`/construction/jobs/${jobId}`);
