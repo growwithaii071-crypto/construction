@@ -262,10 +262,6 @@ export default async function CustomerServicesPage({
               Boolean(c.phone) &&
               Boolean(myRequest) &&
               acceptedStatuses.includes(myRequest?.status ?? "");
-            const canLeaveReview =
-              Boolean(myRequest?.marketplaceJobId) &&
-              (myRequest?.jobStatus === "COMPLETED" || myRequest?.jobStatus === "PAID_OUT") &&
-              !myRequest?.hasReview;
             const tags = [
               service.category,
               ...profile.specialization,
@@ -299,14 +295,10 @@ export default async function CustomerServicesPage({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-lg font-bold text-[#0B2A4A]">{traderName}</h3>
-                      {verified ? (
+                      {verified && (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600">
                           <BadgeCheck className="h-4 w-4" />
                           Verified Tradesman
-                        </span>
-                      ) : (
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
-                          Pending verification
                         </span>
                       )}
                     </div>
@@ -356,32 +348,6 @@ export default async function CustomerServicesPage({
                       )}
                     </div>
 
-                  {myRequest && (
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <span
-                        className={`text-xs font-semibold px-3 py-1.5 rounded-full ${
-                          myRequest.status === "PENDING" ? "bg-amber-100 text-amber-700" :
-                          myRequest.status === "ACCEPTED" || myRequest.status === "IN_PROGRESS" ? "bg-blue-100 text-blue-700" :
-                          myRequest.status === "COMPLETED" ? "bg-green-100 text-green-700" :
-                          "bg-red-100 text-red-600"
-                        }`}
-                      >
-                        {myRequest.status === "PENDING" ? "✓ Request Sent" :
-                         myRequest.status === "ACCEPTED" ? "✓ Accepted" :
-                         myRequest.status === "IN_PROGRESS" ? "🔨 In Progress" :
-                         myRequest.status === "COMPLETED" ? "✓ Completed" : "✗ Rejected"}
-                      </span>
-                      {canLeaveReview && myRequest.marketplaceJobId && (
-                        <Link
-                          href={`/customer/jobs/${myRequest.marketplaceJobId}`}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600"
-                        >
-                          <Star className="h-3.5 w-3.5 fill-white text-white" />
-                          Leave a Review
-                        </Link>
-                      )}
-                    </div>
-                  )}
                 </div>
 
                 {/* Price & actions */}
