@@ -7,6 +7,7 @@ import { UserRole } from "@/generated/prisma";
 import { revalidatePath } from "next/cache";
 import { notifyAdmins } from "@/lib/notifications";
 import { notifyUserWithEmail } from "@/lib/marketplace-notify";
+import { notifyClientServiceRequestSent } from "@/lib/service-request-emails";
 import { createDirectJobForServiceRequest } from "@/lib/direct-request-job";
 import { formatMoney } from "@/lib/money";
 import { getAppUrl } from "@/lib/app-url";
@@ -103,6 +104,16 @@ export async function requestServiceAction(formData: unknown) {
         message: parsed.data.message || "—",
         requestsUrl: `${getAppUrl()}/construction/invitations`,
       },
+    });
+
+    await notifyClientServiceRequestSent({
+      clientId: session.user.id!,
+      serviceTitle: service.title,
+      traderName: service.contractor.name,
+      category: service.category,
+      location: parsed.data.location,
+      budget: parsed.data.budget,
+      message: parsed.data.message,
     });
 
     void notifyAdmins({

@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { getAppUrl } from "@/lib/app-url";
 import { notifyAdmins } from "@/lib/notifications";
 import { notifyUserWithEmail } from "@/lib/marketplace-notify";
+import { notifyClientServiceRequestSent } from "@/lib/service-request-emails";
 import { createDirectJobForServiceRequest } from "@/lib/direct-request-job";
 import { formatMoney } from "@/lib/money";
 import {
@@ -125,6 +126,16 @@ export async function POST(req: NextRequest) {
         requestsUrl: `${getAppUrl()}/construction/requests`,
         messagesUrl: `${getAppUrl()}/construction/messages/${created.id}`,
       },
+    });
+
+    await notifyClientServiceRequestSent({
+      clientId: session.user.id,
+      serviceTitle: service.title,
+      traderName: service.contractor.name,
+      category: service.category,
+      location,
+      budget,
+      message,
     });
 
     void notifyAdmins({

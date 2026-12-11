@@ -212,6 +212,28 @@ export const DEFAULT_EMAIL_TEMPLATES = [
     `,
   },
   {
+    key: "service_request_sent",
+    name: "Request Sent Confirmation (to Customer)",
+    description: "Sent to the customer right after they send a service request, with the request details",
+    subject: "Request sent: {{serviceTitle}}",
+    variables: ["userName", "serviceTitle", "traderName", "category", "location", "budget", "message", "actionUrl", "appName"],
+    bodyHtml: `
+      <h2 style="color:#1e3a5f;margin:0 0 16px;">Your request has been sent</h2>
+      <p style="color:#555;line-height:1.6;">Hi {{userName}}, your request for <strong>{{serviceTitle}}</strong> has been sent to <strong>{{traderName}}</strong>. They will reply in your messages.</p>
+      <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;">
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Service</td><td style="padding:8px;border-bottom:1px solid #eee;">{{serviceTitle}}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Trader</td><td style="padding:8px;border-bottom:1px solid #eee;">{{traderName}}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Category</td><td style="padding:8px;border-bottom:1px solid #eee;">{{category}}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Location</td><td style="padding:8px;border-bottom:1px solid #eee;">{{location}}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Budget</td><td style="padding:8px;border-bottom:1px solid #eee;">{{budget}}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #eee;color:#888;">Your message</td><td style="padding:8px;border-bottom:1px solid #eee;">{{message}}</td></tr>
+      </table>
+      <div style="text-align:center;margin:28px 0;">
+        <a href="{{actionUrl}}" style="background:#ea580c;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;display:inline-block;">View my requests</a>
+      </div>
+    `,
+  },
+  {
     key: "marketplace_job_posted",
     name: "Job Posted Confirmation (to Homeowner)",
     description: "Sent to homeowner when they post a new job",
