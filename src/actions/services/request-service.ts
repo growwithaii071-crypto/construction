@@ -20,9 +20,13 @@ const RequestServiceSchema = z.object({
   serviceId: z.string().min(1),
   message: z.string().optional(),
   location: z.string().optional(),
-  budget: z.coerce
-    .number({ message: "Budget is required." })
-    .min(1, "Enter your budget in £ (minimum £1)."),
+  budget: z.preprocess(
+    (v) => (v === "" || v === null || v === undefined ? undefined : Number(v)),
+    z
+      .number({ message: "Enter a valid budget in £." })
+      .min(1, "Enter your budget in £ (minimum £1).")
+      .optional()
+  ),
 });
 
 export async function requestServiceAction(formData: unknown) {

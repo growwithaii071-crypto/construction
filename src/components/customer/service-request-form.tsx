@@ -20,11 +20,12 @@ export function ServiceRequestForm({ serviceId, serviceTitle, label = "Request T
     e.preventDefault();
     setError(null);
     const fd = new FormData(e.currentTarget);
+    const budgetRaw = String(fd.get("budget") ?? "").trim();
     const data = {
       serviceId,
       message: fd.get("message") as string,
       location: fd.get("location") as string,
-      budget: Number(fd.get("budget")),
+      budget: budgetRaw === "" ? undefined : Number(budgetRaw),
     };
 
     startTransition(async () => {
@@ -86,8 +87,7 @@ export function ServiceRequestForm({ serviceId, serviceTitle, label = "Request T
             type="number"
             min="1"
             step="0.01"
-            required
-            placeholder="Your budget in £ *"
+            placeholder="Your budget in £ (optional)"
             className="w-full h-9 px-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
           <button
