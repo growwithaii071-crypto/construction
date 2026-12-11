@@ -29,8 +29,6 @@ export default async function CustomerJobsPage() {
   const jobs = await prisma.marketplaceJob.findMany({
     where: {
       clientId: session.user.id,
-      // Service-request deals stay under My Requests, not marketplace Jobs
-      serviceRequest: null,
     },
     orderBy: { createdAt: "desc" },
     include: {
