@@ -7,9 +7,10 @@ import { Loader2, Send, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-reac
 interface ServiceRequestFormProps {
   serviceId: string;
   serviceTitle: string;
+  label?: string;
 }
 
-export function ServiceRequestForm({ serviceId, serviceTitle }: ServiceRequestFormProps) {
+export function ServiceRequestForm({ serviceId, serviceTitle, label = "Request This Service" }: ServiceRequestFormProps) {
   const [expanded, setExpanded] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -50,10 +51,10 @@ export function ServiceRequestForm({ serviceId, serviceTitle }: ServiceRequestFo
       {!expanded ? (
         <button
           onClick={() => setExpanded(true)}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2"
+          className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2"
         >
           <Send className="w-4 h-4" />
-          Request This Service
+          {label}
         </button>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3">

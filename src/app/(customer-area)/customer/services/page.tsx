@@ -1,7 +1,18 @@
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { ServiceRequestForm } from "@/components/customer/service-request-form";
-import { Wrench, Search, X, MessageCircle, Star } from "lucide-react";
+import {
+  Wrench,
+  Search,
+  X,
+  MessageCircle,
+  Star,
+  MapPin,
+  Phone,
+  User,
+  BadgeCheck,
+  Briefcase,
+} from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -24,6 +35,33 @@ const CATEGORY_COLORS: Record<string, string> = {
   "Road & Pavement": "bg-stone-100 text-stone-700",
 };
 
+/** Trader profile fields stored as JSON in User.avatar (set at registration / Google signup). */
+function parseTraderProfile(raw: string | null | undefined) {
+  const empty = {
+    picture: null as string | null,
+    specialization: [] as string[],
+    years: null as number | null,
+  };
+  if (!raw || !raw.startsWith("{")) return empty;
+  try {
+    const p = JSON.parse(raw) as {
+      picture?: unknown;
+      specialization?: unknown;
+      yearsExperience?: unknown;
+    };
+    return {
+      picture:
+        typeof p.picture === "string" && p.picture.startsWith("http") ? p.picture : null,
+      specialization: Array.isArray(p.specialization)
+        ? p.specialization.filter((s): s is string => typeof s === "string")
+        : [],
+      years: typeof p.yearsExperience === "number" ? p.yearsExperience : null,
+    };
+  } catch {
+    return empty;
+  }
+}
+
 export default async function CustomerServicesPage({
   searchParams,
 }: {
@@ -43,10 +81,14 @@ export default async function CustomerServicesPage({
           contractor: {
             select: {
               name: true,
+              avatar: true,
+              postcode: true,
+              phone: true,
+              stripeOnboardingDone: true,
+              stripePayoutsEnabled: true,
               reviewsReceived: { select: { rating: true } },
             },
           },
-          _count: { select: { requests: true } },
         },
       })
       .catch(() => []),
@@ -216,101 +258,173 @@ export default async function CustomerServicesPage({
         <div className="flex flex-col gap-4">
           {services.map((service) => {
             const myRequest = myRequestMap.get(service.id);
-            const traderReviews = service.contractor.reviewsReceived ?? [];
+            const c = service.contractor;
+            const traderName = c.name.split(" — ")[0] ?? c.name;
+            const profile = parseTraderProfile(c.avatar);
+            const traderReviews = c.reviewsReceived ?? [];
             const reviewCount = traderReviews.length;
             const avgRating =
               reviewCount > 0
                 ? traderReviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount
                 : null;
+            const verified = c.stripeOnboardingDone && c.stripePayoutsEnabled;
+            const canCall =
+              Boolean(c.phone) &&
+              Boolean(myRequest) &&
+              ["ACCEPTED", "IN_PROGRESS", "COMPLETED"].includes(myRequest?.status ?? "");
             const canLeaveReview =
               Boolean(myRequest?.marketplaceJobId) &&
               (myRequest?.jobStatus === "COMPLETED" || myRequest?.jobStatus === "PAID_OUT") &&
               !myRequest?.hasReview;
+            const chips = [
+              service.category,
+              ...profile.specialization.filter((s) => s !== service.category),
+            ].slice(0, 3);
+
             return (
               <div
                 key={service.id}
-                className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:shadow-md transition-shadow"
+                className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col sm:flex-row gap-5 hover:shadow-md transition-shadow"
               >
-                <div className="min-w-0 flex-1 space-y-2">
+                {/* Avatar */}
+                <div className="flex sm:flex-col items-center gap-3 sm:w-24 shrink-0">
+                  <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-orange-50 to-slate-100">
+                    {profile.picture ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={profile.picture} alt={traderName} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-sm">
+                        <User className="h-7 w-7 text-[#0B2A4A]" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Details */}
+                <div className="min-w-0 flex-1 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${CATEGORY_COLORS[service.category] ?? "bg-gray-100 text-gray-600"}`}>
-                      {service.category}
-                    </span>
-                    <span className="text-xs text-gray-500">
-                      by <span className="font-medium text-gray-700">{service.contractor.name.split(" — ")[0]}</span>
-                    </span>
+                    <h3 className="text-lg font-bold text-gray-900">{traderName}</h3>
+                    {verified && (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600">
+                        <BadgeCheck className="h-4 w-4" />
+                        Verified Tradesman
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
                     {avgRating !== null ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200/70">
-                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                        {avgRating.toFixed(1)}
-                        <span className="font-normal text-amber-700">
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                        <span className="font-semibold text-gray-900">{avgRating.toFixed(1)}</span>
+                        <span className="text-gray-400">
                           ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
                         </span>
                       </span>
                     ) : (
-                      <span className="text-xs text-gray-400">No reviews yet</span>
+                      <span className="text-gray-400">No reviews yet</span>
+                    )}
+                    {c.postcode && (
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-4 w-4 text-gray-400" />
+                        {c.postcode}
+                      </span>
                     )}
                   </div>
-                  <h3 className="text-base font-semibold text-gray-900 leading-snug">
-                    {service.title}
-                  </h3>
-                  <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed">
+
+                  <div className="flex flex-wrap gap-2">
+                    {chips.map((chip) => (
+                      <span
+                        key={chip}
+                        className={`text-xs font-semibold px-2.5 py-1 rounded-full ${CATEGORY_COLORS[chip] ?? "bg-gray-100 text-gray-700"}`}
+                      >
+                        {chip}
+                      </span>
+                    ))}
+                  </div>
+
+                  <p className="text-sm text-gray-600 leading-relaxed line-clamp-2">
+                    <span className="font-semibold text-gray-900">{service.title}.</span>{" "}
                     {service.description}
                   </p>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+                    {profile.years !== null && (
+                      <span className="inline-flex items-center gap-1">
+                        <Briefcase className="h-3.5 w-3.5 text-gray-400" />
+                        {profile.years}+ years experience
+                      </span>
+                    )}
+                  </div>
+
+                  {myRequest && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <span
+                        className={`text-xs font-semibold px-3 py-1.5 rounded-full ${
+                          myRequest.status === "PENDING" ? "bg-amber-100 text-amber-700" :
+                          myRequest.status === "ACCEPTED" || myRequest.status === "IN_PROGRESS" ? "bg-blue-100 text-blue-700" :
+                          myRequest.status === "COMPLETED" ? "bg-green-100 text-green-700" :
+                          "bg-red-100 text-red-600"
+                        }`}
+                      >
+                        {myRequest.status === "PENDING" ? "✓ Request Sent" :
+                         myRequest.status === "ACCEPTED" ? "✓ Accepted" :
+                         myRequest.status === "IN_PROGRESS" ? "🔨 In Progress" :
+                         myRequest.status === "COMPLETED" ? "✓ Completed" : "✗ Rejected"}
+                      </span>
+                      {canLeaveReview && myRequest.marketplaceJobId && (
+                        <Link
+                          href={`/customer/jobs/${myRequest.marketplaceJobId}`}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600"
+                        >
+                          <Star className="h-3.5 w-3.5 fill-white text-white" />
+                          Leave a Review
+                        </Link>
+                      )}
+                    </div>
+                  )}
                 </div>
 
-                <div className="flex flex-col sm:items-end justify-between gap-3 sm:w-56 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 sm:border-l border-gray-100 sm:pl-5">
-                  {(service.priceFrom || service.priceTo) && (
-                    <p className="text-base font-bold text-gray-900">
-                      £{service.priceFrom?.toLocaleString("en-GB")}
-                      {service.priceTo && service.priceTo !== service.priceFrom
-                        ? ` – £${service.priceTo?.toLocaleString("en-GB")}` : ""}
-                      {service.priceUnit && (
-                        <span className="block sm:inline text-gray-400 font-normal text-xs"> {service.priceUnit}</span>
+                {/* Price & actions */}
+                <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between gap-3 sm:w-60 shrink-0 border-t sm:border-t-0 sm:border-l border-gray-100 pt-4 sm:pt-0 sm:pl-5">
+                  <div className="text-left sm:text-right">
+                    <p className="text-xl font-extrabold text-gray-900">
+                      {service.priceFrom
+                        ? `£${service.priceFrom.toLocaleString("en-GB")}`
+                        : "Price on request"}
+                      {service.priceTo && service.priceTo !== service.priceFrom && (
+                        <span className="text-base font-bold text-gray-500">
+                          {" "}– £{service.priceTo.toLocaleString("en-GB")}
+                        </span>
                       )}
                     </p>
-                  )}
+                    <p className="text-xs text-gray-400">{service.priceUnit ?? "(or fixed price)"}</p>
+                  </div>
 
-                  <div className="w-full">
+                  <div className="flex w-full flex-col gap-2 sm:w-full">
                     {myRequest ? (
-                      <div className="space-y-2">
-                        <div className="text-center py-1">
-                          <span className={`text-xs font-semibold px-3 py-1.5 rounded-full ${
-                            myRequest.status === "PENDING" ? "bg-amber-100 text-amber-700" :
-                            myRequest.status === "ACCEPTED" || myRequest.status === "IN_PROGRESS" ? "bg-blue-100 text-blue-700" :
-                            myRequest.status === "COMPLETED" ? "bg-green-100 text-green-700" :
-                            "bg-red-100 text-red-600"
-                          }`}>
-                            {myRequest.status === "PENDING" ? "✓ Request Sent" :
-                             myRequest.status === "ACCEPTED" ? "✓ Accepted" :
-                             myRequest.status === "IN_PROGRESS" ? "🔨 In Progress" :
-                             myRequest.status === "COMPLETED" ? "✓ Completed" : "✗ Rejected"}
-                          </span>
-                        </div>
-                        {canLeaveReview && myRequest.marketplaceJobId && (
-                          <Link
-                            href={`/customer/jobs/${myRequest.marketplaceJobId}`}
-                            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-amber-600"
-                          >
-                            <Star className="h-3.5 w-3.5 fill-white text-white" />
-                            Leave a Review
-                          </Link>
-                        )}
-                        {(myRequest.status === "PENDING" ||
-                          myRequest.status === "ACCEPTED" ||
-                          myRequest.status === "IN_PROGRESS" ||
-                          myRequest.status === "COMPLETED") && (
-                          <Link
-                            href={`/customer/messages/${myRequest.id}`}
-                            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-orange-600"
-                          >
-                            <MessageCircle className="h-3.5 w-3.5" />
-                            Message Trader
-                          </Link>
-                        )}
-                      </div>
+                      <Link
+                        href={`/customer/messages/${myRequest.id}`}
+                        className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        Contact
+                      </Link>
                     ) : (
-                      <ServiceRequestForm serviceId={service.id} serviceTitle={service.title} />
+                      <ServiceRequestForm
+                        serviceId={service.id}
+                        serviceTitle={service.title}
+                        label="Contact"
+                      />
+                    )}
+                    {canCall && (
+                      <a
+                        href={`tel:${c.phone}`}
+                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-orange-500 px-3 py-2.5 text-sm font-semibold text-orange-600 transition-colors hover:bg-orange-50"
+                      >
+                        <Phone className="h-4 w-4" />
+                        Call
+                      </a>
                     )}
                   </div>
                 </div>
