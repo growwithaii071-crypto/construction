@@ -160,8 +160,8 @@ export default async function CustomerServicesPage({
       {/* Main 2-column layout — matches /services */}
       <div className="mx-auto grid w-full max-w-7xl gap-5 px-4 py-4 sm:px-6 lg:grid-cols-[240px_1fr] lg:gap-6 lg:px-8 lg:py-5">
         {/* Left Refine Sidebar */}
-        <aside className="self-start lg:sticky lg:top-4">
-          <div className="rounded-sm bg-white px-3.5 py-3 shadow-sm ring-1 ring-slate-200">
+        <aside className="self-start lg:sticky lg:top-4 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto lg:overscroll-contain">
+          <div className="services-filter-scroll rounded-sm bg-white px-3.5 py-3 shadow-sm ring-1 ring-slate-200">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
               <h2 className="text-sm font-bold text-slate-900">Filter by</h2>
               {(searchQuery || categoryFilter || verifiedOnly) && (
@@ -177,7 +177,7 @@ export default async function CustomerServicesPage({
             {/* Trade / Category */}
             <div className="border-b border-slate-200 py-3">
               <p className="mb-2 text-[13px] font-bold text-slate-900">Trade</p>
-              <ul className="space-y-1 text-[13px]">
+              <ul className="max-h-72 space-y-1 overflow-y-auto pr-1 text-[13px]">
                 <li>
                   <Link
                     href={buildUrl({ category: "" })}
