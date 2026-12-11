@@ -244,7 +244,6 @@ async function sendEmail({ to, subject, html, text }: SendOptions) {
       headers: {
         "X-Mailer": appName,
         "X-Auto-Response-Suppress": "OOF, AutoReply",
-        Precedence: "auto_reply",
       },
       messageId: `<${Date.now()}.${Math.random().toString(36).slice(2)}@${messageIdDomain}>`,
     });
