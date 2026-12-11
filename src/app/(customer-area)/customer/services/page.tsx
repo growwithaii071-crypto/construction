@@ -12,28 +12,14 @@ import {
   User,
   BadgeCheck,
   Briefcase,
+  HardHat,
 } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { computeVerified } from "@/lib/stripe";
+import { normalizeUkPostcode } from "@/lib/uk-postcode";
 
 export const metadata: Metadata = { title: "Browse Services — HomeCreww" };
-
-const CATEGORY_COLORS: Record<string, string> = {
-  "Residential Construction": "bg-blue-100 text-blue-700",
-  "Commercial Construction": "bg-purple-100 text-purple-700",
-  "Industrial Construction": "bg-gray-100 text-gray-700",
-  "Infrastructure & Civil": "bg-teal-100 text-teal-700",
-  "Interior Finishing": "bg-pink-100 text-pink-700",
-  "Electrical Works": "bg-yellow-100 text-yellow-700",
-  "Plumbing & Sanitation": "bg-cyan-100 text-cyan-700",
-  "Structural Engineering": "bg-indigo-100 text-indigo-700",
-  "Renovation & Remodeling": "bg-orange-100 text-orange-700",
-  "Roofing & Waterproofing": "bg-sky-100 text-sky-700",
-  "Painting & Finishing": "bg-rose-100 text-rose-700",
-  "Landscaping": "bg-green-100 text-green-700",
-  "HVAC & Ventilation": "bg-blue-100 text-blue-700",
-  "Road & Pavement": "bg-stone-100 text-stone-700",
-};
 
 /** Trader profile fields stored as JSON in User.avatar (set at registration / Google signup). */
 function parseTraderProfile(raw: string | null | undefined) {
@@ -267,95 +253,108 @@ export default async function CustomerServicesPage({
               reviewCount > 0
                 ? traderReviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount
                 : null;
-            const verified = c.stripeOnboardingDone && c.stripePayoutsEnabled;
+            const verified = computeVerified({
+              onboardingDone: c.stripeOnboardingDone,
+              payoutsEnabled: c.stripePayoutsEnabled,
+            });
+            const acceptedStatuses = ["ACCEPTED", "IN_PROGRESS", "COMPLETED"];
             const canCall =
               Boolean(c.phone) &&
               Boolean(myRequest) &&
-              ["ACCEPTED", "IN_PROGRESS", "COMPLETED"].includes(myRequest?.status ?? "");
+              acceptedStatuses.includes(myRequest?.status ?? "");
             const canLeaveReview =
               Boolean(myRequest?.marketplaceJobId) &&
               (myRequest?.jobStatus === "COMPLETED" || myRequest?.jobStatus === "PAID_OUT") &&
               !myRequest?.hasReview;
-            const chips = [
+            const tags = [
               service.category,
-              ...profile.specialization.filter((s) => s !== service.category),
-            ].slice(0, 3);
+              ...profile.specialization,
+            ]
+              .filter((t, i, arr) => arr.indexOf(t) === i)
+              .slice(0, 4);
+            const postcode = c.postcode ? normalizeUkPostcode(c.postcode) : "";
 
             return (
               <div
                 key={service.id}
-                className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col sm:flex-row gap-5 hover:shadow-md transition-shadow"
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5"
               >
-                {/* Avatar */}
-                <div className="flex sm:flex-col items-center gap-3 sm:w-24 shrink-0">
-                  <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-orange-50 to-slate-100">
-                    {profile.picture ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={profile.picture} alt={traderName} className="h-full w-full object-cover" />
-                    ) : (
-                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-sm">
-                        <User className="h-7 w-7 text-[#0B2A4A]" />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Details */}
-                <div className="min-w-0 flex-1 space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg font-bold text-gray-900">{traderName}</h3>
-                    {verified && (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600">
-                        <BadgeCheck className="h-4 w-4" />
-                        Verified Tradesman
-                      </span>
-                    )}
+                <div className="flex flex-col gap-4 sm:flex-row">
+                  {/* Avatar */}
+                  <div className="flex shrink-0 items-center gap-3 sm:w-28 sm:flex-col sm:items-center">
+                    <div className="flex h-24 w-24 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-orange-50 via-white to-slate-100">
+                      {profile.picture ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={profile.picture} alt={traderName} className="h-16 w-16 rounded-full object-cover shadow-sm" />
+                      ) : (
+                        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
+                          <User className="h-7 w-7 text-[#0B2A4A]" />
+                        </div>
+                      )}
+                      <HardHat className="mt-1 h-3.5 w-3.5 text-orange-500/80" />
+                    </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
-                    {avgRating !== null ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                        <span className="font-semibold text-gray-900">{avgRating.toFixed(1)}</span>
-                        <span className="text-gray-400">
-                          ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
+                  {/* Details */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg font-bold text-[#0B2A4A]">{traderName}</h3>
+                      {verified ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600">
+                          <BadgeCheck className="h-4 w-4" />
+                          Verified Tradesman
                         </span>
-                      </span>
-                    ) : (
-                      <span className="text-gray-400">No reviews yet</span>
-                    )}
-                    {c.postcode && (
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-4 w-4 text-gray-400" />
-                        {c.postcode}
-                      </span>
-                    )}
-                  </div>
+                      ) : (
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
+                          Pending verification
+                        </span>
+                      )}
+                    </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    {chips.map((chip) => (
-                      <span
-                        key={chip}
-                        className={`text-xs font-semibold px-2.5 py-1 rounded-full ${CATEGORY_COLORS[chip] ?? "bg-gray-100 text-gray-700"}`}
-                      >
-                        {chip}
-                      </span>
-                    ))}
-                  </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
+                      {avgRating !== null ? (
+                        <span className="inline-flex items-center gap-1 font-medium">
+                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                          {avgRating.toFixed(1)}
+                          <span className="font-normal text-slate-400">
+                            ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">No reviews yet</span>
+                      )}
+                      {postcode && (
+                        <span className="inline-flex items-center gap-1 text-slate-500">
+                          <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                          {postcode}
+                        </span>
+                      )}
+                    </div>
 
-                  <p className="text-sm text-gray-600 leading-relaxed line-clamp-2">
-                    <span className="font-semibold text-gray-900">{service.title}.</span>{" "}
-                    {service.description}
-                  </p>
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-medium text-[#0B2A4A]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
-                    {profile.years !== null && (
-                      <span className="inline-flex items-center gap-1">
-                        <Briefcase className="h-3.5 w-3.5 text-gray-400" />
-                        {profile.years}+ years experience
-                      </span>
-                    )}
-                  </div>
+                    <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                      <span className="font-medium text-slate-800">{service.title}. </span>
+                      {service.description}
+                    </p>
+
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-slate-500">
+                      {profile.years !== null && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Briefcase className="h-3.5 w-3.5 text-slate-400" />
+                          {profile.years}+ years experience
+                        </span>
+                      )}
+                    </div>
 
                   {myRequest && (
                     <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -386,26 +385,28 @@ export default async function CustomerServicesPage({
                 </div>
 
                 {/* Price & actions */}
-                <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between gap-3 sm:w-60 shrink-0 border-t sm:border-t-0 sm:border-l border-gray-100 pt-4 sm:pt-0 sm:pl-5">
-                  <div className="text-left sm:text-right">
-                    <p className="text-xl font-extrabold text-gray-900">
-                      {service.priceFrom
+                <div className="flex shrink-0 flex-row items-center justify-between gap-3 border-t border-slate-100 pt-3 sm:w-40 sm:flex-col sm:items-stretch sm:justify-start sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+                  <div className="sm:text-right">
+                    <p className="text-xl font-extrabold text-slate-900">
+                      {service.priceFrom != null
                         ? `£${service.priceFrom.toLocaleString("en-GB")}`
-                        : "Price on request"}
-                      {service.priceTo && service.priceTo !== service.priceFrom && (
-                        <span className="text-base font-bold text-gray-500">
+                        : "Quote"}
+                      {service.priceTo != null && service.priceTo !== service.priceFrom && (
+                        <span className="text-sm font-semibold text-slate-500">
                           {" "}– £{service.priceTo.toLocaleString("en-GB")}
                         </span>
                       )}
                     </p>
-                    <p className="text-xs text-gray-400">{service.priceUnit ?? "(or fixed price)"}</p>
+                    <p className="text-[11px] text-slate-400">
+                      {service.priceUnit ?? "(or fixed price)"}
+                    </p>
                   </div>
 
-                  <div className="flex w-full flex-col gap-2 sm:w-full">
+                  <div className="flex gap-2 sm:mt-3 sm:flex-col">
                     {myRequest ? (
                       <Link
                         href={`/customer/messages/${myRequest.id}`}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+                        className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-600 sm:flex-none"
                       >
                         <MessageCircle className="h-4 w-4" />
                         Contact
@@ -417,16 +418,27 @@ export default async function CustomerServicesPage({
                         label="Contact"
                       />
                     )}
-                    {canCall && (
+                    {canCall ? (
                       <a
                         href={`tel:${c.phone}`}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-orange-500 px-3 py-2.5 text-sm font-semibold text-orange-600 transition-colors hover:bg-orange-50"
+                        className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-orange-500 px-3 text-sm font-semibold text-[#0B2A4A] transition-colors hover:bg-orange-50 sm:flex-none"
                       >
-                        <Phone className="h-4 w-4" />
+                        <Phone className="h-3.5 w-3.5" />
                         Call
                       </a>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        title="Phone number is shared after your request is accepted"
+                        className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-400 sm:flex-none"
+                      >
+                        <Phone className="h-3.5 w-3.5" />
+                        Call
+                      </button>
                     )}
                   </div>
+                </div>
                 </div>
               </div>
             );
