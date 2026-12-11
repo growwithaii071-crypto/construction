@@ -240,7 +240,7 @@ export default async function CustomerServicesPage({
           )}
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {services.map((service) => {
             const myRequest = myRequestMap.get(service.id);
             const c = service.contractor;
@@ -267,7 +267,7 @@ export default async function CustomerServicesPage({
             return (
               <div
                 key={service.id}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5"
+                className="h-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5"
               >
                 <div className="flex flex-col gap-4 sm:flex-row">
                   {/* Avatar */}
