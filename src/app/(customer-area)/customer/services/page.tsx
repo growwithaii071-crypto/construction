@@ -8,7 +8,6 @@ import {
   MessageCircle,
   Star,
   MapPin,
-  Phone,
   User,
   BadgeCheck,
   Briefcase,
@@ -257,11 +256,6 @@ export default async function CustomerServicesPage({
               onboardingDone: c.stripeOnboardingDone,
               payoutsEnabled: c.stripePayoutsEnabled,
             });
-            const acceptedStatuses = ["ACCEPTED", "IN_PROGRESS", "COMPLETED"];
-            const canCall =
-              Boolean(c.phone) &&
-              Boolean(myRequest) &&
-              acceptedStatuses.includes(myRequest?.status ?? "");
             const tags = [
               service.category,
               ...profile.specialization,
@@ -383,25 +377,6 @@ export default async function CustomerServicesPage({
                         serviceTitle={service.title}
                         label="Contact"
                       />
-                    )}
-                    {canCall ? (
-                      <a
-                        href={`tel:${c.phone}`}
-                        className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-orange-500 px-3 text-sm font-semibold text-[#0B2A4A] transition-colors hover:bg-orange-50 sm:flex-none"
-                      >
-                        <Phone className="h-3.5 w-3.5" />
-                        Call
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled
-                        title="Phone number is shared after your request is accepted"
-                        className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-400 sm:flex-none"
-                      >
-                        <Phone className="h-3.5 w-3.5" />
-                        Call
-                      </button>
                     )}
                   </div>
                 </div>
