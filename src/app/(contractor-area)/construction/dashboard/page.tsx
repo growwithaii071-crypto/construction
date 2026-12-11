@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import Link from "next/link";
 import {
   Wrench, ClipboardList, CheckCircle2, Clock, Plus, ArrowRight,
-  AlertCircle, DollarSign, BarChart3, Star, FileText, Users, TrendingUp,
+  AlertCircle, PoundSterling, BarChart3, Star, FileText, Users, TrendingUp,
   Landmark,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -101,7 +101,7 @@ export default async function ContractorDashboardPage() {
     { href: "/construction/services/new", label: "Add Service", icon: Plus, color: "orange", desc: "List a new service" },
     { href: "/construction/requests", label: "View Requests", icon: ClipboardList, color: "blue", desc: "Manage incoming jobs" },
     { href: "/construction/payouts", label: "Payouts", icon: Landmark, color: "green", desc: "Verify & get paid" },
-    { href: "/construction/earnings", label: "Earnings", icon: DollarSign, color: "green", desc: "Track your revenue" },
+    { href: "/construction/earnings", label: "Earnings", icon: PoundSterling, color: "green", desc: "Track your revenue" },
     { href: "/construction/analytics", label: "Analytics", icon: BarChart3, color: "violet", desc: "Service performance" },
     { href: "/construction/reviews", label: "Reviews", icon: Star, color: "amber", desc: "Customer feedback" },
     { href: "/construction/invoices", label: "Invoices", icon: FileText, color: "blue", desc: "View all invoices" },

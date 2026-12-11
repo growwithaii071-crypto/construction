@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import Link from "next/link";
-import { DollarSign, TrendingUp, CheckCircle2, Clock, ArrowRight, PoundSterling } from "lucide-react";
+import { TrendingUp, CheckCircle2, Clock, ArrowRight, PoundSterling } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 
